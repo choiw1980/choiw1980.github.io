@@ -1366,8 +1366,11 @@
       async function connectHeartRate() {
         if (!('bluetooth' in navigator)) return setLog('안드로이드 크롬(HTTPS)에서 사용해 주세요.');
         try {
-          setLog('블루투스 심박계를 찾는 중...');
-          const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
+          setLog('주변 블루투스 심박계를 찾는 중...');
+          const dev = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: ['heart_rate', 'battery_service']
+          });
           dev.addEventListener('gattserverdisconnected', () => {
             hrBadge.className = 'badge';
             hrBadge.innerHTML = '<span class="dot"></span>심박 끊김';
@@ -1392,8 +1395,11 @@
       async function connectPowerMeter() {
         if (!('bluetooth' in navigator)) return setLog('안드로이드 크롬(HTTPS)에서 사용해 주세요.');
         try {
-          setLog('블루투스 파워미터를 찾는 중...');
-          const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['cycling_power'] }] });
+          setLog('주변 블루투스 파워미터를 찾는 중... (크랭크를 2~3바퀴 돌려 깨워주세요)');
+          const dev = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: ['cycling_power', 'cycling_speed_and_cadence', 'battery_service']
+          });
           dev.addEventListener('gattserverdisconnected', () => {
             pwrBadge.className = 'badge';
             pwrBadge.innerHTML = '<span class="dot"></span>파워 끊김';
@@ -1418,8 +1424,11 @@
       async function connectCadenceSensor() {
         if (!('bluetooth' in navigator)) return setLog('안드로이드 크롬(HTTPS)에서 사용해 주세요.');
         try {
-          setLog('블루투스 케이던스 센서를 찾는 중...');
-          const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ['cycling_speed_and_cadence'] }] });
+          setLog('주변 블루투스 케이던스 센서를 찾는 중...');
+          const dev = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: ['cycling_speed_and_cadence', 'battery_service']
+          });
           dev.addEventListener('gattserverdisconnected', () => {
             cadBadge.className = 'badge';
             cadBadge.innerHTML = '<span class="dot"></span>케이던스 끊김';
