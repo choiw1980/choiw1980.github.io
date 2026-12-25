@@ -1303,8 +1303,8 @@
 
       function exportGPX() {
         if (trackPoints.length === 0) {
-          setLog('저장할 GPS 주행 기록이 아직 없어요. (실제 GPS 주행 후 저장 가능)');
-          return;
+          showNotice('아직 GPS 주행 기록이 없어요. "주행 시작 (GPS)"을 누르고 이동한 뒤에 GPX 파일이 저장됩니다.');
+          return false;
         }
         const trkpts = trackPoints.map((pt) => {
           const eleTag = pt.ele != null ? `<ele>${pt.ele.toFixed(1)}</ele>` : '';
@@ -1343,9 +1343,10 @@
 
       function uploadToStrava() {
         const saved = exportGPX();
-        if (!saved) return;
         window.open('https://www.strava.com/upload/select', '_blank', 'noopener');
-        setLog('GPX 저장 완료! 열린 스트라바 화면에서 방금 받은 파일을 선택해 주세요.');
+        if (saved) {
+          setLog('GPX 저장 완료! 열린 스트라바 화면에서 방금 받은 파일을 선택해 주세요.');
+        }
       }
 
       function parseHeartRate(dv) {
