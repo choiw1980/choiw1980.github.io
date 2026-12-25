@@ -1,0 +1,25 @@
+{
+  "name": "PRO 사이클 컴퓨터",
+  "short_name": "사이클컴",
+  "description": "속도 · 심박 · 파워 · 케이던스를 한 화면에서 보여주는 자전거용 사이클 컴퓨터",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090d12",
+  "theme_color": "#090d12",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
