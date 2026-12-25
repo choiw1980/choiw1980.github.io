@@ -421,10 +421,33 @@
     button:active { transform: scale(0.98); }
 
     button.primary {
-      background: #0ea5e9;
-      border-color: #38bdf8;
-      color: #04131c;
-      font-size: 15px;
+      background: linear-gradient(135deg, #f43f5e, #dc2626);
+      border-color: #fb7185;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+      min-height: 54px;
+      box-shadow: 0 6px 18px rgba(244, 63, 94, 0.28);
+    }
+
+    html[data-theme="light"] button.primary {
+      background: linear-gradient(135deg, #f43f5e, #dc2626);
+      border-color: #e11d48;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.22);
+    }
+
+    .sensor-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .sensor-row button {
+      min-height: 36px;
+      padding: 6px 6px;
+      font-size: 12px;
+      border-radius: 10px;
     }
 
     button.lap-btn {
@@ -751,68 +774,25 @@
 
     <!-- 제어 버튼 -->
     <div class="controls-wrap">
-      <div class="controls-row-2">
-        <button id="rideBtn" class="primary">주행 시작 (GPS)</button>
-        <button id="lapBtn" class="lap-btn">랩(LAP) 기록</button>
-      </div>
-      <div class="controls-row-2">
+      <button id="rideBtn" class="primary" style="width:100%;">주행 시작 (GPS)</button>
+      <div class="sensor-row">
         <button id="spdBtn" class="spd-btn">속도 센서</button>
         <button id="hrBtn" class="hr-btn">심박계</button>
-      </div>
-      <div class="controls-row-2">
         <button id="pwrBtn" class="pwr-btn">파워미터</button>
         <button id="cadBtn" class="cad-btn">케이던스</button>
       </div>
     </div>
 
-    <!-- 설정 & 내보내기 -->
+    <!-- 내보내기 & 제어 -->
     <div class="bottom-grid">
-      <div class="settings-grid">
-        <div class="setting-item">
-          <label for="maxHrInput">최대심박</label>
-          <input id="maxHrInput" type="number" min="120" max="220" value="174" />
-        </div>
-        <div class="setting-item">
-          <label for="ftpInput">FTP (W)</label>
-          <input id="ftpInput" type="number" min="50" max="500" value="180" />
-        </div>
-        <div class="setting-item">
-          <label for="weightInput">체중 (kg)</label>
-          <input id="weightInput" type="number" min="35" max="150" value="62" />
-        </div>
-      </div>
-
       <div class="controls-row-2" style="margin-bottom: 0;">
         <button id="demoBtn" class="ghost">실내 데모</button>
         <button id="resetBtn" class="ghost danger">초기화</button>
       </div>
-    </div>
-
-    <div class="controls-row-2">
-      <button id="gpxBtn" class="ghost">GPX 저장</button>
-      <button id="stravaBtn" class="ghost strava-btn">스트라바 올리기</button>
-    </div>
-
-    <!-- 랩 기록 테이블 -->
-    <div id="lapsCard" class="laps-card">
-      <div class="laps-title">
-        <span>구간 랩(LAP) 기록</span>
-        <span id="lapCountLabel">0개</span>
+      <div class="controls-row-2">
+        <button id="gpxBtn" class="ghost">GPX 저장</button>
+        <button id="stravaBtn" class="ghost strava-btn">스트라바 올리기</button>
       </div>
-      <table class="laps-table">
-        <thead>
-          <tr>
-            <th>랩</th>
-            <th>시간</th>
-            <th>거리</th>
-            <th>평속</th>
-            <th>심박</th>
-            <th>파워</th>
-            <th>RPM</th>
-          </tr>
-        </thead>
-        <tbody id="lapsBody"></tbody>
-      </table>
     </div>
 
     <div id="statusLog" class="status-log">안드로이드 크롬(HTTPS)에서 GPS와 블루투스 센서를 연결해 주세요.</div>
@@ -860,7 +840,6 @@
       const envNotice = $('envNotice');
 
       const rideBtn = $('rideBtn');
-      const lapBtn = $('lapBtn');
       const spdBtn = $('spdBtn');
       const hrBtn = $('hrBtn');
       const pwrBtn = $('pwrBtn');
@@ -900,35 +879,12 @@
         applyTheme(next);
       });
 
-      const maxHrInput = $('maxHrInput');
-      const ftpInput = $('ftpInput');
-      const weightInput = $('weightInput');
-
-      const lapsCard = $('lapsCard');
-      const lapsBody = $('lapsBody');
-      const lapCountLabel = $('lapCountLabel');
+      const DEFAULT_MAX_HR = 174;
+      const DEFAULT_FTP = 180;
+      const DEFAULT_WEIGHT = 62;
 
       const chartCanvas = $('liveChart');
       const ctx = chartCanvas.getContext('2d');
-
-      // 설정 복원
-      try {
-        const saved = JSON.parse(localStorage.getItem('bike_pro_settings') || '{}');
-        if (saved.maxHr) maxHrInput.value = saved.maxHr;
-        if (saved.ftp) ftpInput.value = saved.ftp;
-        if (saved.weight) weightInput.value = saved.weight;
-      } catch (_) {}
-
-      const saveSettings = () => {
-        try {
-          localStorage.setItem('bike_pro_settings', JSON.stringify({
-            maxHr: Number(maxHrInput.value) || 174,
-            ftp: Number(ftpInput.value) || 180,
-            weight: Number(weightInput.value) || 62
-          }));
-        } catch (_) {}
-      };
-      [maxHrInput, ftpInput, weightInput].forEach((el) => el.addEventListener('change', saveSettings));
 
       let riding = false;
       let watchId = null;
@@ -1072,7 +1028,7 @@
         lapHrCount += 1;
         avgHrEl.textContent = Math.round(hrSum / hrCount);
 
-        const ceiling = Math.max(120, Math.min(220, Number(maxHrInput.value) || 174));
+        const ceiling = DEFAULT_MAX_HR;
         const pct = Math.round((bpm / ceiling) * 100);
         hrPctEl.textContent = pct;
 
@@ -1111,8 +1067,8 @@
         rolling30sCount += 1;
 
         const np = Math.round(Math.pow(rolling30s4Sum / rolling30sCount, 0.25));
-        const ftp = Math.max(50, Math.min(500, Number(ftpInput.value) || 180));
-        const weight = Math.max(35, Math.min(150, Number(weightInput.value) || 62));
+        const ftp = DEFAULT_FTP;
+        const weight = DEFAULT_WEIGHT;
         const intensity = np / ftp;
         const totalSec = (accumulatedMs + (riding ? now - startMs : 0)) / 1000;
         const tss = Math.round(((totalSec * np * intensity) / (ftp * 3600)) * 100);
@@ -1783,8 +1739,6 @@
         tssValEl.textContent = '--';
         elevValEl.textContent = '-- / +0m';
         updateKcalWakeUI();
-        lapsCard.classList.remove('show');
-        lapsBody.innerHTML = '';
         rideBtn.textContent = '주행 시작 (GPS)';
         drawLiveChart();
         setLog('모든 기록을 초기화했어요.');
@@ -1794,7 +1748,6 @@
         if (riding && !demoTimer) pauseRide();
         else startRide();
       });
-      lapBtn.addEventListener('click', recordLap);
       spdBtn.addEventListener('click', connectSpeedSensor);
       hrBtn.addEventListener('click', connectHeartRate);
       pwrBtn.addEventListener('click', connectPowerMeter);
