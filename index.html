@@ -437,6 +437,29 @@
       box-shadow: 0 6px 16px rgba(225, 29, 72, 0.22);
     }
 
+    button.stop-btn {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      border-color: #7dd3fc;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+      min-height: 54px;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.25);
+    }
+
+    html[data-theme="light"] button.stop-btn {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      border-color: #0369a1;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22);
+    }
+
+    .ride-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
     .controls-wrap {
       display: grid;
       grid-template-columns: 1fr;
@@ -780,7 +803,10 @@
 
     <!-- 제어 버튼 -->
     <div class="controls-wrap">
-      <button id="rideBtn" class="primary" style="width:100%;">주행 시작 (GPS)</button>
+      <div class="ride-row">
+        <button id="rideStartBtn" class="primary">주행 시작</button>
+        <button id="rideStopBtn" class="stop-btn">주행 정지</button>
+      </div>
       <div class="sensor-row">
         <button id="spdBtn" class="spd-btn">속도 센서</button>
         <button id="hrBtn" class="hr-btn">심박계</button>
@@ -845,7 +871,8 @@
       const statusLog = $('statusLog');
       const envNotice = $('envNotice');
 
-      const rideBtn = $('rideBtn');
+      const rideStartBtn = $('rideStartBtn');
+      const rideStopBtn = $('rideStopBtn');
       const spdBtn = $('spdBtn');
       const hrBtn = $('hrBtn');
       const pwrBtn = $('pwrBtn');
@@ -1258,13 +1285,16 @@
       }
 
       function startRide() {
+        if (riding && !demoTimer) {
+          setLog('이미 주행 기록 중이에요.');
+          return;
+        }
         if (!('geolocation' in navigator)) {
           setLog('이 기기에서 GPS를 사용할 수 없어요.');
           return;
         }
         stopDemo();
         riding = true;
-        rideBtn.textContent = '주행 일시정지';
         gpsBadge.className = 'badge warn';
         gpsBadge.innerHTML = '<span class="dot"></span>GPS 수신 중';
         setLog('GPS 신호를 찾고 있어요...');
@@ -1333,8 +1363,18 @@
       }
 
       function pauseRide() {
+        if (!riding) {
+          setLog('이미 정지 상태예요.');
+          return;
+        }
+        if (demoTimer) {
+          stopDemo();
+          stopTimer();
+          riding = false;
+          setLog('데모를 정지했어요.');
+          return;
+        }
         riding = false;
-        rideBtn.textContent = '주행 재개 (GPS)';
         if (watchId != null) {
           navigator.geolocation.clearWatch(watchId);
           watchId = null;
@@ -1343,7 +1383,7 @@
         releaseWakeLock();
         gpsBadge.className = 'badge';
         gpsBadge.innerHTML = '<span class="dot"></span>일시정지';
-        setLog('주행을 일시정지했어요.');
+        setLog('주행을 정지했어요.');
       }
 
       function recordLap() {
@@ -1745,15 +1785,12 @@
         tssValEl.textContent = '--';
         elevValEl.textContent = '-- / +0m';
         updateKcalWakeUI();
-        rideBtn.textContent = '주행 시작 (GPS)';
         drawLiveChart();
         setLog('모든 기록을 초기화했어요.');
       }
 
-      rideBtn.addEventListener('click', () => {
-        if (riding && !demoTimer) pauseRide();
-        else startRide();
-      });
+      rideStartBtn.addEventListener('click', startRide);
+      rideStopBtn.addEventListener('click', pauseRide);
       spdBtn.addEventListener('click', connectSpeedSensor);
       hrBtn.addEventListener('click', connectHeartRate);
       pwrBtn.addEventListener('click', connectPowerMeter);
