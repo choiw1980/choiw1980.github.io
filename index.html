@@ -858,8 +858,10 @@
       let cadCount = 0;
       let prevCrankRevs = null;
       let prevCrankTime = null;
+      let lastCrankMoveMs = 0;
       let prevWheelRevs = null;
       let prevWheelTime = null;
+      let lastWheelMoveMs = 0;
       let bleSpeedActive = false;
       const WHEEL_CIRCUMFERENCE_M = 2.105; // 700x25c/28c 로드 표준 2105mm
 
@@ -1048,17 +1050,23 @@
       }
 
       function processCrankData(revs, eventTime1024) {
+        const now = Date.now();
         if (prevCrankRevs != null && prevCrankTime != null) {
           let dRevs = revs - prevCrankRevs;
           if (dRevs < 0) dRevs += 65536;
           let dTime = eventTime1024 - prevCrankTime;
           if (dTime < 0) dTime += 65536;
-          if (dTime > 0 && dRevs >= 0 && dRevs < 50) {
+          if (dRevs > 0 && dTime > 0 && dRevs < 50) {
             const rpm = (dRevs / (dTime / 1024)) * 60;
+            lastCrankMoveMs = now;
             updateCadenceUI(rpm, '실시간');
             cadBadge.className = 'badge on';
             cadBadge.innerHTML = '<span class="dot"></span>케이던스';
+          } else if (now - lastCrankMoveMs > 2200) {
+            updateCadenceUI(0, '정지');
           }
+        } else {
+          lastCrankMoveMs = now;
         }
         prevCrankRevs = revs;
         prevCrankTime = eventTime1024;
@@ -1367,27 +1375,45 @@
       }
 
       function processWheelData(revs, eventTime1024) {
+        const now = Date.now();
         if (prevWheelRevs != null && prevWheelTime != null) {
           let dRevs = revs - prevWheelRevs;
           if (dRevs < 0) dRevs += 4294967296;
           let dTime = eventTime1024 - prevWheelTime;
           if (dTime < 0) dTime += 65536;
-          if (dTime > 0 && dRevs >= 0 && dRevs < 100) {
+          if (dRevs > 0 && dTime > 0 && dRevs < 100) {
             const distM = dRevs * WHEEL_CIRCUMFERENCE_M;
             const kmh = (distM / (dTime / 1024)) * 3.6;
             if (kmh < 120) {
               bleSpeedActive = true;
+              lastWheelMoveMs = now;
               totalDistM += distM;
               updateSpeedUI(kmh, null);
               gpsAccuracyEl.textContent = 'BLE 속도센서';
               gpsBadge.className = 'badge on';
               gpsBadge.innerHTML = '<span class="dot"></span>BLE 속도';
             }
+          } else if (now - lastWheelMoveMs > 2200) {
+            updateSpeedUI(0, null);
           }
+        } else {
+          lastWheelMoveMs = now;
         }
         prevWheelRevs = revs;
         prevWheelTime = eventTime1024;
       }
+
+      // 센서 정지 감지 워치독 (신호가 멈추면 2.5초 후 0으로 리셋)
+      setInterval(() => {
+        if (demoTimer) return;
+        const now = Date.now();
+        if (bleSpeedActive && lastWheelMoveMs > 0 && now - lastWheelMoveMs > 2500 && curSpeedKmh > 0) {
+          updateSpeedUI(0, null);
+        }
+        if (lastCrankMoveMs > 0 && now - lastCrankMoveMs > 2500 && curCad > 0) {
+          updateCadenceUI(0, '정지');
+        }
+      }, 1000);
 
       function parseCSC(dv) {
         const flags = dv.getUint8(0);
