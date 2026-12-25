@@ -368,6 +368,12 @@
       color: #ddd6fe;
     }
 
+    button.strava-btn {
+      background: rgba(252, 76, 2, 0.16);
+      border-color: rgba(252, 76, 2, 0.45);
+      color: #fdba74;
+    }
+
     button.danger {
       background: rgba(244, 63, 94, 0.14);
       border-color: rgba(244, 63, 94, 0.35);
@@ -682,11 +688,15 @@
         </div>
       </div>
 
-      <div class="controls-row-3">
+      <div class="controls-row-2" style="margin-bottom: 0;">
         <button id="demoBtn" class="ghost">실내 데모</button>
-        <button id="gpxBtn" class="ghost">GPX 저장</button>
         <button id="resetBtn" class="ghost danger">초기화</button>
       </div>
+    </div>
+
+    <div class="controls-row-2">
+      <button id="gpxBtn" class="ghost">GPX 저장</button>
+      <button id="stravaBtn" class="ghost strava-btn">스트라바 올리기</button>
     </div>
 
     <!-- 랩 기록 테이블 -->
@@ -762,6 +772,7 @@
       const cadBtn = $('cadBtn');
       const demoBtn = $('demoBtn');
       const gpxBtn = $('gpxBtn');
+      const stravaBtn = $('stravaBtn');
       const resetBtn = $('resetBtn');
 
       const maxHrInput = $('maxHrInput');
@@ -1306,6 +1317,14 @@
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         setLog('GPX 파일을 저장했어요.');
+        return true;
+      }
+
+      function uploadToStrava() {
+        const saved = exportGPX();
+        if (!saved) return;
+        window.open('https://www.strava.com/upload/select', '_blank', 'noopener');
+        setLog('GPX 저장 완료! 열린 스트라바 화면에서 방금 받은 파일을 선택해 주세요.');
       }
 
       function parseHeartRate(dv) {
@@ -1540,6 +1559,7 @@
       cadBtn.addEventListener('click', connectCadenceSensor);
       demoBtn.addEventListener('click', toggleDemo);
       gpxBtn.addEventListener('click', exportGPX);
+      stravaBtn.addEventListener('click', uploadToStrava);
       resetBtn.addEventListener('click', resetAll);
 
       window.addEventListener('resize', drawLiveChart);
