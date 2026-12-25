@@ -152,6 +152,17 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
 
+    .clock-pill {
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
     .badges {
       display: flex;
       align-items: center;
@@ -604,7 +615,7 @@
 <body>
   <div class="app">
     <header>
-      <div class="title">🚴‍♀️ 사이클 컴퓨터 <span class="pro-tag">PRO</span></div>
+      <div class="title">🚴‍♀️ 사이클 컴퓨터 <span class="pro-tag">PRO</span> <span id="clockVal" class="clock-pill">--:--</span></div>
       <div class="badges">
         <span id="gpsBadge" class="badge"><span class="dot"></span>GPS</span>
         <span id="hrBadge" class="badge"><span class="dot"></span>심박</span>
@@ -860,6 +871,16 @@
       const resetBtn = $('resetBtn');
       const themeBtn = $('themeBtn');
       const fsBtn = $('fsBtn');
+      const clockEl = $('clockVal');
+
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        clockEl.textContent = `${hh}:${mm}`;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
 
       function applyTheme(theme) {
         const isLight = theme === 'light';
