@@ -1033,7 +1033,7 @@
         const totalMs = accumulatedMs + (riding ? Date.now() - startMs : 0);
         if (totalMs > 2000 && totalDistM > 0) {
           const avg = (totalDistM / 1000) / (totalMs / 3600000);
-          avgSpeedEl.textContent = avg.toFixed(1);
+          avgSpeedEl.textContent = avg < 120 ? avg.toFixed(1) : '0.0';
         }
         distEl.textContent = `${(totalDistM / 1000).toFixed(2)} km`;
       }
@@ -1483,7 +1483,9 @@
             if (kmh < 120) {
               bleSpeedActive = true;
               lastWheelMoveMs = now;
-              totalDistM += distM;
+              if (riding) {
+                totalDistM += distM;
+              }
               updateSpeedUI(kmh, null);
               gpsAccuracyEl.textContent = 'BLE 속도센서';
               gpsBadge.className = 'badge on';
