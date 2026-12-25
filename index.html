@@ -31,6 +31,75 @@
       --z7: #c084fc;
     }
 
+    html[data-theme="light"] {
+      --bg: #eef3f8;
+      --surface: #ffffff;
+      --surface-2: #e4ebf3;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --speed: #0284c7;
+      --hr: #e11d48;
+      --power: #d97706;
+      --cad: #7c3aed;
+      --ok: #059669;
+      --warn: #d97706;
+    }
+
+    html[data-theme="light"] button.primary {
+      background: #0284c7;
+      border-color: #0369a1;
+      color: #ffffff;
+    }
+
+    html[data-theme="light"] button.lap-btn {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #065f46;
+    }
+
+    html[data-theme="light"] button.hr-btn {
+      background: #ffe4e6;
+      border-color: #fda4af;
+      color: #9f1239;
+    }
+
+    html[data-theme="light"] button.spd-btn {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #075985;
+    }
+
+    html[data-theme="light"] button.pwr-btn {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    html[data-theme="light"] button.cad-btn {
+      background: #ede9fe;
+      border-color: #c4b5fd;
+      color: #5b21b6;
+    }
+
+    html[data-theme="light"] button.strava-btn {
+      background: #ffedd5;
+      border-color: #fdba74;
+      color: #9a3412;
+    }
+
+    html[data-theme="light"] button.danger {
+      background: #ffe4e6;
+      border-color: #fda4af;
+      color: #be123c;
+    }
+
+    html[data-theme="light"] .notice {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -353,6 +422,12 @@
       color: #a7f3d0;
     }
 
+    button.spd-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+    }
+
     button.hr-btn {
       background: rgba(251, 113, 133, 0.14);
       border-color: rgba(251, 113, 133, 0.4);
@@ -535,6 +610,7 @@
         <span id="hrBadge" class="badge"><span class="dot"></span>심박</span>
         <span id="pwrBadge" class="badge"><span class="dot"></span>파워</span>
         <span id="cadBadge" class="badge"><span class="dot"></span>케이던스</span>
+        <button id="themeBtn" class="badge" style="cursor:pointer; min-height:auto; padding:4px 8px; font-size:11px;">☀️ 화이트</button>
         <button id="fsBtn" class="badge" style="cursor:pointer; min-height:auto; padding:4px 8px; font-size:11px;">⛶ 전체화면</button>
       </div>
     </header>
@@ -669,7 +745,7 @@
         <button id="lapBtn" class="lap-btn">랩(LAP) 기록</button>
       </div>
       <div class="controls-row-2">
-        <button id="spdBtn" class="hr-btn" style="background:rgba(56,189,248,0.14); border-color:rgba(56,189,248,0.4); color:#bae6fd;">속도 센서</button>
+        <button id="spdBtn" class="spd-btn">속도 센서</button>
         <button id="hrBtn" class="hr-btn">심박계</button>
       </div>
       <div class="controls-row-2">
@@ -782,7 +858,26 @@
       const gpxBtn = $('gpxBtn');
       const stravaBtn = $('stravaBtn');
       const resetBtn = $('resetBtn');
+      const themeBtn = $('themeBtn');
       const fsBtn = $('fsBtn');
+
+      function applyTheme(theme) {
+        const isLight = theme === 'light';
+        document.documentElement.dataset.theme = isLight ? 'light' : 'dark';
+        themeBtn.textContent = isLight ? '🌙 블랙' : '☀️ 화이트';
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', isLight ? '#eef3f8' : '#090d12');
+        try { localStorage.setItem('bike_pro_theme', isLight ? 'light' : 'dark'); } catch (_) {}
+      }
+
+      try {
+        applyTheme(localStorage.getItem('bike_pro_theme') || 'dark');
+      } catch (_) {}
+
+      themeBtn.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+        applyTheme(next);
+      });
 
       const maxHrInput = $('maxHrInput');
       const ftpInput = $('ftpInput');
