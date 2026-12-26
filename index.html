@@ -610,6 +610,180 @@
       min-height: 18px;
     }
 
+    /* 스트라바 자동 업로드 UI */
+    .strava-row {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr 44px;
+      gap: 8px;
+    }
+
+    .strava-row button {
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+
+    button.strava-gear {
+      padding: 0;
+      font-size: 16px;
+      min-height: 40px;
+    }
+
+    .notice a.notice-link {
+      color: inherit;
+      font-weight: 800;
+      text-decoration: underline;
+      margin-left: 4px;
+      white-space: nowrap;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-close {
+      min-height: 34px;
+      width: 34px;
+      padding: 0;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .modal-body {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-body strong { color: var(--text); }
+
+    .modal-body a {
+      color: var(--speed);
+      font-weight: 700;
+    }
+
+    .modal-steps {
+      margin: 6px 0 0;
+      padding-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .modal-body code {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
+      color: var(--text);
+      font-size: 11px;
+      word-break: break-all;
+    }
+
+    .modal-status {
+      display: none;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      color: #a7f3d0;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .modal-status.show { display: block; }
+
+    html[data-theme="light"] .modal-status {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #065f46;
+    }
+
+    .modal-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-field input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .modal-field input:focus {
+      outline: none;
+      border-color: var(--speed);
+    }
+
+    .modal-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-actions button { width: 100%; }
+
+    button.strava-primary {
+      background: linear-gradient(135deg, #fc4c02, #e34400);
+      border-color: #fdba74;
+      color: #ffffff;
+    }
+
     /* 태블릿 / 가로 모드 */
     @media (min-width: 720px), (orientation: landscape) and (min-width: 640px) {
       .app {
@@ -821,13 +995,48 @@
         <button id="demoBtn" class="ghost">실내 데모</button>
         <button id="resetBtn" class="ghost danger">초기화</button>
       </div>
-      <div class="controls-row-2">
+      <div class="strava-row">
         <button id="gpxBtn" class="ghost">GPX 저장</button>
         <button id="stravaBtn" class="ghost strava-btn">스트라바 올리기</button>
+        <button id="stravaSettingsBtn" class="ghost strava-gear" title="스트라바 연결 설정" aria-label="스트라바 연결 설정">⚙️</button>
       </div>
     </div>
 
     <div id="statusLog" class="status-log">안드로이드 크롬(HTTPS)에서 GPS와 블루투스 센서를 연결해 주세요.</div>
+  </div>
+
+  <!-- 스트라바 자동 업로드 연결 설정 모달 -->
+  <div id="stravaModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="stravaModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div id="stravaModalTitle" class="modal-title">🔗 스트라바 자동 업로드 연결</div>
+        <button id="stravaModalClose" class="modal-close" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="stravaLinkedStatus" class="modal-status"></div>
+        <div>
+          딱 한 번만 설정하면 다음부터 <strong>스트라바 올리기</strong> 버튼 한 번으로 기록이 바로 스트라바에 올라가요. 설정 값은 이 기기에만 저장됩니다.
+          <ol class="modal-steps">
+            <li><a href="https://www.strava.com/settings/api" target="_blank" rel="noopener">strava.com/settings/api</a> 를 열어 내 앱을 하나 만들어 주세요.</li>
+            <li><strong>Authorization Callback Domain</strong> 칸에 <code>choiw1980.github.io</code> 를 입력해요.</li>
+            <li>만들어진 <strong>Client ID</strong>와 <strong>Client Secret</strong>을 아래에 붙여넣고 <strong>스트라바 로그인 연동</strong>을 눌러 주세요.</li>
+          </ol>
+        </div>
+        <label class="modal-field" for="stravaClientId">Client ID
+          <input id="stravaClientId" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 123456" />
+        </label>
+        <label class="modal-field" for="stravaClientSecret">Client Secret
+          <input id="stravaClientSecret" type="password" autocomplete="off" placeholder="스트라바 앱 설정에 표시된 Secret" />
+        </label>
+        <div class="modal-hint">연동 정보는 이 브라우저(기기)에만 저장돼요.</div>
+      </div>
+      <div class="modal-actions">
+        <button id="stravaLoginBtn" class="strava-primary">스트라바 로그인 연동</button>
+        <button id="stravaUnlinkBtn" class="ghost danger" style="display: none;">연동 해제</button>
+        <button id="stravaManualBtn" class="ghost">연동 없이 GPX 저장 후 업로드 창 열기</button>
+        <button id="stravaModalCancel" class="ghost">닫기</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -884,6 +1093,17 @@
       const themeBtn = $('themeBtn');
       const fsBtn = $('fsBtn');
       const clockEl = $('clockVal');
+
+      const stravaSettingsBtn = $('stravaSettingsBtn');
+      const stravaModal = $('stravaModal');
+      const stravaModalClose = $('stravaModalClose');
+      const stravaModalCancel = $('stravaModalCancel');
+      const stravaClientIdInput = $('stravaClientId');
+      const stravaClientSecretInput = $('stravaClientSecret');
+      const stravaLoginBtn = $('stravaLoginBtn');
+      const stravaUnlinkBtn = $('stravaUnlinkBtn');
+      const stravaManualBtn = $('stravaManualBtn');
+      const stravaLinkedStatus = $('stravaLinkedStatus');
 
       function updateClock() {
         const now = new Date();
@@ -981,6 +1201,8 @@
       // 60초 라이브 차트 히스토리 & GPX 트랙포인트
       const history = []; // { speed, hr, pwr, cad }
       const trackPoints = []; // { lat, lon, ele, time, hr, pwr, cad }
+      const indoorSamples = []; // { time, hr, cad, pwr } — 실내(로라) 1초 샘플
+      const INDOOR_SAMPLES_MAX = 50000;
 
       function setLog(msg) {
         statusLog.textContent = msg;
@@ -1273,7 +1495,19 @@
           const total = accumulatedMs + (Date.now() - startMs);
           elapsedEl.textContent = formatTime(total);
           pushHistoryTick();
+          if (riding) recordIndoorSample();
         }, 1000);
+      }
+
+      // 실내(로라) 주행 중 1초마다 샘플 기록 — GPS가 없어도 GPX/스트라바 업로드 가능
+      function recordIndoorSample() {
+        if (indoorSamples.length >= INDOOR_SAMPLES_MAX) return;
+        indoorSamples.push({
+          time: new Date().toISOString(),
+          hr: curHr,
+          cad: curCad,
+          pwr: curPwr
+        });
       }
 
       function stopTimer() {
@@ -1419,22 +1653,37 @@
         setLog(`랩 #${laps.length} 기록 완료`);
       }
 
-      function exportGPX() {
-        if (trackPoints.length === 0) {
-          showNotice('아직 GPS 주행 기록이 없어요. "주행 시작 (GPS)"을 누르고 이동한 뒤에 GPX 파일이 저장됩니다.');
-          return false;
+      // ── GPX 생성 (실외 GPS / 실내 로라 공용) ─────────────────────────
+      function gpxTrackPointXml(lat, lon, ele, time, hr, pwr, cad) {
+        const eleTag = ele != null ? `<ele>${ele.toFixed(1)}</ele>` : '';
+        const exts = [];
+        if (hr != null) exts.push(`<gpxtpx:hr>${hr}</gpxtpx:hr>`);
+        if (cad != null) exts.push(`<gpxtpx:cad>${cad}</gpxtpx:cad>`);
+        const powerTag = pwr != null ? `<power>${pwr}</power>` : '';
+        const extBlock = (exts.length || powerTag)
+          ? `<extensions>${powerTag}${exts.length ? `<gpxtpx:TrackPointExtension>${exts.join('')}</gpxtpx:TrackPointExtension>` : ''}</extensions>`
+          : '';
+        return `<trkpt lat="${lat}" lon="${lon}">${eleTag}<time>${time}</time>${extBlock}</trkpt>`;
+      }
+
+      const STRAVA_INDOOR_LAT = '37.566500';
+      const STRAVA_INDOOR_LON = '126.978000';
+
+      function buildGPXString() {
+        let trkpts = '';
+        let isIndoor = false;
+        if (trackPoints.length > 0) {
+          trkpts = trackPoints.map((pt) =>
+            gpxTrackPointXml(pt.lat, pt.lon, pt.ele, pt.time, pt.hr, pt.pwr, pt.cad)
+          ).join('\n      ');
+        } else if (indoorSamples.length > 0) {
+          isIndoor = true;
+          trkpts = indoorSamples.map((pt) =>
+            gpxTrackPointXml(STRAVA_INDOOR_LAT, STRAVA_INDOOR_LON, null, pt.time, pt.hr, pt.pwr, pt.cad)
+          ).join('\n      ');
+        } else {
+          return null;
         }
-        const trkpts = trackPoints.map((pt) => {
-          const eleTag = pt.ele != null ? `<ele>${pt.ele.toFixed(1)}</ele>` : '';
-          const exts = [];
-          if (pt.hr != null) exts.push(`<gpxtpx:hr>${pt.hr}</gpxtpx:hr>`);
-          if (pt.cad != null) exts.push(`<gpxtpx:cad>${pt.cad}</gpxtpx:cad>`);
-          const powerTag = pt.pwr != null ? `<power>${pt.pwr}</power>` : '';
-          const extBlock = (exts.length || powerTag)
-            ? `<extensions>${powerTag}${exts.length ? `<gpxtpx:TrackPointExtension>${exts.join('')}</gpxtpx:TrackPointExtension>` : ''}</extensions>`
-            : '';
-          return `<trkpt lat="${pt.lat}" lon="${pt.lon}">${eleTag}<time>${pt.time}</time>${extBlock}</trkpt>`;
-        }).join('\n      ');
 
         const gpx = `<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="Pickle Cycle Computer PRO"
@@ -1448,22 +1697,318 @@
   </trk>
 </gpx>`;
 
-        const blob = new Blob([gpx], { type: 'application/gpx+xml' });
+        return { gpx, isIndoor };
+      }
+
+      function exportGPX() {
+        const built = buildGPXString();
+        if (!built) {
+          showNotice('아직 주행 기록이 없어요. "주행 시작"을 누르고 1초 이상 기록된 뒤에 GPX 파일이 저장됩니다.');
+          return false;
+        }
+        const blob = new Blob([built.gpx], { type: 'application/gpx+xml' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         a.download = `ride-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.gpx`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        setLog('GPX 파일을 저장했어요.');
+        setLog(built.isIndoor ? '실내 주행 GPX 파일을 저장했어요.' : 'GPX 파일을 저장했어요.');
         return true;
       }
 
-      function uploadToStrava() {
+      // ── 스트라바 자동 업로드 (OAuth2 + CORS 직접 업로드) ─────────────────
+      const STRAVA_KEY = 'cycle_strava_v1';
+      const STRAVA_UPLOAD_NAME = '자덕이 사이클 컴퓨터 라이딩';
+      const STRAVA_POLL_INTERVAL_MS = 1500;
+      const STRAVA_POLL_MAX = 8;
+      let stravaUploadBusy = false;
+
+      function loadStravaSettings() {
+        try {
+          const raw = localStorage.getItem(STRAVA_KEY);
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (parsed && typeof parsed === 'object') {
+            return {
+              clientId: parsed.clientId || '',
+              clientSecret: parsed.clientSecret || '',
+              accessToken: parsed.accessToken || '',
+              refreshToken: parsed.refreshToken || '',
+              expiresAt: Number(parsed.expiresAt) || 0,
+              athleteName: parsed.athleteName || ''
+            };
+          }
+        } catch (_) {}
+        return { clientId: '', clientSecret: '', accessToken: '', refreshToken: '', expiresAt: 0, athleteName: '' };
+      }
+
+      function saveStravaSettings(patch) {
+        const next = Object.assign(loadStravaSettings(), patch || {});
+        try { localStorage.setItem(STRAVA_KEY, JSON.stringify(next)); } catch (_) {}
+        return next;
+      }
+
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      function refreshStravaModalUI() {
+        const st = loadStravaSettings();
+        if (st.clientId) stravaClientIdInput.value = st.clientId;
+        if (st.clientSecret) stravaClientSecretInput.value = st.clientSecret;
+        if (st.refreshToken) {
+          stravaLinkedStatus.textContent = `연동됨: ${st.athleteName || '스트라바 계정'}`;
+          stravaLinkedStatus.classList.add('show');
+          stravaUnlinkBtn.style.display = '';
+          stravaLoginBtn.textContent = '스트라바 다시 로그인해 연동';
+        } else {
+          stravaLinkedStatus.textContent = '';
+          stravaLinkedStatus.classList.remove('show');
+          stravaUnlinkBtn.style.display = 'none';
+          stravaLoginBtn.textContent = '스트라바 로그인 연동';
+        }
+      }
+
+      function openStravaModal() {
+        refreshStravaModalUI();
+        stravaModal.classList.add('show');
+      }
+
+      function closeStravaModal() {
+        stravaModal.classList.remove('show');
+      }
+
+      function startStravaOAuth() {
+        const clientId = stravaClientIdInput.value.trim();
+        const clientSecret = stravaClientSecretInput.value.trim();
+        if (!clientId || !clientSecret) {
+          showNotice('Client ID와 Client Secret을 모두 입력해 주세요. (strava.com/settings/api 에서 확인)');
+          return;
+        }
+        saveStravaSettings({ clientId, clientSecret });
+        const redirectUri = encodeURIComponent(location.origin + location.pathname);
+        const authUrl =
+          `https://www.strava.com/oauth/authorize?client_id=${encodeURIComponent(clientId)}` +
+          `&response_type=code&redirect_uri=${redirectUri}&approval_prompt=force&scope=activity:write,read&state=strava_auth`;
+        location.href = authUrl;
+      }
+
+      function unlinkStrava() {
+        saveStravaSettings({ accessToken: '', refreshToken: '', expiresAt: 0, athleteName: '' });
+        refreshStravaModalUI();
+        setLog('스트라바 연동을 해제했어요. (Client ID·Secret은 다시 연동할 수 있게 남겨 뒀어요)');
+      }
+
+      // 연동 없이 기존 방식(GPX 저장 + 스트라바 업로드 창 열기)
+      function stravaManualUpload() {
         const saved = exportGPX();
+        closeStravaModal();
         window.open('https://www.strava.com/upload/select', '_blank', 'noopener');
         if (saved) {
           setLog('GPX 저장 완료! 열린 스트라바 화면에서 방금 받은 파일을 선택해 주세요.');
+        } else {
+          setLog('기록이 없어 GPX 파일을 저장하지 못했어요. 주행 시작 후 1초 이상 쌓인 뒤에 다시 시도해 주세요.');
+        }
+      }
+
+      async function refreshStravaToken(force) {
+        const st = loadStravaSettings();
+        if (!st.refreshToken) throw new Error('스트라바 연동 정보가 없어요.');
+        const nowSec = Math.floor(Date.now() / 1000);
+        if (!force && st.expiresAt && nowSec < st.expiresAt - 300) {
+          return st.accessToken;
+        }
+        if (!st.clientId || !st.clientSecret) {
+          throw new Error('Client ID·Secret이 없어 토큰을 갱신할 수 없어요. ⚙️ 설정에서 다시 연동해 주세요.');
+        }
+        const body = new URLSearchParams();
+        body.set('client_id', st.clientId);
+        body.set('client_secret', st.clientSecret);
+        body.set('grant_type', 'refresh_token');
+        body.set('refresh_token', st.refreshToken);
+        const res = await fetch('https://www.strava.com/oauth/token', {
+          method: 'POST',
+          mode: 'cors',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString()
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.access_token) {
+          const detail = data.message || (data.errors && data.errors[0] && data.errors[0].code) || `HTTP ${res.status}`;
+          throw new Error(`토큰 갱신 실패: ${detail}`);
+        }
+        saveStravaSettings({
+          accessToken: data.access_token,
+          refreshToken: data.refresh_token || st.refreshToken,
+          expiresAt: data.expires_at || st.expiresAt,
+          athleteName: (data.athlete && data.athlete.firstname) || st.athleteName
+        });
+        return data.access_token;
+      }
+
+      async function handleStravaOAuthCallback() {
+        let params;
+        try { params = new URLSearchParams(location.search); } catch (_) { return false; }
+        const code = params.get('code');
+        const state = params.get('state');
+        if (state !== 'strava_auth') return false;
+        if (!code) {
+          if (params.get('error')) {
+            try { window.history.replaceState(null, '', location.pathname); } catch (_) {}
+            showNotice('스트라바 연동이 취소되었어요. 다시 연동하려면 ⚙️ 설정을 열어 주세요.');
+          }
+          return false;
+        }
+
+        setLog('스트라바 연동 확인 중...');
+        try {
+          const st = loadStravaSettings();
+          if (!st.clientId || !st.clientSecret) {
+            showNotice('스트라바 설정 정보가 없어 연동을 마무리하지 못했어요. ⚙️ 설정에서 Client ID와 Client Secret을 먼저 입력해 주세요.');
+            return true;
+          }
+          const body = new URLSearchParams();
+          body.set('client_id', st.clientId);
+          body.set('client_secret', st.clientSecret);
+          body.set('code', code);
+          body.set('grant_type', 'authorization_code');
+          const res = await fetch('https://www.strava.com/oauth/token', {
+            method: 'POST',
+            mode: 'cors',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString()
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.access_token) {
+            throw new Error(data.message || `HTTP ${res.status}`);
+          }
+          saveStravaSettings({
+            accessToken: data.access_token,
+            refreshToken: data.refresh_token || '',
+            expiresAt: data.expires_at || 0,
+            athleteName: (data.athlete && data.athlete.firstname) || ''
+          });
+          showNotice('스트라바 연동 완료! 이제 "스트라바 올리기"를 누르면 바로 자동 업로드됩니다.');
+          return true;
+        } catch (err) {
+          const raw = (err && err.message) ? err.message : String(err);
+          const isNetwork = (err && err.name === 'TypeError') || /failed to fetch|networkerror|load failed|cors|network/i.test(raw);
+          showNotice(isNetwork
+            ? '스트라바 연동 실패: 서버와 통신하지 못했어요. 네트워크 연결을 확인하고 다시 시도해 주세요.'
+            : `스트라바 연동 실패: ${raw}. Client ID·Secret과 Callback Domain(choiw1980.github.io)을 확인해 주세요.`);
+          return true;
+        } finally {
+          try { window.history.replaceState(null, '', location.pathname); } catch (_) {}
+        }
+      }
+
+      function stravaManualFallback(reason) {
+        const saved = exportGPX();
+        const extra = saved ? ' 대신 GPX 파일을 저장해 뒀어요.' : '';
+        showNotice(`${reason}${extra} 스트라바 업로드 창에서 방금 받은 GPX 파일을 직접 선택해 주세요.`, [
+          { href: 'https://www.strava.com/upload/select', linkText: '스트라바 업로드 창 열기 →' }
+        ]);
+        setLog('스트라바 자동 업로드 실패 — GPX 파일로 직접 올려 주세요.');
+      }
+
+      async function uploadToStrava() {
+        if (stravaUploadBusy) return;
+        const settings = loadStravaSettings();
+        if (!settings.refreshToken) {
+          openStravaModal();
+          setLog('스트라바 연결 설정을 먼저 해 주세요. (딱 한 번만 하면 돼요)');
+          return;
+        }
+        const built = buildGPXString();
+        if (!built) {
+          showNotice('주행 시작을 눌러 기록이 1초 이상 쌓인 뒤에 올릴 수 있어요.');
+          return;
+        }
+
+        stravaUploadBusy = true;
+        stravaBtn.disabled = true;
+        stravaBtn.textContent = '올리는 중...';
+        setLog('스트라바에 업로드하는 중...');
+        try {
+          let token = await refreshStravaToken(false);
+          const postUpload = (tk) => {
+            const form = new FormData();
+            form.append('file', new Blob([built.gpx], { type: 'application/gpx+xml' }), 'cycle-computer.gpx');
+            form.append('data_type', 'gpx');
+            form.append('name', STRAVA_UPLOAD_NAME);
+            form.append('trainer', built.isIndoor ? '1' : '0');
+            return fetch('https://www.strava.com/api/v3/uploads', {
+              method: 'POST',
+              mode: 'cors',
+              headers: { Authorization: `Bearer ${tk}` },
+              body: form
+            });
+          };
+
+          let res = await postUpload(token);
+          if (res.status === 401) {
+            token = await refreshStravaToken(true);
+            res = await postUpload(token);
+          }
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 401) {
+            throw new Error('스트라바 로그인이 만료됐어요. ⚙️ 설정에서 다시 연동해 주세요.');
+          }
+          if (!res.ok) {
+            throw new Error(data.message || data.error || `HTTP ${res.status}`);
+          }
+          if (data.error) {
+            throw new Error(data.error);
+          }
+          const uploadId = data.id;
+          if (uploadId == null) {
+            throw new Error('업로드 번호를 받지 못했어요.');
+          }
+
+          let activityId = data.activity_id || null;
+          let lastError = null;
+          for (let i = 0; i < STRAVA_POLL_MAX && !activityId; i++) {
+            await sleep(STRAVA_POLL_INTERVAL_MS);
+            const pollRes = await fetch(`https://www.strava.com/api/v3/uploads/${uploadId}`, {
+              mode: 'cors',
+              headers: { Authorization: `Bearer ${token}` }
+            });
+            const pollData = await pollRes.json().catch(() => ({}));
+            if (pollData.error) lastError = pollData.error;
+            if (pollData.activity_id) {
+              activityId = pollData.activity_id;
+              break;
+            }
+          }
+
+          if (activityId) {
+            const link = `https://www.strava.com/activities/${activityId}`;
+            showNotice('🎉 스트라바 업로드 완료! 기록이 바로 등록되었어요.', [
+              { href: link, linkText: '등록된 기록 보기 →' }
+            ]);
+            setLog(`스트라바 업로드 완료: ${link}`);
+          } else if (lastError) {
+            throw new Error(lastError);
+          } else {
+            showNotice('스트라바에 업로드 요청을 보냈어요. 처리 중이니 잠시 뒤 스트라바에서 확인해 주세요.', [
+              { href: 'https://www.strava.com/athlete/training', linkText: '스트라바 내 활동 보기 →' }
+            ]);
+            setLog('스트라바 업로드 접수 완료 — 처리 중');
+          }
+        } catch (err) {
+          const raw = (err && err.message) ? err.message : String(err);
+          const isNetwork = (err && err.name === 'TypeError') || /failed to fetch|networkerror|load failed|cors|network/i.test(raw);
+          if (isNetwork) {
+            stravaManualFallback('스트라바 서버와 직접 통신하지 못했어요(네트워크 또는 CORS 오류).');
+          } else if (/만료|401|invalid|revoked|expired|refresh|토큰 갱신/i.test(raw)) {
+            stravaManualFallback('스트라바 로그인이 만료된 것 같아요. ⚙️ 설정에서 다시 연동하면 자동 업로드가 다시 돼요.');
+          } else {
+            stravaManualFallback(`스트라바 자동 업로드 실패: ${raw}.`);
+          }
+        } finally {
+          stravaUploadBusy = false;
+          stravaBtn.disabled = false;
+          stravaBtn.textContent = '스트라바 올리기';
         }
       }
 
@@ -1487,8 +2032,21 @@
         return watts;
       }
 
-      function showNotice(msg) {
+      function showNotice(msg, links) {
         envNotice.textContent = msg;
+        if (Array.isArray(links)) {
+          links.forEach((l) => {
+            if (!l || !l.href) return;
+            const a = document.createElement('a');
+            a.href = l.href;
+            a.textContent = l.linkText || l.href;
+            a.className = 'notice-link';
+            a.target = '_blank';
+            a.rel = 'noopener';
+            envNotice.appendChild(a);
+            envNotice.appendChild(document.createTextNode(' '));
+          });
+        }
         envNotice.classList.add('show');
         setLog(msg);
       }
@@ -1994,6 +2552,7 @@
         lapCadSum = 0; lapCadCount = 0;
         history.length = 0;
         trackPoints.length = 0;
+        indoorSamples.length = 0;
 
         speedValueEl.textContent = '0.0';
         maxSpeedEl.textContent = '0.0';
@@ -2040,6 +2599,16 @@
       demoBtn.addEventListener('click', toggleDemo);
       gpxBtn.addEventListener('click', exportGPX);
       stravaBtn.addEventListener('click', uploadToStrava);
+      stravaSettingsBtn.addEventListener('click', openStravaModal);
+      stravaModalClose.addEventListener('click', closeStravaModal);
+      stravaModalCancel.addEventListener('click', closeStravaModal);
+      stravaModal.addEventListener('click', (e) => { if (e.target === stravaModal) closeStravaModal(); });
+      stravaLoginBtn.addEventListener('click', startStravaOAuth);
+      stravaUnlinkBtn.addEventListener('click', unlinkStrava);
+      stravaManualBtn.addEventListener('click', stravaManualUpload);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && stravaModal.classList.contains('show')) closeStravaModal();
+      });
       resetBtn.addEventListener('click', resetAll);
       fsBtn.addEventListener('click', async () => {
         try {
@@ -2071,6 +2640,9 @@
 
       // 페이지를 열면 저장된 센서 자동 재연결 시도 (실패해도 조용히 로그만)
       autoReconnectSavedSensors().catch(() => {});
+
+      // 스트라바 OAuth 콜백(리디렉션으로 돌아온 경우) 처리
+      handleStravaOAuthCallback().catch(() => {});
     })();
   </script>
 </body>
