@@ -1552,6 +1552,304 @@
         }
       }
 
+      // ── 블루투스 센서 정보 저장 & 자동 재연결 ──────────────────────────
+      const BLE_DEVICES_KEY = 'cycle_ble_devices_v1';
+      const AUTO_CONNECT_TIMEOUT_MS = 10000;
+      const AUTO_WATCH_MS = 120000;
+      const autoConnectedLabels = [];
+
+      function loadSavedBleDevices() {
+        try {
+          const raw = localStorage.getItem(BLE_DEVICES_KEY);
+          const parsed = raw ? JSON.parse(raw) : null;
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveBleDevice(role, dev) {
+        if (!dev || !dev.id) return;
+        try {
+          const all = loadSavedBleDevices();
+          all[role] = { id: dev.id, name: dev.name || '' };
+          localStorage.setItem(BLE_DEVICES_KEY, JSON.stringify(all));
+        } catch (_) {}
+      }
+
+      const bleState = {
+        speed: { device: null, ch: null, disconnectHandler: null, valueHandler: null, token: 0, attempting: false },
+        hr: { device: null, ch: null, disconnectHandler: null, valueHandler: null, token: 0, attempting: false },
+        power: { device: null, ch: null, disconnectHandler: null, valueHandler: null, token: 0, attempting: false },
+        cadence: { device: null, ch: null, disconnectHandler: null, valueHandler: null, token: 0, attempting: false }
+      };
+      const bleAutoWatch = { speed: null, hr: null, power: null, cadence: null };
+
+      const BLE_ROLES = {
+        speed: {
+          label: '속도 센서',
+          service: 'cycling_speed_and_cadence',
+          characteristic: 'csc_measurement',
+          badge: () => gpsBadge,
+          onBadgeHtml: '<span class="dot"></span>BLE 속도',
+          offText: '속도 끊김',
+          disconnectedLog: '속도 센서 연결이 끊어졌어요.',
+          onConnected: () => { bleSpeedActive = true; },
+          onDisconnected: () => { bleSpeedActive = false; },
+          onValue: (dv) => parseCSC(dv)
+        },
+        hr: {
+          label: '심박계',
+          service: 'heart_rate',
+          characteristic: 'heart_rate_measurement',
+          badge: () => hrBadge,
+          onBadgeHtml: '<span class="dot"></span>심박',
+          offText: '심박 끊김',
+          disconnectedLog: '심박계 연결이 끊어졌어요.',
+          onValue: (dv) => {
+            const bpm = parseHeartRate(dv);
+            if (bpm > 0 && bpm < 250) updateHrUI(bpm);
+          }
+        },
+        power: {
+          label: '파워미터',
+          service: 'cycling_power',
+          characteristic: 'cycling_power_measurement',
+          badge: () => pwrBadge,
+          onBadgeHtml: '<span class="dot"></span>파워',
+          offText: '파워 끊김',
+          disconnectedLog: '파워미터 연결이 끊어졌어요.',
+          onValue: (dv) => {
+            const watts = parseCyclingPower(dv);
+            if (watts >= 0 && watts < 2500) updatePowerUI(watts);
+          }
+        },
+        cadence: {
+          label: '케이던스 센서',
+          service: 'cycling_speed_and_cadence',
+          characteristic: 'csc_measurement',
+          badge: () => cadBadge,
+          onBadgeHtml: '<span class="dot"></span>케이던스',
+          offText: '케이던스 끊김',
+          disconnectedLog: '케이던스 센서 연결이 끊어졌어요.',
+          onValue: (dv) => parseCSC(dv)
+        }
+      };
+
+      function cleanupBleRole(role, keepDevice) {
+        const st = bleState[role];
+        const prevDevice = st.device;
+        if (prevDevice && st.disconnectHandler) {
+          try { prevDevice.removeEventListener('gattserverdisconnected', st.disconnectHandler); } catch (_) {}
+        }
+        if (st.ch && st.valueHandler) {
+          try { st.ch.removeEventListener('characteristicvaluechanged', st.valueHandler); } catch (_) {}
+        }
+        st.device = null;
+        st.ch = null;
+        st.disconnectHandler = null;
+        st.valueHandler = null;
+        if (prevDevice && prevDevice !== keepDevice) {
+          const usedElsewhere = Object.keys(bleState).some((r) => r !== role && bleState[r].device === prevDevice);
+          if (!usedElsewhere && prevDevice.gatt && prevDevice.gatt.connected) {
+            try { prevDevice.gatt.disconnect(); } catch (_) {}
+          }
+        }
+      }
+
+      async function attachBleDevice(role, dev, opts) {
+        const cfg = BLE_ROLES[role];
+        const st = bleState[role];
+        if (!dev || !dev.gatt) throw new Error('블루투스 기기 정보가 없어요.');
+        const quiet = !!(opts && opts.quiet);
+        const token = ++st.token;
+        st.attempting = true;
+        try {
+          const server = await dev.gatt.connect();
+          const service = await server.getPrimaryService(cfg.service);
+          const ch = await service.getCharacteristic(cfg.characteristic);
+          if (st.token !== token) return false;
+
+          // 같은 역할에 이전에 붙어 있던 리스너 정리 (중복 등록 방지)
+          cleanupBleRole(role, dev);
+
+          const onValue = (e) => cfg.onValue(e.target.value);
+          const onDisconnected = () => {
+            if (st.token !== token) return;
+            st.device = null;
+            st.ch = null;
+            st.disconnectHandler = null;
+            st.valueHandler = null;
+            if (cfg.onDisconnected) cfg.onDisconnected();
+            const badge = cfg.badge();
+            badge.className = 'badge';
+            badge.innerHTML = `<span class="dot"></span>${cfg.offText}`;
+            setLog(cfg.disconnectedLog);
+          };
+
+          dev.addEventListener('gattserverdisconnected', onDisconnected);
+          ch.addEventListener('characteristicvaluechanged', onValue);
+          await ch.startNotifications();
+
+          if (st.token !== token) {
+            try { dev.removeEventListener('gattserverdisconnected', onDisconnected); } catch (_) {}
+            try { ch.removeEventListener('characteristicvaluechanged', onValue); } catch (_) {}
+            return false;
+          }
+
+          st.device = dev;
+          st.ch = ch;
+          st.disconnectHandler = onDisconnected;
+          st.valueHandler = onValue;
+          st.attempting = false;
+
+          saveBleDevice(role, dev);
+          stopAdvertisementWatch(role);
+          if (cfg.onConnected) cfg.onConnected();
+
+          const badge = cfg.badge();
+          badge.className = 'badge on';
+          badge.innerHTML = cfg.onBadgeHtml;
+          if (!quiet) setLog(`${dev.name || cfg.label} 연결 완료`);
+          return true;
+        } catch (err) {
+          if (st.token === token) st.attempting = false;
+          throw err;
+        }
+      }
+
+      function attachSpeedDevice(dev, opts) { return attachBleDevice('speed', dev, opts); }
+      function attachHrDevice(dev, opts) { return attachBleDevice('hr', dev, opts); }
+      function attachPowerDevice(dev, opts) { return attachBleDevice('power', dev, opts); }
+      function attachCadenceDevice(dev, opts) { return attachBleDevice('cadence', dev, opts); }
+
+      function noteAutoConnected(label) {
+        if (!autoConnectedLabels.includes(label)) autoConnectedLabels.push(label);
+        setLog(`저장된 센서 자동 연결: ${autoConnectedLabels.join(', ')}`);
+      }
+
+      function stopAdvertisementWatch(role) {
+        const stop = bleAutoWatch[role];
+        bleAutoWatch[role] = null;
+        if (stop) {
+          try { stop(); } catch (_) {}
+        }
+      }
+
+      function startAdvertisementWatch(role, dev) {
+        stopAdvertisementWatch(role);
+        if (!dev || typeof dev.watchAdvertisements !== 'function') return;
+        let stopped = false;
+        let busy = false;
+        let attempts = 0;
+        let expireTimer = null;
+        const stop = () => {
+          if (stopped) return;
+          stopped = true;
+          if (expireTimer) clearTimeout(expireTimer);
+          expireTimer = null;
+          try { dev.removeEventListener('advertisementreceived', onAdvertised); } catch (_) {}
+          try { if (typeof dev.stopWatchingAdvertisements === 'function') dev.stopWatchingAdvertisements(); } catch (_) {}
+          if (bleAutoWatch[role] === stop) bleAutoWatch[role] = null;
+        };
+        const onAdvertised = () => {
+          if (stopped || busy) return;
+          const st = bleState[role];
+          if (st.device === dev && st.ch && dev.gatt && dev.gatt.connected) {
+            noteAutoConnected(dev.name || BLE_ROLES[role].label);
+            stop();
+            return;
+          }
+          if (attempts >= 5) return;
+          attempts += 1;
+          busy = true;
+          tryAttachQuiet(role, dev, AUTO_CONNECT_TIMEOUT_MS).finally(() => { busy = false; });
+        };
+        try {
+          dev.addEventListener('advertisementreceived', onAdvertised);
+          bleAutoWatch[role] = stop;
+          const watcher = dev.watchAdvertisements();
+          if (watcher && typeof watcher.catch === 'function') watcher.catch(() => stop());
+          expireTimer = setTimeout(stop, AUTO_WATCH_MS);
+        } catch (_) {
+          stop();
+        }
+      }
+
+      function tryAttachQuiet(role, dev, timeoutMs) {
+        const attachFn = role === 'speed' ? attachSpeedDevice : role === 'hr' ? attachHrDevice : role === 'power' ? attachPowerDevice : attachCadenceDevice;
+        const label = dev.name || BLE_ROLES[role].label;
+        const attempt = attachFn(dev, { quiet: true })
+          .then((ok) => {
+            if (ok) noteAutoConnected(label);
+            return !!ok;
+          })
+          .catch(() => false);
+        return new Promise((resolve) => {
+          let settled = false;
+          const timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            resolve(false);
+          }, timeoutMs);
+          attempt.then((ok) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(ok);
+          });
+        });
+      }
+
+      async function autoReconnectSavedSensors() {
+        if (!navigator.bluetooth || typeof navigator.bluetooth.getDevices !== 'function') return;
+        const saved = loadSavedBleDevices();
+        const roles = Object.keys(BLE_ROLES).filter((r) => saved[r] && (saved[r].id || saved[r].name));
+        if (roles.length === 0) return; // 저장된 센서가 없으면 조용히 종료
+
+        let devices = [];
+        try {
+          devices = await navigator.bluetooth.getDevices();
+        } catch (_) {
+          devices = [];
+        }
+        if (!Array.isArray(devices) || devices.length === 0) {
+          setLog('이전 기기가 아직 브라우저에 기억되지 않았어요. 자동 연결이 안 되면 센서 버튼을 눌러 연결해 주세요.');
+          return;
+        }
+
+        const targets = [];
+        for (const role of roles) {
+          const info = saved[role];
+          const match =
+            devices.find((d) => d && info.id && d.id === info.id) ||
+            (info.name ? devices.find((d) => d && d.name === info.name) : null);
+          if (match) targets.push({ role, dev: match });
+        }
+        if (targets.length === 0) {
+          setLog('저장된 센서를 찾지 못했어요. 자동 연결이 안 되면 센서 버튼을 눌러 연결해 주세요.');
+          return;
+        }
+
+        const results = await Promise.all(
+          targets.map(({ role, dev }) => {
+            const st = bleState[role];
+            if (st.device === dev && st.ch && dev.gatt && dev.gatt.connected) {
+              noteAutoConnected(dev.name || BLE_ROLES[role].label);
+              return Promise.resolve(true);
+            }
+            return tryAttachQuiet(role, dev, AUTO_CONNECT_TIMEOUT_MS).then((ok) => {
+              if (!ok) startAdvertisementWatch(role, dev);
+              return ok;
+            });
+          })
+        );
+
+        if (!results.some(Boolean) && autoConnectedLabels.length === 0) {
+          setLog('저장된 센서를 자동으로 연결하지 못했어요(시간 초과 또는 센서 슬립 상태). 필요하면 센서 버튼을 눌러 연결해 주세요.');
+        }
+      }
+
       async function connectSpeedSensor() {
         if (!('bluetooth' in navigator)) {
           return showNotice('이 화면에서는 블루투스가 지원되지 않아요. 오른쪽 위 메뉴(⋮) → "Chrome으로 열기"로 열어 주세요.');
@@ -1562,21 +1860,7 @@
             acceptAllDevices: true,
             optionalServices: ['cycling_speed_and_cadence', 'battery_service']
           });
-          dev.addEventListener('gattserverdisconnected', () => {
-            bleSpeedActive = false;
-            gpsBadge.className = 'badge';
-            gpsBadge.innerHTML = '<span class="dot"></span>속도 끊김';
-            setLog('속도 센서 연결이 끊어졌어요.');
-          });
-          const server = await dev.gatt.connect();
-          const service = await server.getPrimaryService('cycling_speed_and_cadence');
-          const ch = await service.getCharacteristic('csc_measurement');
-          ch.addEventListener('characteristicvaluechanged', (e) => parseCSC(e.target.value));
-          await ch.startNotifications();
-          bleSpeedActive = true;
-          gpsBadge.className = 'badge on';
-          gpsBadge.innerHTML = '<span class="dot"></span>BLE 속도';
-          setLog(`${dev.name || '속도 센서'} 연결 완료`);
+          await attachSpeedDevice(dev);
         } catch (err) {
           if (err.name === 'NotFoundError') setLog('기기를 선택하지 않았거나 주변에 검색된 기기가 없어요. (위치/블루투스 권한 확인)');
           else showNotice(`속도 센서 연결 오류: ${err.message}`);
@@ -1593,22 +1877,7 @@
             acceptAllDevices: true,
             optionalServices: ['heart_rate', 'battery_service']
           });
-          dev.addEventListener('gattserverdisconnected', () => {
-            hrBadge.className = 'badge';
-            hrBadge.innerHTML = '<span class="dot"></span>심박 끊김';
-            setLog('심박계 연결이 끊어졌어요.');
-          });
-          const server = await dev.gatt.connect();
-          const service = await server.getPrimaryService('heart_rate');
-          const ch = await service.getCharacteristic('heart_rate_measurement');
-          ch.addEventListener('characteristicvaluechanged', (e) => {
-            const bpm = parseHeartRate(e.target.value);
-            if (bpm > 0 && bpm < 250) updateHrUI(bpm);
-          });
-          await ch.startNotifications();
-          hrBadge.className = 'badge on';
-          hrBadge.innerHTML = '<span class="dot"></span>심박';
-          setLog(`${dev.name || '심박계'} 연결 완료`);
+          await attachHrDevice(dev);
         } catch (err) {
           if (err.name === 'NotFoundError') setLog('기기를 선택하지 않았거나 주변에 검색된 기기가 없어요. (위치/블루투스 권한 확인)');
           else showNotice(`심박계 연결 실패: ${err.message}`);
@@ -1625,22 +1894,7 @@
             acceptAllDevices: true,
             optionalServices: ['cycling_power', 'cycling_speed_and_cadence', 'battery_service']
           });
-          dev.addEventListener('gattserverdisconnected', () => {
-            pwrBadge.className = 'badge';
-            pwrBadge.innerHTML = '<span class="dot"></span>파워 끊김';
-            setLog('파워미터 연결이 끊어졌어요.');
-          });
-          const server = await dev.gatt.connect();
-          const service = await server.getPrimaryService('cycling_power');
-          const ch = await service.getCharacteristic('cycling_power_measurement');
-          ch.addEventListener('characteristicvaluechanged', (e) => {
-            const watts = parseCyclingPower(e.target.value);
-            if (watts >= 0 && watts < 2500) updatePowerUI(watts);
-          });
-          await ch.startNotifications();
-          pwrBadge.className = 'badge on';
-          pwrBadge.innerHTML = '<span class="dot"></span>파워';
-          setLog(`${dev.name || '파워미터'} 연결 완료`);
+          await attachPowerDevice(dev);
         } catch (err) {
           if (err.name === 'NotFoundError') setLog('기기를 선택하지 않았거나 주변에 검색된 기기가 없어요. (위치/블루투스 권한 확인)');
           else showNotice(`파워미터 연결 실패: ${err.message}`);
@@ -1657,19 +1911,7 @@
             acceptAllDevices: true,
             optionalServices: ['cycling_speed_and_cadence', 'battery_service']
           });
-          dev.addEventListener('gattserverdisconnected', () => {
-            cadBadge.className = 'badge';
-            cadBadge.innerHTML = '<span class="dot"></span>케이던스 끊김';
-            setLog('케이던스 센서 연결이 끊어졌어요.');
-          });
-          const server = await dev.gatt.connect();
-          const service = await server.getPrimaryService('cycling_speed_and_cadence');
-          const ch = await service.getCharacteristic('csc_measurement');
-          ch.addEventListener('characteristicvaluechanged', (e) => parseCSC(e.target.value));
-          await ch.startNotifications();
-          cadBadge.className = 'badge on';
-          cadBadge.innerHTML = '<span class="dot"></span>케이던스';
-          setLog(`${dev.name || '케이던스 센서'} 연결 완료`);
+          await attachCadenceDevice(dev);
         } catch (err) {
           if (err.name === 'NotFoundError') setLog('기기를 선택하지 않았거나 주변에 검색된 기기가 없어요. (위치/블루투스 권한 확인)');
           else showNotice(`케이던스 연결 실패: ${err.message}`);
@@ -1826,6 +2068,9 @@
 
       checkEnvironment();
       drawLiveChart();
+
+      // 페이지를 열면 저장된 센서 자동 재연결 시도 (실패해도 조용히 로그만)
+      autoReconnectSavedSensors().catch(() => {});
     })();
   </script>
 </body>
