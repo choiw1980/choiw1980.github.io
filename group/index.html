@@ -383,7 +383,7 @@
 
     .rider-bottom-stats {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
 
@@ -531,7 +531,7 @@
   <div id="landingView" class="landing">
     <div class="brand-box">
       <h1>🔥 그룹 인터벌 트레이닝</h1>
-      <p>TV 화면에 인터벌 타이머와 전원 실시간 파워를 띄우고,<br>각자 폰으로 파미·심박계를 연결해 같이 타요.</p>
+      <p>TV 화면에 인터벌 타이머와 전원 실시간 파워를 띄우고,<br>각자 폰으로 파미·심박계·속도 센서를 연결해 같이 타요.</p>
     </div>
 
     <div class="mode-card">
@@ -542,7 +542,7 @@
 
     <div class="mode-card">
       <h2>🚴 라이더로 참가하기</h2>
-      <p>각자 스마트폰(안드로이드 크롬 권장)에서 여세요. 방 코드 입력 후 마진 TEO 파미·심박계를 연결하면 내 수치가 TV로 바로 전송됩니다.</p>
+      <p>각자 스마트폰(안드로이드 크롬 권장)에서 여세요. 방 코드 입력 후 마진 TEO 파미·심박계·속도 센서를 연결하면 내 수치가 TV로 바로 전송됩니다.</p>
       <div class="field">
         <label>TV 화면의 방 코드 4자리</label>
         <input id="landingRoomInput" type="text" inputmode="numeric" maxlength="6" placeholder="예: 4829" />
@@ -648,10 +648,12 @@
         <div class="mini-stat"><span class="k">3초 평균</span><span id="riderP3sVal" class="v">0W</span></div>
         <div class="mini-stat"><span class="k">심박</span><span id="riderHrVal" class="v">-- bpm</span></div>
         <div class="mini-stat"><span class="k">케이던스</span><span id="riderCadVal" class="v">0 rpm</span></div>
+        <div class="mini-stat"><span class="k">속도</span><span id="riderSpdVal" class="v">-- km/h</span></div>
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:4px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
         <button id="riderPwrBtn" class="primary">⚡ 파미 연결</button>
         <button id="riderHrBtn">❤️ 심박 연결</button>
+        <button id="riderSpdBtn">🚴 속도 센서</button>
         <button id="riderDemoBtn">🧪 데모</button>
       </div>
       <div id="riderNotice" class="notice-bar"></div>
@@ -697,6 +699,13 @@
         'wss://broker.hivemq.com:8884/mqtt'
       ];
       const TOPIC_PREFIX = 'pickle-cycle-group';
+      const WHEEL_CIRCUMFERENCE_M = 2.105; // 700x25c/28c 로드 표준 2105mm
+
+      // 평지 기준 간단 가상 속도 모델 (250W ≈ 35km/h) — 데모·테스트 라이더용
+      function virtualSpeedKmh(powerW) {
+        const p = Math.max(0, Number(powerW) || 0);
+        return Math.min(65, Math.pow(p / 0.274, 1 / 3) * 3.6);
+      }
 
       // 테마 초기화
       function applyTheme(t) {
@@ -986,6 +995,8 @@
 
           const passReps = r.passReps || 0;
           const barPct = Math.min(100, Math.round((passReps / Math.max(1, totalTargetReps)) * 100));
+          const spdNum = (r.spd === null || r.spd === undefined || !Number.isFinite(Number(r.spd))) ? null : Number(r.spd);
+          const spdText = spdNum === null ? '-- km/h' : `${spdNum.toFixed(1)} km/h`;
 
           return `
             <div class="${cardClass}">
@@ -1008,6 +1019,7 @@
               <div class="rider-bottom-stats">
                 <div class="mini-stat"><span class="k">심박</span><span class="v">${r.hr > 0 ? r.hr : '--'}</span></div>
                 <div class="mini-stat"><span class="k">케이던스</span><span class="v">${Math.round(r.cad || 0)}</span></div>
+                <div class="mini-stat"><span class="k">속도</span><span class="v">${spdText}</span></div>
                 <div class="mini-stat"><span class="k">성공 페이스</span><span class="v">${passReps}/${totalTargetReps}</span></div>
               </div>
               <div class="rep-bar-bg"><div class="rep-bar-fill" style="width:${barPct}%"></div></div>
@@ -1115,7 +1127,7 @@
           { id: 'demo_4', name: '최에어로', ftp: 340 }
         ];
         samples.forEach((s) => {
-          riders.set(s.id, { ...s, power: 180, p3s: 180, hr: 138, cad: 88, passReps: 0, curOnTicks: 0, curOnPassTicks: 0, isDemo: true, ts: Date.now() });
+          riders.set(s.id, { ...s, power: 180, p3s: 180, hr: 138, cad: 88, spd: Math.round(virtualSpeedKmh(180) * 10) / 10, passReps: 0, curOnTicks: 0, curOnPassTicks: 0, isDemo: true, ts: Date.now() });
         });
         demoRidersTimer = setInterval(() => {
           for (const r of riders.values()) {
@@ -1126,6 +1138,7 @@
             r.p3s = Math.round((r.p3s * 0.6) + (p * 0.4));
             r.hr = tvState.phase === 'ON' ? Math.min(192, Math.max(145, r.hr + Math.round(Math.random() * 4 - 1))) : Math.max(122, r.hr - 2);
             r.cad = tvState.phase === 'ON' ? 85 + Math.round(Math.random() * 20) : 70 + Math.round(Math.random() * 10);
+            r.spd = Math.round((virtualSpeedKmh(p) + (Math.random() * 1.2 - 0.6)) * 10) / 10;
             r.ts = Date.now();
           }
           renderRiderGrid();
@@ -1165,12 +1178,18 @@
         p3s: 0,
         hr: 0,
         cad: 0,
+        spd: 0,
+        spdActive: false,
         pwrHist: [],
         lastCrankRevs: null,
         lastCrankTime: null,
+        lastWheelRevs: null,
+        lastWheelTime: null,
+        lastWheelMoveMs: 0,
         demoTimer: null,
         wakeLock: null
       };
+      let bleSpeedActive = false;
       localStorage.setItem('rider_id', riderMe.id);
 
       let latestTvState = { phase: 'READY', secLeft: 30, set: 1, totalSets: 3, rep: 1, totalReps: 12, targetPct: 150 };
@@ -1237,6 +1256,7 @@
             p3s: Math.round(riderMe.p3s),
             hr: Math.round(riderMe.hr),
             cad: Math.round(riderMe.cad),
+            spd: riderMe.spdActive ? Math.round(riderMe.spd * 10) / 10 : null,
             ts: Date.now()
           })
         );
@@ -1259,6 +1279,7 @@
         $('riderP3sVal').textContent = `${Math.round(riderMe.p3s)}W`;
         $('riderHrVal').textContent = riderMe.hr > 0 ? `${Math.round(riderMe.hr)} bpm` : '-- bpm';
         $('riderCadVal').textContent = `${Math.round(riderMe.cad)} rpm`;
+        $('riderSpdVal').textContent = riderMe.spdActive ? `${riderMe.spd.toFixed(1)} km/h` : '-- km/h';
       }
 
       function pushPowerSample(w) {
@@ -1357,6 +1378,83 @@
         }
       };
 
+      // ── BLE 속도 센서 (CSC 0x1816 휠 회전수) ──────────────────────────
+      function processWheelData(revs, eventTime1024) {
+        const now = Date.now();
+        if (riderMe.lastWheelRevs !== null && riderMe.lastWheelTime !== null) {
+          let dRevs = revs - riderMe.lastWheelRevs;
+          if (dRevs < 0) dRevs += 4294967296;
+          let dTime = eventTime1024 - riderMe.lastWheelTime;
+          if (dTime < 0) dTime += 65536;
+          if (dRevs > 0 && dTime > 0 && dRevs < 100) {
+            const kmh = ((dRevs * WHEEL_CIRCUMFERENCE_M) / (dTime / 1024)) * 3.6;
+            if (kmh < 120) {
+              bleSpeedActive = true;
+              riderMe.lastWheelMoveMs = now;
+              riderMe.spd = Math.round(kmh * 10) / 10;
+              riderMe.spdActive = true;
+              updateRiderUI();
+            }
+          } else if (now - riderMe.lastWheelMoveMs > 2200) {
+            riderMe.spd = 0;
+            updateRiderUI();
+          }
+        } else {
+          riderMe.lastWheelMoveMs = now;
+        }
+        riderMe.lastWheelRevs = revs;
+        riderMe.lastWheelTime = eventTime1024;
+      }
+
+      function parseCscMeasurement(dv) {
+        const flags = dv.getUint8(0);
+        let offset = 1;
+        if ((flags & 0x01) && dv.byteLength >= offset + 6) {
+          const wheelRevs = dv.getUint32(offset, true);
+          const wheelTime = dv.getUint16(offset + 4, true);
+          processWheelData(wheelRevs, wheelTime);
+        }
+      }
+
+      // 속도 센서 정지 감지 워치독 (신호가 멈추면 2.5초 후 0으로 리셋)
+      setInterval(() => {
+        if (riderMe.demoTimer) return;
+        const now = Date.now();
+        if (bleSpeedActive && riderMe.lastWheelMoveMs > 0 && now - riderMe.lastWheelMoveMs > 2500 && riderMe.spd > 0) {
+          riderMe.spd = 0;
+          updateRiderUI();
+        }
+      }, 1000);
+
+      $('riderSpdBtn').onclick = async () => {
+        if (!navigator.bluetooth) {
+          $('riderNotice').textContent = '안드로이드 크롬(HTTPS)에서 블루투스를 사용할 수 있어요.';
+          return;
+        }
+        try {
+          $('riderNotice').textContent = '속도 센서 검색 중... 바퀴를 한 바퀴 돌려 깨워주세요!';
+          const device = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: ['cycling_speed_and_cadence', 0x1816, 'battery_service']
+          });
+          const server = await device.gatt.connect();
+          const service = await server.getPrimaryService('cycling_speed_and_cadence');
+          const char = await service.getCharacteristic('csc_measurement');
+          await char.startNotifications();
+          char.addEventListener('characteristicvaluechanged', (ev) => {
+            parseCscMeasurement(ev.target.value);
+          });
+          bleSpeedActive = true;
+          $('riderSpdBtn').textContent = `🚴 ${device.name || '속도 연결됨'}`;
+          $('riderNotice').textContent = `${device.name || '속도 센서'} 연결 완료!`;
+          keepAwake();
+        } catch (err) {
+          if (err && err.name !== 'NotFoundError') {
+            $('riderNotice').textContent = `속도 센서 연결 실패: ${err.message}`;
+          }
+        }
+      };
+
       $('riderDemoBtn').onclick = () => {
         if (riderMe.demoTimer) {
           clearInterval(riderMe.demoTimer);
@@ -1366,9 +1464,12 @@
         }
         riderMe.demoTimer = setInterval(() => {
           const mult = latestTvState.phase === 'ON' ? (1.42 + Math.random() * 0.25) : (0.55 + Math.random() * 0.15);
-          pushPowerSample(Math.round((riderMe.ftp || 250) * mult));
+          const pW = Math.round((riderMe.ftp || 250) * mult);
+          pushPowerSample(pW);
           riderMe.hr = latestTvState.phase === 'ON' ? 168 + Math.round(Math.random() * 12) : 132 + Math.round(Math.random() * 8);
           riderMe.cad = latestTvState.phase === 'ON' ? 92 + Math.round(Math.random() * 12) : 75;
+          riderMe.spd = Math.round((virtualSpeedKmh(pW) + (Math.random() * 1.2 - 0.6)) * 10) / 10;
+          riderMe.spdActive = true;
           updateRiderUI();
         }, 600);
         $('riderDemoBtn').textContent = '🧪 정지';
