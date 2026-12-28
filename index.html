@@ -4235,7 +4235,7 @@
           if (nextSt) {
             if (nextSt.hr) {
               const nh = getStepTargetHr(nextSt);
-              workoutNextPreviewEl.textContent = `다음: ${nextSt.name} · ${formatCountdown(nextSt.durSec)} · ${nextSt.pct}% MHR (${nh.loBpm}–${nh.hiBpm} bpm)`;
+              workoutNextPreviewEl.textContent = `다음: ${nextSt.name} · ${nextSt.pct}% MHR (${nh.loBpm}–${nh.hiBpm} bpm)`;
             } else {
               const nw = getStepTargetWatts(nextSt);
               workoutNextPreviewEl.textContent = `다음: ${nextSt.name} · ${formatCountdown(nextSt.durSec)} · ${nextSt.pct}% FTP (${nw.midW}W)`;
