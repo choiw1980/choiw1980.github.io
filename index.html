@@ -312,11 +312,42 @@
 
     .zone-seg.active { opacity: 1; }
 
+    /* 심박 목표 구간 하이라이트: 목표에 해당하는 존만 밝게 */
+    .zone-bar.target-mode .zone-seg { opacity: 0.18; }
+    .zone-bar.target-mode .zone-seg.target { opacity: 1; }
+
+    .ck-hr-target {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 2px 5px;
+      width: 100%;
+      margin-top: 1px;
+    }
+
+    .ck-hr-target.show { display: flex; }
+
+    .ck-hr-range {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--hr);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .ck-hr-target .target-badge {
+      font-size: 9.5px;
+      padding: 1px 6px;
+    }
+
     .chart-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 12px 14px;
+      overflow: hidden;
+      min-width: 0;
     }
 
     .chart-head {
@@ -351,8 +382,11 @@
 
     canvas#liveChart {
       width: 100%;
+      max-width: 100%;
       height: 92px;
       display: block;
+      border-radius: 8px;
+      box-sizing: border-box;
     }
 
     .stats-grid {
@@ -1007,6 +1041,57 @@
 
     .workout-card.is-paused .wl-count { color: var(--muted); }
 
+    .wl-target {
+      display: none;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--hr);
+      background: rgba(251, 113, 133, 0.10);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      border-radius: 10px;
+      padding: 5px 8px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wl-target.show { display: block; }
+
+    html[data-theme="light"] .wl-target {
+      background: #ffe4e6;
+      border-color: #fda4af;
+      color: #be123c;
+    }
+
+    /* 워크아웃 모드(워크아웃 선택/진행 중): 계기판·그래프를 한 단계 슬림하게 */
+    body.workout-mode .workout-card { padding: 8px 10px; gap: 6px; }
+    body.workout-mode .workout-live { padding: 6px 8px; }
+    body.workout-mode .wl-step { font-size: 13px; }
+    body.workout-mode .wl-next { font-size: 10px; }
+    body.workout-mode .wl-count { font-size: 22px; }
+    body.workout-mode .wl-total { font-size: 9.5px; }
+    body.workout-mode .workout-timeline { height: 12px; }
+    body.workout-mode .wl-target { font-size: 11px; padding: 4px 6px; }
+    body.workout-mode button.w-ctrl { min-height: 32px; padding: 4px 6px; font-size: 11px; }
+    body.workout-mode select#workoutSelect { min-height: 34px; padding: 6px 24px 6px 9px; font-size: 12px; }
+    body.workout-mode button.w-btn { min-height: 34px; padding: 5px 10px; font-size: 11.5px; }
+    body.workout-mode .cockpit { padding: 10px 10px 8px; }
+    body.workout-mode .ck-hero { padding-bottom: 8px; gap: 1px; }
+    body.workout-mode .ck-hero-val { font-size: clamp(42px, 12.5vw, 68px); }
+    body.workout-mode .ck-hero-unit { font-size: clamp(14px, 3.6vw, 20px); }
+    body.workout-mode .ck-gauge-wrap { margin-top: 5px; gap: 4px; }
+    body.workout-mode .ck-gauge { height: 20px; margin: 4px 2px 17px; }
+    body.workout-mode .ck-target-label { font-size: 10.5px; }
+    body.workout-mode .target-badge { font-size: 10.5px; padding: 2px 7px; }
+    body.workout-mode .ck-cell { padding: 8px 4px 6px; gap: 2px; }
+    body.workout-mode .ck-val { font-size: clamp(22px, 6.2vw, 34px); }
+    body.workout-mode .ck-head { font-size: 9px; }
+    body.workout-mode .ck-sub { font-size: 9.5px; }
+    body.workout-mode .ck-sum { padding: 6px 4px 4px; }
+    body.workout-mode .ck-sum-val { font-size: 11px; }
+    body.workout-mode .chart-card { padding: 8px 10px 10px; }
+    body.workout-mode .chart-head { margin-bottom: 4px; }
+    body.workout-mode canvas#liveChart { height: 64px; }
+
     /* ── 통합 계기판 (Unified Cockpit HUD) ─────────────────── */
     .cockpit {
       background: var(--surface);
@@ -1447,6 +1532,8 @@
 
     /* 모바일 세로: 하단 버튼 2줄 그리드 + 그래프 헤더/범례 줄바꿈 정리 (겹침·세로 꺾임 방지) */
     @media (max-width: 640px) {
+      .chart-card { padding: 10px 12px 12px; }
+
       .ride-row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
@@ -1636,6 +1723,15 @@
       .wl-count { font-size: 30px; }
       .workout-card.is-active .workout-controls { grid-template-columns: repeat(4, 120px); justify-content: flex-end; }
       .workout-timeline { height: 18px; }
+      .ck-hr-range { font-size: 11px; }
+      .ck-hr-target .target-badge { font-size: 10.5px; }
+      body.workout-mode .ck-cell { padding: 10px 8px 8px; }
+      body.workout-mode .ck-val { font-size: clamp(30px, 3.8vw, 46px); }
+      body.workout-mode .ck-hero-val { font-size: clamp(56px, 6.6vw, 92px); }
+      body.workout-mode .ck-head { font-size: 10px; }
+      body.workout-mode .ck-sub { font-size: 10.5px; }
+      body.workout-mode .ck-sum-val { font-size: 13px; }
+      body.workout-mode canvas#liveChart { height: 76px; }
     }
 
   </style>
@@ -1671,7 +1767,7 @@
           </select>
         </div>
         <div class="workout-top-actions">
-          <button id="z2ToggleBtn" class="w-btn z2-toggle on" aria-pressed="true">Z2 타겟 ON</button>
+          <button id="z2ToggleBtn" class="w-btn z2-toggle on" aria-pressed="true">Z2 심박 타겟 ON</button>
           <button id="workoutStartBtn" class="w-btn w-primary workout-start-btn">▶ 워크아웃 시작</button>
         </div>
       </div>
@@ -1688,6 +1784,7 @@
         </div>
       </div>
       <div class="workout-timeline" id="workoutTimeline" aria-label="워크아웃 타임라인"></div>
+      <div id="workoutTargetLine" class="wl-target"></div>
       <div class="workout-controls" id="workoutControls">
         <button id="workoutPrevBtn" class="w-ctrl">◀ 이전</button>
         <button id="workoutPauseBtn" class="w-ctrl">⏸ 일시정지</button>
@@ -1742,12 +1839,16 @@
             <div id="hrValue" class="ck-val hr-val">--</div>
             <div class="ck-unit">bpm</div>
           </div>
-          <div class="zone-bar" aria-label="심박 존">
+          <div class="zone-bar" id="hrZoneBar" aria-label="심박 존">
             <div class="zone-seg" data-hz="1" style="background: var(--z1);"></div>
             <div class="zone-seg" data-hz="2" style="background: var(--z2);"></div>
             <div class="zone-seg" data-hz="3" style="background: var(--z3);"></div>
             <div class="zone-seg" data-hz="4" style="background: var(--z4);"></div>
             <div class="zone-seg" data-hz="5" style="background: var(--z5);"></div>
+          </div>
+          <div id="hrTargetRow" class="ck-hr-target">
+            <span id="hrTargetRange" class="ck-hr-range">목표 심박</span>
+            <span id="hrTargetBadge" class="target-badge">심박 대기</span>
           </div>
           <div class="ck-sub">
             <span>평균 <strong id="avgHr">--</strong></span>
@@ -1866,7 +1967,7 @@
               <input id="weightInput" type="number" inputmode="decimal" min="30" max="150" step="0.1" placeholder="62" />
             </label>
           </div>
-          <div class="modal-hint">기본값 180W / 174bpm / 62kg · 이 기기에만 저장돼요. FTP를 바꾸면 Z2와 워크아웃 목표 와트 구간이 자동으로 다시 계산돼요.</div>
+          <div class="modal-hint">기본값 180W / 174bpm / 62kg · 이 기기에만 저장돼요. FTP를 바꾸면 워크아웃 목표 와트 구간이, 최대 심박을 바꾸면 Z2 심박 목표 bpm이 자동으로 다시 계산돼요.</div>
           <button id="profileSaveBtn" class="w-btn profile-save-btn">훈련 설정 저장</button>
           <div id="profileStatus" class="modal-hint profile-status"></div>
         </div>
@@ -1944,6 +2045,10 @@
       const hrZonePill = $('hrZonePill');
       const hrBadge = $('hrBadge');
       const hrSegs = Array.from(document.querySelectorAll('[data-hz]'));
+      const hrZoneBarEl = $('hrZoneBar');
+      const hrTargetRowEl = $('hrTargetRow');
+      const hrTargetRangeEl = $('hrTargetRange');
+      const hrTargetBadgeEl = $('hrTargetBadge');
 
       const pwrValueEl = $('pwrValue');
       const maxPwrEl = $('maxPwr');
@@ -2010,6 +2115,7 @@
       const workoutCountdownEl = $('workoutCountdown');
       const workoutTotalRemainEl = $('workoutTotalRemain');
       const workoutTimelineEl = $('workoutTimeline');
+      const workoutTargetLineEl = $('workoutTargetLine');
       const workoutPrevBtn = $('workoutPrevBtn');
       const workoutPauseBtn = $('workoutPauseBtn');
       const workoutNextBtn = $('workoutNextBtn');
@@ -2097,7 +2203,23 @@
         { z: 6, lo: 120, hi: 150, name: 'Z6 무산소' },
         { z: 7, lo: 150, hi: 180, name: 'Z7 뉴로' }
       ];
-      const Z2_TARGET = { label: 'Z2 타겟', loPct: 56, hiPct: 75 };
+      const Z2_TARGET = { label: 'Z2 심박 타겟', loPct: 60, hiPct: 70 };
+
+      // 심박 존 (%MHR, 최대 심박 대비)
+      const HR_ZONES = [
+        { z: 1, lo: 50, hi: 60 },
+        { z: 2, lo: 60, hi: 70 },
+        { z: 3, lo: 70, hi: 80 },
+        { z: 4, lo: 80, hi: 90 },
+        { z: 5, lo: 90, hi: 100 }
+      ];
+
+      function getHrTargetBpm(loPct, hiPct) {
+        return {
+          loBpm: Math.round((profile.maxHr * loPct) / 100),
+          hiBpm: Math.round((profile.maxHr * hiPct) / 100)
+        };
+      }
 
       function getPowerZoneInfo(watts) {
         const ratio = watts / profile.ftp;
@@ -2283,6 +2405,7 @@
         hrZonePill.textContent = label;
         hrZonePill.style.color = `var(--z${zone})`;
         hrSegs.forEach((seg) => seg.classList.toggle('active', Number(seg.dataset.hz) <= zone));
+        updateHrTargetStatus(bpm);
       }
 
       function updatePowerUI(watts) {
@@ -2397,14 +2520,21 @@
         const h = rect.height;
         ctx.clearRect(0, 0, w, h);
 
+        // 선 변경이 좌우/상하 가장자리에서 잘리지 않도록 안쪽에 안전 여백을 둠
+        const padX = 4;
+        const padTop = 5;
+        const padBottom = 5;
+        const plotW = Math.max(1, w - padX * 2);
+        const plotH = Math.max(1, h - padTop - padBottom);
+
         // 가이드 라인
         ctx.strokeStyle = 'rgba(255,255,255,0.06)';
         ctx.lineWidth = 1;
         for (let i = 1; i <= 2; i++) {
           const y = (h / 3) * i;
           ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(w, y);
+          ctx.moveTo(padX, y);
+          ctx.lineTo(w - padX, y);
           ctx.stroke();
         }
 
@@ -2414,14 +2544,15 @@
           ctx.strokeStyle = color;
           ctx.lineWidth = 2;
           ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
           ctx.beginPath();
           let started = false;
           history.forEach((pt, idx) => {
             const val = getter(pt);
             if (val == null) return;
-            const x = (idx / Math.max(1, 59)) * w;
+            const x = padX + (idx / Math.max(1, 59)) * plotW;
             const norm = Math.max(0, Math.min(1, val / maxVal));
-            const y = h - 6 - norm * (h - 12);
+            const y = h - padBottom - norm * plotH;
             if (!started) {
               ctx.moveTo(x, y);
               started = true;
@@ -3584,20 +3715,36 @@
       }
 
       // 현재 켜져 있는 목표 구간: (1) 워크아웃 진행 중 → 현재 스텝 목표, (2) 자유 주행 → Z2 타겟 ON이면 Z2
+      // 현재 켜져 있는 목표 구간:
+      //  (1) 워크아웃 진행 중 → 현재 스텝 목표 (심박 스텝은 kind:'hr', 파워 스텝은 kind:'power')
+      //  (2) 워크아웃 선택만 된 상태 → 그 워크아웃의 대표(가장 긴) 스텝 목표
+      //  (3) 자유 주행 → Z2 심박 타겟 ON이면 심박 Z2(60~70% MHR)
+      function getMainStep(steps) {
+        if (!steps || !steps.length) return null;
+        return steps.reduce((a, b) => (b.durSec > a.durSec ? b : a));
+      }
+
       function getTargetSpec() {
         if (workoutState.active && workoutState.steps[workoutState.index]) {
           const st = workoutState.steps[workoutState.index];
-          return { label: st.name, loPct: st.lo, hiPct: st.hi };
+          return { kind: st.hr ? 'hr' : 'power', label: st.name, loPct: st.lo, hiPct: st.hi };
+        }
+        const workout = getWorkoutById(selectedWorkoutId);
+        if (workout) {
+          const main = getMainStep(getStepsForWorkout(workout));
+          if (main) {
+            return { kind: main.hr ? 'hr' : 'power', label: main.name, loPct: main.lo, hiPct: main.hi, isPreview: true };
+          }
         }
         if (z2TargetOn) {
-          return { label: Z2_TARGET.label, loPct: Z2_TARGET.loPct, hiPct: Z2_TARGET.hiPct, isZ2: true };
+          return { kind: 'hr', label: Z2_TARGET.label, loPct: Z2_TARGET.loPct, hiPct: Z2_TARGET.hiPct, isZ2: true };
         }
         return null;
       }
 
       function updateGaugeTarget() {
         const spec = getTargetSpec();
-        if (spec) {
+        if (spec && spec.kind === 'power') {
           const loW = Math.round((profile.ftp * spec.loPct) / 100);
           const hiW = Math.round((profile.ftp * spec.hiPct) / 100);
           gaugeTarget = {
@@ -3617,12 +3764,67 @@
           gaugeTargetLabelEl.textContent = `${spec.label} · ${loW}–${hiW} W (${spec.loPct}–${spec.hiPct}% FTP)`;
           gaugeTargetLabelEl.style.color = `var(--z${zInfo.z})`;
         } else {
+          // 파워 목표가 없을 때(심박 목표 모드 포함)는 파워 게이지에 현재 파워존만 표시
           gaugeTarget = null;
           gaugeTargetEl.classList.remove('show');
-          gaugeTargetLabelEl.textContent = 'Z2 타겟 꺼짐 · 현재 존만 표시';
-          gaugeTargetLabelEl.style.color = 'var(--muted)';
+          if (spec && spec.kind === 'hr') {
+            const bpm = getHrTargetBpm(spec.loPct, spec.hiPct);
+            gaugeTargetLabelEl.textContent = `${spec.label} · 목표 심박 ${bpm.loBpm}–${bpm.hiBpm} bpm (${spec.loPct}–${spec.hiPct}% MHR)`;
+            gaugeTargetLabelEl.style.color = 'var(--hr)';
+          } else {
+            gaugeTargetLabelEl.textContent = 'Z2 심박 타겟 꺼짐 · 현재 파워존만 표시';
+            gaugeTargetLabelEl.style.color = 'var(--muted)';
+          }
         }
+        updateHrTargetUI(spec);
         updateGaugeStatus(curPwr3s);
+      }
+
+      // 심박 영역 목표 구간 하이라이트 + 목표 bpm 범위 표시
+      function updateHrTargetUI(spec) {
+        spec = spec || getTargetSpec();
+        const hrSpec = spec && spec.kind === 'hr' ? spec : null;
+        if (hrSpec) {
+          const bpm = getHrTargetBpm(hrSpec.loPct, hrSpec.hiPct);
+          hrTargetRowEl.classList.add('show');
+          hrTargetRangeEl.textContent = `목표 ${bpm.loBpm}–${bpm.hiBpm} bpm`;
+          hrZoneBarEl.classList.add('target-mode');
+          hrSegs.forEach((seg) => {
+            const hz = HR_ZONES[Number(seg.dataset.hz) - 1];
+            seg.classList.toggle('target', !!hz && hz.lo < hrSpec.hiPct && hz.hi > hrSpec.loPct);
+          });
+          updateHrTargetStatus(curHr);
+        } else {
+          hrTargetRowEl.classList.remove('show');
+          hrZoneBarEl.classList.remove('target-mode');
+          hrSegs.forEach((seg) => seg.classList.remove('target'));
+        }
+      }
+
+      function updateHrTargetStatus(bpm) {
+        if (!hrTargetRowEl.classList.contains('show')) return;
+        const spec = getTargetSpec();
+        if (!spec || spec.kind !== 'hr') return;
+        const target = getHrTargetBpm(spec.loPct, spec.hiPct);
+        if (bpm == null || Number.isNaN(bpm)) {
+          hrTargetBadgeEl.textContent = '심박 대기';
+          hrTargetBadgeEl.className = 'target-badge';
+          hrTargetBadgeEl.style.color = '';
+          return;
+        }
+        if (bpm >= target.loBpm && bpm <= target.hiBpm) {
+          hrTargetBadgeEl.textContent = 'IN ZONE';
+          hrTargetBadgeEl.className = 'target-badge in';
+          hrTargetBadgeEl.style.color = '';
+        } else if (bpm < target.loBpm) {
+          hrTargetBadgeEl.textContent = `+${Math.max(1, Math.round(target.loBpm - bpm))} bpm 더`;
+          hrTargetBadgeEl.className = 'target-badge low';
+          hrTargetBadgeEl.style.color = '';
+        } else {
+          hrTargetBadgeEl.textContent = `-${Math.max(1, Math.round(bpm - target.hiBpm))} bpm 낮추기`;
+          hrTargetBadgeEl.className = 'target-badge high';
+          hrTargetBadgeEl.style.color = '';
+        }
       }
 
       function updateGaugeStatus(watts) {
@@ -3675,7 +3877,7 @@
       } catch (_) {}
 
       function refreshZ2ToggleUI() {
-        z2ToggleBtn.textContent = z2TargetOn ? 'Z2 타겟 ON' : 'Z2 타겟 OFF';
+        z2ToggleBtn.textContent = z2TargetOn ? 'Z2 심박 타겟 ON' : 'Z2 심박 타겟 OFF';
         z2ToggleBtn.classList.toggle('on', z2TargetOn);
         z2ToggleBtn.setAttribute('aria-pressed', z2TargetOn ? 'true' : 'false');
       }
@@ -3685,7 +3887,7 @@
         try { localStorage.setItem(Z2_TARGET_KEY, z2TargetOn ? '1' : '0'); } catch (_) {}
         refreshZ2ToggleUI();
         updateGaugeTarget();
-        setLog(z2TargetOn ? 'Z2 타겟 게이지를 켰어요.' : 'Z2 타겟 게이지를 껐어요.');
+        setLog(z2TargetOn ? 'Z2 심박 타겟을 켰어요.' : 'Z2 심박 타겟을 껐어요.');
       }
 
       // ── 워크아웃 정의 ────────────────────────────────────────────────
@@ -3702,17 +3904,26 @@
         };
       }
 
+      // 심박 기준 블록 (%MHR · loPct~hiPct% MHR)
+      function whr(name, min, sec, pct, loPct, hiPct) {
+        const b = wp(name, min, sec, pct, loPct, hiPct);
+        b.hr = true;
+        return b;
+      }
+
       function buildBuiltinWorkouts() {
         const list = [];
 
-        // Z2 2시간 (지구력): 웜업 10분 50% → Z2 100분 65%(56~75%) → 쿨다운 10분 50%
+        // Z2 2시간 (지구력) — 심박(%MHR) 기준:
+        // 웜업 10분 55~65% MHR → Z2 지구력 100분 60~70% MHR (MHR 174 → 104~122 bpm) → 쿨다운 10분 50~60% MHR
         list.push({
           id: 'z2_2h',
           name: 'Z2 2시간 (지구력)',
+          hrBased: true,
           blocks: [
-            wp('웜업', 10, 0, 50, 45, 55),
-            wp('Z2 지구력', 100, 0, 65, 56, 75),
-            wp('쿨다운', 10, 0, 50, 45, 55)
+            whr('웜업', 10, 0, 60, 55, 65),
+            whr('Z2 지구력', 100, 0, 65, 60, 70),
+            whr('쿨다운', 10, 0, 55, 50, 60)
           ]
         });
 
@@ -3818,6 +4029,7 @@
             pct: b.pct,
             lo: b.lo,
             hi: b.hi,
+            hr: !!b.hr,
             startSec: t
           });
           t += b.durSec;
@@ -3831,6 +4043,21 @@
           hiW: Math.round((profile.ftp * st.hi) / 100),
           midW: Math.round((profile.ftp * st.pct) / 100)
         };
+      }
+
+      // 심박 기준 스텝 목표 bpm
+      function getStepTargetHr(st) {
+        const bpm = getHrTargetBpm(st.lo, st.hi);
+        return {
+          loBpm: bpm.loBpm,
+          hiBpm: bpm.hiBpm,
+          midBpm: Math.round((profile.maxHr * st.pct) / 100)
+        };
+      }
+
+      function formatHrTargetText(st) {
+        const th = getStepTargetHr(st);
+        return `목표 심박 ${th.loBpm}–${th.hiBpm} bpm (${st.lo}–${st.hi}% MHR)`;
       }
 
       // ── 워크아웃 타이머 & 상태 ───────────────────────────────────────
@@ -3961,27 +4188,49 @@
         workoutCard.classList.toggle('is-free', isFree);
         workoutCard.classList.toggle('is-active', workoutState.active);
         workoutCard.classList.toggle('is-paused', workoutState.active && workoutState.paused);
+        // 워크아웃 모드(선택/진행 중)에는 계기판·그래프를 슬림하게
+        if (document.body && document.body.classList) {
+          document.body.classList.toggle('workout-mode', !isFree);
+        }
 
         z2ToggleBtn.style.display = isFree ? '' : 'none';
         workoutStartBtn.style.display = (!isFree && !workoutState.active) ? '' : 'none';
         workoutSelect.disabled = workoutState.active;
 
+        const showTargetLine = (text) => {
+          if (!workoutTargetLineEl) return;
+          workoutTargetLineEl.textContent = text || '';
+          workoutTargetLineEl.classList.toggle('show', !!text);
+        };
+
         if (workoutState.active) {
           const st = workoutState.steps[workoutState.index];
           const totalRemain = Math.max(0, workoutState.totalSec - st.startSec - (st.durSec - workoutState.stepRemainingSec));
-          const tw = getStepTargetWatts(st);
           workoutStepLabel.textContent = workoutState.paused
             ? '일시정지됨'
             : `현재 스텝 (${workoutState.index + 1}/${workoutState.steps.length})`;
-          workoutStepNameEl.textContent = `${st.name} · ${st.pct}% FTP`;
           workoutTimeLabel.textContent = workoutState.paused ? '남은 시간 (일시정지)' : '남은 시간';
           workoutCountdownEl.textContent = formatCountdown(workoutState.stepRemainingSec);
           workoutCountdownEl.classList.toggle('hurry', workoutState.stepRemainingSec <= 3 && !workoutState.paused);
-          workoutTotalRemainEl.textContent = `총 남음 ${formatHMS(totalRemain)} · ${tw.loW}–${tw.hiW}W`;
+          if (st.hr) {
+            workoutStepNameEl.textContent = `${st.name} · ${st.pct}% MHR`;
+            workoutTotalRemainEl.textContent = `총 남음 ${formatHMS(totalRemain)}`;
+            showTargetLine(formatHrTargetText(st));
+          } else {
+            const tw = getStepTargetWatts(st);
+            workoutStepNameEl.textContent = `${st.name} · ${st.pct}% FTP`;
+            workoutTotalRemainEl.textContent = `총 남음 ${formatHMS(totalRemain)} · ${tw.loW}–${tw.hiW}W`;
+            showTargetLine('');
+          }
           const nextSt = workoutState.steps[workoutState.index + 1];
           if (nextSt) {
-            const nw = getStepTargetWatts(nextSt);
-            workoutNextPreviewEl.textContent = `다음: ${nextSt.name} · ${formatCountdown(nextSt.durSec)} · ${nextSt.pct}% FTP (${nw.midW}W)`;
+            if (nextSt.hr) {
+              const nh = getStepTargetHr(nextSt);
+              workoutNextPreviewEl.textContent = `다음: ${nextSt.name} · ${formatCountdown(nextSt.durSec)} · ${nextSt.pct}% MHR (${nh.loBpm}–${nh.hiBpm} bpm)`;
+            } else {
+              const nw = getStepTargetWatts(nextSt);
+              workoutNextPreviewEl.textContent = `다음: ${nextSt.name} · ${formatCountdown(nextSt.durSec)} · ${nextSt.pct}% FTP (${nw.midW}W)`;
+            }
           } else {
             workoutNextPreviewEl.textContent = '다음: 마지막 스텝이에요 — 마무리!';
           }
@@ -3990,22 +4239,32 @@
           const steps = getStepsForWorkout(workout);
           const totalSec = steps.reduce((a, s) => a + s.durSec, 0);
           const first = steps[0];
-          const fw = getStepTargetWatts(first);
+          const main = getMainStep(steps);
           workoutStepLabel.textContent = '선택한 워크아웃';
           workoutStepNameEl.textContent = workout.name;
           workoutTimeLabel.textContent = '총 시간';
           workoutCountdownEl.textContent = formatHMS(totalSec);
           workoutCountdownEl.classList.remove('hurry');
           workoutTotalRemainEl.textContent = `${steps.length}스텝 · 총 ${formatDurationKo(totalSec)}`;
+          if (main && main.hr) {
+            showTargetLine(`${main.name} ${formatHrTargetText(main)}`);
+          } else {
+            showTargetLine('');
+          }
           if (steps.length <= 6) {
             workoutNextPreviewEl.textContent = steps.map((s) => `${s.name} ${formatDurationKo(s.durSec)}`).join(' → ');
+          } else if (first.hr) {
+            const fh = getStepTargetHr(first);
+            workoutNextPreviewEl.textContent = `첫 스텝: ${first.name} · ${formatCountdown(first.durSec)} · ${first.pct}% MHR (${fh.loBpm}–${fh.hiBpm} bpm)`;
           } else {
+            const fw = getStepTargetWatts(first);
             workoutNextPreviewEl.textContent = `첫 스텝: ${first.name} · ${formatCountdown(first.durSec)} · ${first.pct}% FTP (${fw.midW}W)`;
           }
           workoutPauseBtn.textContent = '⏸ 일시정지';
         } else {
           workoutStepNameEl.textContent = '';
           workoutNextPreviewEl.textContent = '';
+          showTargetLine('');
         }
       }
 
@@ -4105,7 +4364,12 @@
         updateGaugeTarget();
         const st = workoutState.steps[workoutState.index];
         if (st) {
-          setLog(`워크아웃 스텝: ${st.name} · ${st.pct}% FTP (${Math.round((profile.ftp * st.pct) / 100)}W)`);
+          if (st.hr) {
+            const th = getStepTargetHr(st);
+            setLog(`워크아웃 스텝: ${st.name} · ${st.pct}% MHR (목표 ${th.loBpm}–${th.hiBpm} bpm)`);
+          } else {
+            setLog(`워크아웃 스텝: ${st.name} · ${st.pct}% FTP (${Math.round((profile.ftp * st.pct) / 100)}W)`);
+          }
         }
       }
 
@@ -4449,7 +4713,18 @@
         const collapsed = chartCard.classList.toggle('collapsed');
         chartToggleBtn.textContent = collapsed ? '펼치기 ▾' : '접기 ▴';
         chartToggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-        if (!collapsed) drawLiveChart();
+        if (!collapsed) {
+          drawLiveChart();
+          // 펼친 카드가 화면 밖으로 잘리지 않도록 보이게 스크롤 + 다시 그리기
+          const redrawAndReveal = () => {
+            drawLiveChart();
+            try {
+              if (chartCard.scrollIntoView) chartCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            } catch (_) {}
+          };
+          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(redrawAndReveal);
+          else redrawAndReveal();
+        }
       }
 
       function initCockpit() {
@@ -4509,6 +4784,7 @@
         hrZonePill.textContent = '대기';
         hrZonePill.style.color = 'var(--muted)';
         hrSegs.forEach((s) => s.classList.remove('active'));
+        updateHrTargetStatus(null);
 
         pwrValueEl.textContent = '--';
         maxPwrEl.textContent = '--';
@@ -4588,6 +4864,12 @@
       }
 
       window.addEventListener('resize', drawLiveChart);
+      // 그래프 카드가 펼쳐지거나 화면이 회전/리사이즈될 때마다 캔버스를 실제 크기로 다시 맞춤
+      if (typeof ResizeObserver !== 'undefined') {
+        try {
+          new ResizeObserver(() => drawLiveChart()).observe(chartCanvas);
+        } catch (_) {}
+      }
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && riding && !demoTimer) {
           requestWakeLock();
