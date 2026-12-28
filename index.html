@@ -2221,6 +2221,13 @@
         };
       }
 
+      function getHrZoneInfo(pct) {
+        for (let i = 0; i < HR_ZONES.length; i++) {
+          if (pct >= HR_ZONES[i].lo && pct < HR_ZONES[i].hi) return HR_ZONES[i];
+        }
+        return pct < 50 ? HR_ZONES[0] : HR_ZONES[HR_ZONES.length - 1];
+      }
+
       function getPowerZoneInfo(watts) {
         const ratio = watts / profile.ftp;
         let idx = 0;
@@ -4140,10 +4147,12 @@
         steps.forEach((st, i) => {
           const seg = document.createElement('div');
           seg.className = 'tl-seg';
-          const zInfo = getPowerZoneInfo((profile.ftp * st.pct) / 100);
-          seg.style.background = `var(--z${zInfo.z})`;
+          const zNum = st.hr ? getHrZoneInfo(st.pct).z : getPowerZoneInfo((profile.ftp * st.pct) / 100).z;
+          seg.style.background = `var(--z${zNum})`;
           seg.style.flex = `${st.durSec} 0 0`;
-          seg.title = `${st.name} · ${formatCountdown(st.durSec)} · ${st.pct}% FTP`;
+          seg.title = st.hr
+            ? `${st.name} · ${formatCountdown(st.durSec)} · ${st.pct}% MHR`
+            : `${st.name} · ${formatCountdown(st.durSec)} · ${st.pct}% FTP`;
           const fill = document.createElement('div');
           fill.className = 'tl-fill';
           seg.appendChild(fill);
@@ -4719,7 +4728,7 @@
           const redrawAndReveal = () => {
             drawLiveChart();
             try {
-              if (chartCard.scrollIntoView) chartCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+              if (chartCard.scrollIntoView) chartCard.scrollIntoView({ block: 'center', behavior: 'smooth' });
             } catch (_) {}
           };
           if (typeof requestAnimationFrame === 'function') requestAnimationFrame(redrawAndReveal);
