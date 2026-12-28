@@ -784,6 +784,629 @@
       color: #ffffff;
     }
 
+    /* ── 워크아웃 훈련 모드 바 ─────────────────────────────── */
+    .workout-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .workout-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .workout-select-wrap {
+      flex: 1 1 170px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .workout-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--speed);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    html[data-theme="light"] .workout-tag {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #075985;
+    }
+
+    select#workoutSelect {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 26px 8px 10px;
+      min-height: 38px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: calc(100% - 14px) 50%, calc(100% - 10px) 50%;
+      background-size: 4px 4px, 4px 4px;
+      background-repeat: no-repeat;
+    }
+
+    select#workoutSelect:disabled { opacity: 0.55; }
+
+    .workout-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    button.w-btn {
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    button.w-btn.w-primary {
+      background: linear-gradient(135deg, #34d399, #059669);
+      border-color: #6ee7b7;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    html[data-theme="light"] button.w-btn.w-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #047857;
+      color: #ffffff;
+    }
+
+    button.z2-toggle {
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    button.z2-toggle.on {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: var(--ok);
+    }
+
+    html[data-theme="light"] button.z2-toggle.on {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #065f46;
+    }
+
+    .workout-live {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .workout-card.is-free .workout-live,
+    .workout-card.is-free .workout-timeline,
+    .workout-card.is-free .workout-controls { display: none; }
+
+    .workout-card:not(.is-free) button.z2-toggle { display: none; }
+    .workout-card.is-free button.workout-start-btn,
+    .workout-card.is-active button.workout-start-btn { display: none; }
+
+    .wl-left { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .wl-label { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); }
+    .wl-step { font-size: 15px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wl-next { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    .wl-right { text-align: right; flex: 0 0 auto; }
+    .wl-count { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; color: var(--power); line-height: 1.05; }
+    .wl-count.hurry { color: var(--hr); }
+    .wl-total { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .workout-timeline {
+      display: flex;
+      align-items: stretch;
+      gap: 2px;
+      height: 16px;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .workout-timeline:empty { display: none; }
+
+    .tl-seg {
+      position: relative;
+      height: 100%;
+      min-width: 3px;
+      border-radius: 3px;
+      overflow: hidden;
+      opacity: 0.42;
+      transition: opacity 0.2s;
+    }
+
+    .tl-seg .tl-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .tl-seg.done { opacity: 1; }
+    .tl-seg.active { opacity: 1; box-shadow: 0 0 0 1.5px var(--text); }
+
+    .workout-controls {
+      display: none;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .workout-card.is-active .workout-controls { display: grid; }
+
+    button.w-ctrl {
+      min-height: 36px;
+      padding: 5px 6px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    button.w-ctrl.w-end {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+    }
+
+    html[data-theme="light"] button.w-ctrl.w-end {
+      background: #ffe4e6;
+      border-color: #fda4af;
+      color: #be123c;
+    }
+
+    .workout-card.is-paused .wl-count { color: var(--muted); }
+
+    /* ── 통합 계기판 (Unified Cockpit HUD) ─────────────────── */
+    .cockpit {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    html[data-theme="light"] .cockpit {
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .ck-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding-bottom: 12px;
+    }
+
+    .ck-hero-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ck-hero-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .ck-hero-val-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .ck-hero-val {
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(64px, 20vw, 112px);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.05em;
+    }
+
+    .ck-hero-unit {
+      font-size: clamp(18px, 4.5vw, 28px);
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .ck-gauge-wrap {
+      width: 100%;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ck-gauge-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 24px;
+    }
+
+    .ck-target-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--ok);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .target-badge {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex: 0 0 auto;
+    }
+
+    .target-badge.in { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.55); color: #34d399; }
+    .target-badge.low { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.5); color: var(--speed); }
+    .target-badge.high { background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.5); color: #fb7185; }
+
+    html[data-theme="light"] .target-badge.in { background: #dcfce7; border-color: #86efac; color: #065f46; }
+    html[data-theme="light"] .target-badge.low { background: #e0f2fe; border-color: #7dd3fc; color: #075985; }
+    html[data-theme="light"] .target-badge.high { background: #ffe4e6; border-color: #fda4af; color: #be123c; }
+
+    .ck-gauge {
+      position: relative;
+      height: 24px;
+      margin: 5px 2px 20px;
+    }
+
+    .ck-zones {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    .ck-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+      opacity: 0.5;
+      border-right: 2px solid var(--surface);
+      transition: opacity 0.2s;
+    }
+
+    .ck-zone:last-child { border-right: none; }
+    .ck-zone.on { opacity: 1; }
+
+    .ck-target {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      left: 0;
+      width: 0;
+      border-radius: 9px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.85), inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transition: left 0.25s ease, width 0.25s ease, opacity 0.2s;
+      pointer-events: none;
+    }
+
+    html[data-theme="light"] .ck-target {
+      border-color: #0f172a;
+      box-shadow: 0 0 10px rgba(5, 150, 105, 0.55);
+    }
+
+    .ck-target.show { opacity: 1; }
+
+    .ck-dot {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 16px;
+      height: 16px;
+      margin: -8px 0 0 -8px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid var(--power);
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.85);
+      opacity: 0;
+      transition: left 0.25s ease, opacity 0.2s;
+      pointer-events: none;
+    }
+
+    .ck-dot.show { opacity: 1; }
+
+    .ck-dot-val {
+      position: absolute;
+      top: calc(100% + 3px);
+      left: 0%;
+      transform: translateX(-50%);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 6px;
+      white-space: nowrap;
+      opacity: 0;
+      transition: left 0.25s ease, opacity 0.2s;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ck-dot-val.show { opacity: 1; }
+
+    .ck-mid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      border-top: 1px solid var(--border);
+    }
+
+    .ck-cell {
+      padding: 12px 6px 8px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-align: center;
+    }
+
+    .ck-cell + .ck-cell { border-left: 1px solid var(--border); }
+
+    .ck-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .ck-head .zone-pill {
+      font-size: 9.5px;
+      padding: 1px 5px;
+      flex: 0 0 auto;
+    }
+
+    .ck-val-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .ck-val {
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(28px, 8vw, 46px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    .ck-unit { font-size: 11px; font-weight: 700; color: var(--muted); }
+
+    .ck-cell .zone-bar {
+      margin-top: 2px;
+      width: 100%;
+      max-width: 150px;
+    }
+
+    .ck-sub {
+      font-size: 10px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1px 7px;
+    }
+
+    .ck-sub strong { color: var(--text); font-weight: 700; }
+
+    .ck-acc { font-size: 9px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .ck-foot {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      margin-top: 2px;
+    }
+
+    .ck-sum {
+      padding: 9px 5px 5px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .ck-sum:nth-child(n+4) { border-top: 1px solid var(--border); }
+
+    .ck-sum-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 2px;
+      white-space: nowrap;
+    }
+
+    .ck-sum-val {
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .ck-sum-sub {
+      font-size: 9px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 실시간 추이 그래프 접기 */
+    .chart-head-right { display: flex; align-items: center; gap: 8px; }
+    .chart-toggle {
+      min-height: 0;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .chart-card.collapsed { padding-bottom: 10px; }
+    .chart-card.collapsed canvas#liveChart { display: none; }
+
+    /* 설정 모달: 훈련 프로필 */
+    .profile-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title { font-size: 12px; font-weight: 800; color: var(--text); }
+    .profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .profile-grid .modal-field { font-size: 10.5px; gap: 3px; }
+    .profile-grid .modal-field input { padding: 8px 4px; font-size: 14px; text-align: center; font-weight: 800; }
+    button.profile-save-btn {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      border-color: #7dd3fc;
+      color: #ffffff;
+      width: 100%;
+      min-height: 40px;
+    }
+    html[data-theme="light"] button.profile-save-btn {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      border-color: #0369a1;
+      color: #ffffff;
+    }
+
+    /* 직접 만들기 모달 */
+    .cw-head, .cw-row {
+      display: grid;
+      grid-template-columns: 1.5fr 48px 48px 58px 34px;
+      gap: 5px;
+      align-items: center;
+    }
+    .cw-head { font-size: 10px; font-weight: 700; color: var(--muted); padding: 0 2px; text-align: center; }
+    .cw-head span:first-child { text-align: left; }
+    .cw-rows { display: flex; flex-direction: column; gap: 5px; }
+    .cw-row input {
+      width: 100%;
+      min-width: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 5px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      text-align: center;
+    }
+    .cw-row input.cw-name-input { text-align: left; }
+    .cw-row input:focus { outline: none; border-color: var(--speed); }
+    button.cw-del {
+      min-height: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 8px;
+      font-size: 11px;
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.3);
+      color: #fda4af;
+    }
+    html[data-theme="light"] button.cw-del { background: #ffe4e6; border-color: #fda4af; color: #be123c; }
+    .cw-status { min-height: 14px; color: var(--hr); }
+    .cw-saved-wrap { display: flex; flex-direction: column; gap: 5px; border-top: 1px solid var(--border); padding-top: 8px; }
+    .cw-saved-title { font-size: 11px; font-weight: 800; color: var(--text); }
+    .cw-saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .cw-saved-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: var(--text); }
+    .cw-saved-btns { display: flex; gap: 4px; flex: 0 0 auto; }
+    .cw-saved-btns button { min-height: 28px; padding: 2px 8px; font-size: 11px; border-radius: 7px; }
+    button.cw-save {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      border-color: #7dd3fc;
+      color: #ffffff;
+    }
+    html[data-theme="light"] button.cw-save {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      border-color: #0369a1;
+      color: #ffffff;
+    }
+
     /* 태블릿 / 가로 모드 */
     @media (min-width: 720px), (orientation: landscape) and (min-width: 640px) {
       .app {
@@ -836,6 +1459,37 @@
         align-items: center;
       }
     }
+    /* 통합 계기판 · 워크아웃 바: 태블릿 / 가로 모드 보강 */
+    @media (min-width: 720px), (orientation: landscape) and (min-width: 640px) {
+      .cockpit { padding: 16px 20px 10px; border-radius: 22px; }
+      .ck-hero { padding-bottom: 14px; }
+      .ck-hero-val { font-size: clamp(72px, 8.2vw, 132px); }
+      .ck-hero-unit { font-size: clamp(22px, 2.4vw, 34px); }
+      .ck-val { font-size: clamp(36px, 4.4vw, 62px); }
+      .ck-unit { font-size: 14px; }
+      .ck-sub { font-size: 11.5px; }
+      .ck-head { font-size: 11px; }
+      .ck-head .zone-pill { font-size: 10.5px; }
+      .ck-acc { font-size: 10px; }
+      .ck-cell { padding: 14px 10px 10px; }
+      .ck-gauge { height: 26px; }
+      .ck-zone { font-size: 10px; }
+      .ck-target-label { font-size: 13px; }
+      .target-badge { font-size: 12.5px; }
+      .ck-foot { grid-template-columns: repeat(6, 1fr); }
+      .ck-sum { padding: 10px 6px 6px; }
+      .ck-sum:nth-child(n+4) { border-top: none; }
+      .ck-sum + .ck-sum { border-left: 1px solid var(--border); }
+      .ck-sum-label { font-size: 10px; }
+      .ck-sum-val { font-size: 14px; }
+      .ck-sum-sub { font-size: 10px; }
+      .workout-card { padding: 10px 14px; }
+      .wl-step { font-size: 17px; }
+      .wl-count { font-size: 30px; }
+      .workout-card.is-active .workout-controls { grid-template-columns: repeat(4, 120px); justify-content: flex-end; }
+      .workout-timeline { height: 18px; }
+    }
+
   </style>
 </head>
 <body>
@@ -854,122 +1508,160 @@
 
     <div id="envNotice" class="notice"></div>
 
-    <!-- 4대 핵심 실시간 계기판 -->
-    <div class="primary-grid">
-      <section class="card">
-        <div class="metric-head">
-          <span>현재 속도</span>
-          <span id="gpsAccuracy">정확도 --</span>
+    <!-- 워크아웃 훈련 모드 바 -->
+    <section id="workoutCard" class="workout-card is-free" aria-label="워크아웃 훈련 모드">
+      <div class="workout-top">
+        <div class="workout-select-wrap">
+          <span class="workout-tag">WORKOUT</span>
+          <select id="workoutSelect" aria-label="워크아웃 선택">
+            <option value="free">자유 주행</option>
+            <option value="z2_2h">Z2 2시간 (지구력)</option>
+            <option value="sst_2x20">토요 SST (2×20분)</option>
+            <option value="interval_30_30">토요 인터벌 30/30</option>
+            <option value="threshold_3x10">역치 3×10분</option>
+            <option value="__build__">＋ 직접 만들기…</option>
+          </select>
         </div>
-        <div class="big-value-row">
-          <div id="speedValue" class="big-value speed-val">0.0</div>
-          <div class="unit">km/h</div>
+        <div class="workout-top-actions">
+          <button id="z2ToggleBtn" class="w-btn z2-toggle on" aria-pressed="true">Z2 타겟 ON</button>
+          <button id="workoutStartBtn" class="w-btn w-primary workout-start-btn">▶ 워크아웃 시작</button>
         </div>
-        <div class="sub-row">
-          <span>평속 <strong id="avgSpeed">0.0</strong></span>
-          <span>최고 <strong id="maxSpeed">0.0</strong></span>
+      </div>
+      <div class="workout-live" id="workoutLive">
+        <div class="wl-left">
+          <div class="wl-label" id="workoutStepLabel">현재 스텝</div>
+          <div class="wl-step" id="workoutStepName">—</div>
+          <div class="wl-next" id="workoutNextPreview">—</div>
         </div>
-      </section>
+        <div class="wl-right">
+          <div class="wl-label" id="workoutTimeLabel">남은 시간</div>
+          <div class="wl-count" id="workoutCountdown">00:00</div>
+          <div class="wl-total" id="workoutTotalRemain">—</div>
+        </div>
+      </div>
+      <div class="workout-timeline" id="workoutTimeline" aria-label="워크아웃 타임라인"></div>
+      <div class="workout-controls" id="workoutControls">
+        <button id="workoutPrevBtn" class="w-ctrl">◀ 이전</button>
+        <button id="workoutPauseBtn" class="w-ctrl">⏸ 일시정지</button>
+        <button id="workoutNextBtn" class="w-ctrl">다음 ▶</button>
+        <button id="workoutEndBtn" class="w-ctrl w-end">■ 종료</button>
+      </div>
+    </section>
 
-      <section class="card">
-        <div class="metric-head">
-          <span>심박수</span>
-          <span id="hrZonePill" class="zone-pill">대기</span>
-        </div>
-        <div class="big-value-row">
-          <div id="hrValue" class="big-value hr-val">--</div>
-          <div class="unit">BPM</div>
-        </div>
-        <div class="zone-bar" aria-label="심박 존">
-          <div class="zone-seg" data-hz="1" style="background: var(--z1);"></div>
-          <div class="zone-seg" data-hz="2" style="background: var(--z2);"></div>
-          <div class="zone-seg" data-hz="3" style="background: var(--z3);"></div>
-          <div class="zone-seg" data-hz="4" style="background: var(--z4);"></div>
-          <div class="zone-seg" data-hz="5" style="background: var(--z5);"></div>
-        </div>
-        <div class="sub-row">
-          <span>평균 <strong id="avgHr">--</strong></span>
-          <span>최고 <strong id="maxHr">--</strong> · <strong id="hrPct">--</strong>%</span>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="metric-head">
-          <span>파워 (3초)</span>
+    <!-- 통합 계기판 (Unified Cockpit HUD) -->
+    <section class="cockpit" id="cockpit" aria-label="통합 계기판">
+      <!-- 상단 히어로: 파워 + 파워존 타겟 게이지 -->
+      <div class="ck-hero">
+        <div class="ck-hero-head">
+          <span class="ck-hero-label">POWER · 3초 평균</span>
           <span id="pwrZonePill" class="zone-pill">대기</span>
         </div>
-        <div class="big-value-row">
-          <div id="pwrValue" class="big-value power-val">--</div>
-          <div class="unit">W</div>
+        <div class="ck-hero-val-row">
+          <div id="pwrValue" class="ck-hero-val power-val">--</div>
+          <div class="ck-hero-unit">W</div>
         </div>
-        <div class="zone-bar seven" aria-label="파워 존">
-          <div class="zone-seg" data-pz="1" style="background: var(--z1);"></div>
-          <div class="zone-seg" data-pz="2" style="background: var(--z2);"></div>
-          <div class="zone-seg" data-pz="3" style="background: var(--z3);"></div>
-          <div class="zone-seg" data-pz="4" style="background: var(--z4);"></div>
-          <div class="zone-seg" data-pz="5" style="background: var(--z5);"></div>
-          <div class="zone-seg" data-pz="6" style="background: var(--z6);"></div>
-          <div class="zone-seg" data-pz="7" style="background: var(--z7);"></div>
+        <div class="ck-gauge-wrap">
+          <div class="ck-gauge-head">
+            <span id="gaugeTargetLabel" class="ck-target-label">Z2 타겟</span>
+            <span id="gaugeStatusBadge" class="target-badge">파워 대기</span>
+          </div>
+          <div class="ck-gauge" id="pwrGauge" aria-label="파워존 타겟 게이지 Z1~Z7">
+            <div class="ck-zones" id="gaugeZones"></div>
+            <div class="ck-target" id="gaugeTarget"></div>
+            <div class="ck-dot" id="gaugeDot"></div>
+            <div class="ck-dot-val" id="gaugeDotVal">--</div>
+          </div>
         </div>
-        <div class="sub-row">
-          <span>평균 <strong id="avgPwr">--</strong>W</span>
-          <span>최고 <strong id="maxPwr">--</strong>W · <strong id="wkgVal">--</strong>W/kg</span>
-        </div>
-      </section>
+      </div>
 
-      <section class="card">
-        <div class="metric-head">
-          <span>케이던스</span>
-          <span id="cadStatus" class="zone-pill">센서/파워</span>
+      <!-- 중단 통합 지표: 속도 · 심박 · 케이던스 -->
+      <div class="ck-mid">
+        <div class="ck-cell">
+          <div class="ck-head">SPEED · 속도</div>
+          <div class="ck-val-row">
+            <div id="speedValue" class="ck-val speed-val">0.0</div>
+            <div class="ck-unit">km/h</div>
+          </div>
+          <div class="ck-sub">
+            <span>평속 <strong id="avgSpeed">0.0</strong></span>
+            <span>최고 <strong id="maxSpeed">0.0</strong></span>
+          </div>
+          <div id="gpsAccuracy" class="ck-acc">정확도 --</div>
         </div>
-        <div class="big-value-row">
-          <div id="cadValue" class="big-value cad-val">--</div>
-          <div class="unit">RPM</div>
+        <div class="ck-cell">
+          <div class="ck-head">HEART RATE · 심박 <span id="hrZonePill" class="zone-pill">대기</span></div>
+          <div class="ck-val-row">
+            <div id="hrValue" class="ck-val hr-val">--</div>
+            <div class="ck-unit">bpm</div>
+          </div>
+          <div class="zone-bar" aria-label="심박 존">
+            <div class="zone-seg" data-hz="1" style="background: var(--z1);"></div>
+            <div class="zone-seg" data-hz="2" style="background: var(--z2);"></div>
+            <div class="zone-seg" data-hz="3" style="background: var(--z3);"></div>
+            <div class="zone-seg" data-hz="4" style="background: var(--z4);"></div>
+            <div class="zone-seg" data-hz="5" style="background: var(--z5);"></div>
+          </div>
+          <div class="ck-sub">
+            <span>평균 <strong id="avgHr">--</strong></span>
+            <span>최고 <strong id="maxHr">--</strong></span>
+            <span><strong id="hrPct">--</strong>% MHR</span>
+          </div>
         </div>
-        <div class="sub-row">
-          <span>평균 <strong id="avgCad">--</strong> rpm</span>
-          <span>최고 <strong id="maxCad">--</strong> rpm</span>
+        <div class="ck-cell">
+          <div class="ck-head">CADENCE · 케이던스 <span id="cadStatus" class="zone-pill">센서/파워</span></div>
+          <div class="ck-val-row">
+            <div id="cadValue" class="ck-val cad-val">--</div>
+            <div class="ck-unit">rpm</div>
+          </div>
+          <div class="ck-sub">
+            <span>평균 <strong id="avgCad">--</strong></span>
+            <span>최고 <strong id="maxCad">--</strong></span>
+          </div>
         </div>
-      </section>
-    </div>
+      </div>
 
-    <!-- 프로 훈련 지표 + 주행 통계 -->
-    <div class="stats-grid">
-      <div class="stat-box">
-        <div class="stat-label">주행 시간</div>
-        <div id="elapsedVal" class="stat-val">00:00:00</div>
+      <!-- 하단 요약 스트립 -->
+      <div class="ck-foot">
+        <div class="ck-sum">
+          <div class="ck-sum-label">주행 시간</div>
+          <div id="elapsedVal" class="ck-sum-val">00:00:00</div>
+        </div>
+        <div class="ck-sum">
+          <div class="ck-sum-label">거리</div>
+          <div id="distVal" class="ck-sum-val">0.00 km</div>
+        </div>
+        <div class="ck-sum">
+          <div class="ck-sum-label">평균 파워</div>
+          <div class="ck-sum-val"><span id="avgPwr">--</span> W</div>
+          <div class="ck-sum-sub">최고 <span id="maxPwr">--</span>W · <span id="wkgVal">--</span>W/kg</div>
+        </div>
+        <div class="ck-sum">
+          <div class="ck-sum-label">NP / IF · TSS</div>
+          <div class="ck-sum-val"><span id="npIfVal">-- / --</span> · <span id="tssVal">--</span></div>
+        </div>
+        <div class="ck-sum">
+          <div class="ck-sum-label">칼로리 · 화면</div>
+          <div id="kcalWakeVal" class="ck-sum-val">0 kcal · 꺼짐</div>
+        </div>
+        <div class="ck-sum">
+          <div class="ck-sum-label">고도 / 획득</div>
+          <div id="elevVal" class="ck-sum-val">-- / +0m</div>
+        </div>
       </div>
-      <div class="stat-box">
-        <div class="stat-label">주행 거리</div>
-        <div id="distVal" class="stat-val">0.00 km</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">NP / IF</div>
-        <div id="npIfVal" class="stat-val">-- / --</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">TSS (부하)</div>
-        <div id="tssVal" class="stat-val">--</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">고도 / 획득</div>
-        <div id="elevVal" class="stat-val">-- / +0m</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">칼로리 / 유지</div>
-        <div id="kcalWakeVal" class="stat-val">0 kcal · 꺼짐</div>
-      </div>
-    </div>
+    </section>
 
     <!-- 실시간 추이 그래프 -->
-    <div class="chart-card">
+    <div class="chart-card" id="chartCard">
       <div class="chart-head">
         <span>실시간 추이 (최근 60초)</span>
-        <div class="legend">
-          <span><i style="background: var(--speed);"></i>속도</span>
-          <span><i style="background: var(--hr);"></i>심박</span>
-          <span><i style="background: var(--power);"></i>파워</span>
-          <span><i style="background: var(--cad);"></i>케이던스</span>
+        <div class="chart-head-right">
+          <div class="legend">
+            <span><i style="background: var(--speed);"></i>속도</span>
+            <span><i style="background: var(--hr);"></i>심박</span>
+            <span><i style="background: var(--power);"></i>파워</span>
+            <span><i style="background: var(--cad);"></i>케이던스</span>
+          </div>
+          <button id="chartToggleBtn" class="chart-toggle" aria-expanded="true">접기 ▴</button>
         </div>
       </div>
       <canvas id="liveChart"></canvas>
@@ -1009,10 +1701,28 @@
   <div id="stravaModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="stravaModalTitle">
     <div class="modal-card">
       <div class="modal-head">
-        <div id="stravaModalTitle" class="modal-title">🔗 스트라바 자동 업로드 연결</div>
+        <div id="stravaModalTitle" class="modal-title">⚙️ 설정 · 스트라바 자동 업로드 연결</div>
         <button id="stravaModalClose" class="modal-close" aria-label="닫기">✕</button>
       </div>
       <div class="modal-body">
+        <div class="profile-section">
+          <div class="section-title">🚴 훈련 설정 (목표 와트 자동 계산)</div>
+          <div class="profile-grid">
+            <label class="modal-field" for="ftpInput">FTP (W)
+              <input id="ftpInput" type="number" inputmode="numeric" min="80" max="600" step="1" placeholder="180" />
+            </label>
+            <label class="modal-field" for="maxHrInput">최대 심박 (bpm)
+              <input id="maxHrInput" type="number" inputmode="numeric" min="120" max="230" step="1" placeholder="174" />
+            </label>
+            <label class="modal-field" for="weightInput">체중 (kg)
+              <input id="weightInput" type="number" inputmode="decimal" min="30" max="150" step="0.1" placeholder="62" />
+            </label>
+          </div>
+          <div class="modal-hint">기본값 180W / 174bpm / 62kg · 이 기기에만 저장돼요. FTP를 바꾸면 Z2와 워크아웃 목표 와트 구간이 자동으로 다시 계산돼요.</div>
+          <button id="profileSaveBtn" class="w-btn profile-save-btn">훈련 설정 저장</button>
+          <div id="profileStatus" class="modal-hint profile-status"></div>
+        </div>
+        <div class="section-title">🔗 스트라바 자동 업로드 연결</div>
         <div id="stravaLinkedStatus" class="modal-status"></div>
         <div>
           딱 한 번만 설정하면 다음부터 <strong>스트라바 올리기</strong> 버튼 한 번으로 기록이 바로 스트라바에 올라가요. 설정 값은 이 기기에만 저장됩니다.
@@ -1035,6 +1745,36 @@
         <button id="stravaUnlinkBtn" class="ghost danger" style="display: none;">연동 해제</button>
         <button id="stravaManualBtn" class="ghost">연동 없이 GPX 저장 후 업로드 창 열기</button>
         <button id="stravaModalCancel" class="ghost">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 직접 만들기: 내 워크아웃 모달 -->
+  <div id="workoutModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="workoutModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div id="workoutModalTitle" class="modal-title">🛠 직접 만들기 — 내 워크아웃</div>
+        <button id="workoutModalClose" class="modal-close" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="modal-field" for="cwName">워크아웃 이름
+          <input id="cwName" type="text" maxlength="30" autocomplete="off" placeholder="예: 화요일 템포" />
+        </label>
+        <div class="cw-head">
+          <span>블록 이름</span><span>분</span><span>초</span><span>%FTP</span><span></span>
+        </div>
+        <div id="cwRows" class="cw-rows"></div>
+        <div class="modal-hint">목표 와트 범위는 입력한 %FTP의 ±5%로 계산돼요. (예: 65% → 60~70% FTP) 초는 0~59까지만 들어가요.</div>
+        <button id="cwAddRow" class="ghost">＋ 블록 추가</button>
+        <div id="cwStatus" class="modal-hint cw-status"></div>
+        <div id="cwSavedWrap" class="cw-saved-wrap" style="display: none;">
+          <div class="cw-saved-title">저장된 내 워크아웃</div>
+          <div id="cwSavedList" class="cw-saved-list"></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="cwSaveBtn" class="cw-save">저장하고 이 워크아웃 선택</button>
+        <button id="cwCancelBtn" class="ghost">닫기</button>
       </div>
     </div>
   </div>
@@ -1063,7 +1803,6 @@
       const wkgEl = $('wkgVal');
       const pwrZonePill = $('pwrZonePill');
       const pwrBadge = $('pwrBadge');
-      const pwrSegs = Array.from(document.querySelectorAll('[data-pz]'));
 
       const cadValueEl = $('cadValue');
       const avgCadEl = $('avgCad');
@@ -1105,6 +1844,49 @@
       const stravaManualBtn = $('stravaManualBtn');
       const stravaLinkedStatus = $('stravaLinkedStatus');
 
+      const gaugeZonesEl = $('gaugeZones');
+      const gaugeTargetEl = $('gaugeTarget');
+      const gaugeDotEl = $('gaugeDot');
+      const gaugeDotValEl = $('gaugeDotVal');
+      const gaugeTargetLabelEl = $('gaugeTargetLabel');
+      const gaugeStatusBadgeEl = $('gaugeStatusBadge');
+
+      const workoutCard = $('workoutCard');
+      const workoutSelect = $('workoutSelect');
+      const z2ToggleBtn = $('z2ToggleBtn');
+      const workoutStartBtn = $('workoutStartBtn');
+      const workoutStepLabel = $('workoutStepLabel');
+      const workoutStepNameEl = $('workoutStepName');
+      const workoutNextPreviewEl = $('workoutNextPreview');
+      const workoutTimeLabel = $('workoutTimeLabel');
+      const workoutCountdownEl = $('workoutCountdown');
+      const workoutTotalRemainEl = $('workoutTotalRemain');
+      const workoutTimelineEl = $('workoutTimeline');
+      const workoutPrevBtn = $('workoutPrevBtn');
+      const workoutPauseBtn = $('workoutPauseBtn');
+      const workoutNextBtn = $('workoutNextBtn');
+      const workoutEndBtn = $('workoutEndBtn');
+
+      const chartCard = $('chartCard');
+      const chartToggleBtn = $('chartToggleBtn');
+
+      const ftpInput = $('ftpInput');
+      const maxHrInput = $('maxHrInput');
+      const weightInput = $('weightInput');
+      const profileSaveBtn = $('profileSaveBtn');
+      const profileStatusEl = $('profileStatus');
+
+      const workoutModal = $('workoutModal');
+      const workoutModalClose = $('workoutModalClose');
+      const cwNameInput = $('cwName');
+      const cwRowsEl = $('cwRows');
+      const cwAddRowBtn = $('cwAddRow');
+      const cwStatusEl = $('cwStatus');
+      const cwSavedWrap = $('cwSavedWrap');
+      const cwSavedList = $('cwSavedList');
+      const cwSaveBtn = $('cwSaveBtn');
+      const cwCancelBtn = $('cwCancelBtn');
+
       function updateClock() {
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, '0');
@@ -1132,9 +1914,55 @@
         applyTheme(next);
       });
 
-      const DEFAULT_MAX_HR = 174;
-      const DEFAULT_FTP = 180;
-      const DEFAULT_WEIGHT = 62;
+      // ── 훈련 프로필 (FTP · 최대 심박 · 체중) ─────────────────────────
+      const PROFILE_KEY = 'cycle_profile_v1';
+      const DEFAULT_PROFILE = { ftp: 180, maxHr: 174, weight: 62 };
+
+      function loadProfile() {
+        try {
+          const raw = localStorage.getItem(PROFILE_KEY);
+          const p = raw ? JSON.parse(raw) : null;
+          if (p && typeof p === 'object') {
+            const ftp = Number(p.ftp);
+            const maxHr = Number(p.maxHr);
+            const weight = Number(p.weight);
+            return {
+              ftp: ftp >= 80 && ftp <= 600 ? Math.round(ftp) : DEFAULT_PROFILE.ftp,
+              maxHr: maxHr >= 120 && maxHr <= 230 ? Math.round(maxHr) : DEFAULT_PROFILE.maxHr,
+              weight: weight >= 30 && weight <= 150 ? Math.round(weight * 10) / 10 : DEFAULT_PROFILE.weight
+            };
+          }
+        } catch (_) {}
+        return { ftp: DEFAULT_PROFILE.ftp, maxHr: DEFAULT_PROFILE.maxHr, weight: DEFAULT_PROFILE.weight };
+      }
+
+      let profile = loadProfile();
+
+      // 파워존 (Coggan 7존, %FTP). 통합 게이지 축은 0~180% FTP.
+      const GAUGE_MAX_PCT = 180;
+      const POWER_ZONES = [
+        { z: 1, lo: 0, hi: 55, name: 'Z1 회복' },
+        { z: 2, lo: 55, hi: 75, name: 'Z2 지구력' },
+        { z: 3, lo: 75, hi: 90, name: 'Z3 템포' },
+        { z: 4, lo: 90, hi: 105, name: 'Z4 역치' },
+        { z: 5, lo: 105, hi: 120, name: 'Z5 VO2' },
+        { z: 6, lo: 120, hi: 150, name: 'Z6 무산소' },
+        { z: 7, lo: 150, hi: 180, name: 'Z7 뉴로' }
+      ];
+      const Z2_TARGET = { label: 'Z2 타겟', loPct: 56, hiPct: 75 };
+
+      function getPowerZoneInfo(watts) {
+        const ratio = watts / profile.ftp;
+        let idx = 0;
+        if (ratio > 1.5) idx = 6;
+        else if (ratio > 1.2) idx = 5;
+        else if (ratio > 1.05) idx = 4;
+        else if (ratio > 0.9) idx = 3;
+        else if (ratio > 0.75) idx = 2;
+        else if (ratio > 0.55) idx = 1;
+        const z = POWER_ZONES[idx];
+        return { z: z.z, name: z.name, lo: z.lo, hi: z.hi };
+      }
 
       const chartCanvas = $('liveChart');
       const ctx = chartCanvas.getContext('2d');
@@ -1166,6 +1994,7 @@
 
       // 파워 + NP/IF/TSS
       let curPwr = null;
+      let curPwr3s = null;
       let maxPwr = 0;
       let pwrSum = 0;
       let pwrCount = 0;
@@ -1283,7 +2112,7 @@
         lapHrCount += 1;
         avgHrEl.textContent = Math.round(hrSum / hrCount);
 
-        const ceiling = DEFAULT_MAX_HR;
+        const ceiling = profile.maxHr;
         const pct = Math.round((bpm / ceiling) * 100);
         hrPctEl.textContent = pct;
 
@@ -1322,8 +2151,8 @@
         rolling30sCount += 1;
 
         const np = Math.round(Math.pow(rolling30s4Sum / rolling30sCount, 0.25));
-        const ftp = DEFAULT_FTP;
-        const weight = DEFAULT_WEIGHT;
+        const ftp = profile.ftp;
+        const weight = profile.weight;
         const intensity = np / ftp;
         const totalSec = (accumulatedMs + (riding ? now - startMs : 0)) / 1000;
         const tss = Math.round(((totalSec * np * intensity) / (ftp * 3600)) * 100);
@@ -1355,7 +2184,8 @@
 
         pwrZonePill.textContent = label;
         pwrZonePill.style.color = `var(--z${zone})`;
-        pwrSegs.forEach((seg) => seg.classList.toggle('active', Number(seg.dataset.pz) <= zone));
+        curPwr3s = avg3s;
+        updateGaugeStatus(avg3s);
       }
 
       function updateCadenceUI(rpm, sourceLabel) {
@@ -1771,6 +2601,7 @@
 
       function openStravaModal() {
         refreshStravaModalUI();
+        refreshProfileInputs();
         stravaModal.classList.add('show');
       }
 
@@ -2524,9 +3355,921 @@
         }, 1000);
       }
 
+      // ═════════════════════════════════════════════════════════════════════
+      // 통합 계기판 파워존 타겟 게이지 + 워크아웃 훈련 모드
+      // ═════════════════════════════════════════════════════════════════════
+      const gaugeZoneEls = [];
+      let gaugeTarget = null;
+
+      function buildGaugeZones() {
+        gaugeZoneEls.length = 0;
+        gaugeZonesEl.innerHTML = '';
+        POWER_ZONES.forEach((z) => {
+          const seg = document.createElement('div');
+          seg.className = 'ck-zone';
+          seg.style.left = ((z.lo / GAUGE_MAX_PCT) * 100) + '%';
+          seg.style.width = (((z.hi - z.lo) / GAUGE_MAX_PCT) * 100) + '%';
+          seg.style.background = `var(--z${z.z})`;
+          seg.textContent = `Z${z.z}`;
+          seg.dataset.z = String(z.z);
+          gaugeZonesEl.appendChild(seg);
+          gaugeZoneEls.push(seg);
+        });
+      }
+
+      function setGaugeBadge(text, kind) {
+        gaugeStatusBadgeEl.textContent = text;
+        gaugeStatusBadgeEl.className = 'target-badge' + (kind ? ' ' + kind : '');
+        gaugeStatusBadgeEl.style.color = '';
+      }
+
+      // 현재 켜져 있는 목표 구간: (1) 워크아웃 진행 중 → 현재 스텝 목표, (2) 자유 주행 → Z2 타겟 ON이면 Z2
+      function getTargetSpec() {
+        if (workoutState.active && workoutState.steps[workoutState.index]) {
+          const st = workoutState.steps[workoutState.index];
+          return { label: st.name, loPct: st.lo, hiPct: st.hi };
+        }
+        if (z2TargetOn) {
+          return { label: Z2_TARGET.label, loPct: Z2_TARGET.loPct, hiPct: Z2_TARGET.hiPct, isZ2: true };
+        }
+        return null;
+      }
+
+      function updateGaugeTarget() {
+        const spec = getTargetSpec();
+        if (spec) {
+          const loW = Math.round((profile.ftp * spec.loPct) / 100);
+          const hiW = Math.round((profile.ftp * spec.hiPct) / 100);
+          gaugeTarget = {
+            label: spec.label,
+            loPct: spec.loPct,
+            hiPct: spec.hiPct,
+            loW: loW,
+            hiW: hiW,
+            isZ2: !!spec.isZ2
+          };
+          const leftPct = Math.max(0, Math.min(100, (spec.loPct / GAUGE_MAX_PCT) * 100));
+          const widthPct = Math.max(2, Math.min(100 - leftPct, ((spec.hiPct - spec.loPct) / GAUGE_MAX_PCT) * 100));
+          gaugeTargetEl.style.left = leftPct + '%';
+          gaugeTargetEl.style.width = widthPct + '%';
+          gaugeTargetEl.classList.add('show');
+          const zInfo = getPowerZoneInfo((loW + hiW) / 2);
+          gaugeTargetLabelEl.textContent = `${spec.label} · ${loW}–${hiW} W (${spec.loPct}–${spec.hiPct}% FTP)`;
+          gaugeTargetLabelEl.style.color = `var(--z${zInfo.z})`;
+        } else {
+          gaugeTarget = null;
+          gaugeTargetEl.classList.remove('show');
+          gaugeTargetLabelEl.textContent = 'Z2 타겟 꺼짐 · 현재 존만 표시';
+          gaugeTargetLabelEl.style.color = 'var(--muted)';
+        }
+        updateGaugeStatus(curPwr3s);
+      }
+
+      function updateGaugeStatus(watts) {
+        const maxW = (profile.ftp * GAUGE_MAX_PCT) / 100;
+        const has = watts != null && !Number.isNaN(watts);
+
+        if (has) {
+          const posPct = Math.max(0, Math.min(100, (watts / maxW) * 100));
+          gaugeDotEl.style.left = posPct + '%';
+          gaugeDotEl.classList.add('show');
+          const labelPct = Math.max(7, Math.min(93, posPct));
+          gaugeDotValEl.style.left = labelPct + '%';
+          gaugeDotValEl.textContent = `${Math.round(watts)} W`;
+          gaugeDotValEl.classList.add('show');
+        } else {
+          gaugeDotEl.classList.remove('show');
+          gaugeDotValEl.classList.remove('show');
+        }
+
+        const zInfo = has ? getPowerZoneInfo(watts) : null;
+
+        // 목표가 없을 때(자유 주행 + Z2 타겟 OFF)는 현재 파워 존을 밝게 표시
+        gaugeZoneEls.forEach((el) => {
+          const on = !gaugeTarget && zInfo && Number(el.dataset.z) === zInfo.z;
+          el.classList.toggle('on', !!on);
+        });
+
+        if (!has) {
+          setGaugeBadge('파워 대기', '');
+          return;
+        }
+        if (!gaugeTarget) {
+          setGaugeBadge(zInfo.name, '');
+          gaugeStatusBadgeEl.style.color = `var(--z${zInfo.z})`;
+          return;
+        }
+        if (watts >= gaugeTarget.loW && watts <= gaugeTarget.hiW) {
+          setGaugeBadge('IN ZONE', 'in');
+        } else if (watts < gaugeTarget.loW) {
+          setGaugeBadge(`+${Math.max(1, Math.round(gaugeTarget.loW - watts))}W 더`, 'low');
+        } else {
+          setGaugeBadge(`-${Math.max(1, Math.round(watts - gaugeTarget.hiW))}W 낮추기`, 'high');
+        }
+      }
+
+      const Z2_TARGET_KEY = 'cycle_z2_target_v1';
+      let z2TargetOn = true;
+      try {
+        z2TargetOn = localStorage.getItem(Z2_TARGET_KEY) !== '0';
+      } catch (_) {}
+
+      function refreshZ2ToggleUI() {
+        z2ToggleBtn.textContent = z2TargetOn ? 'Z2 타겟 ON' : 'Z2 타겟 OFF';
+        z2ToggleBtn.classList.toggle('on', z2TargetOn);
+        z2ToggleBtn.setAttribute('aria-pressed', z2TargetOn ? 'true' : 'false');
+      }
+
+      function toggleZ2Target() {
+        z2TargetOn = !z2TargetOn;
+        try { localStorage.setItem(Z2_TARGET_KEY, z2TargetOn ? '1' : '0'); } catch (_) {}
+        refreshZ2ToggleUI();
+        updateGaugeTarget();
+        setLog(z2TargetOn ? 'Z2 타겟 게이지를 켰어요.' : 'Z2 타겟 게이지를 껐어요.');
+      }
+
+      // ── 워크아웃 정의 ────────────────────────────────────────────────
+      const CUSTOM_WORKOUTS_KEY = 'cycle_workouts_v1';
+      const WORKOUT_SEL_KEY = 'cycle_workout_sel_v1';
+
+      function wp(name, min, sec, pct, loPct, hiPct) {
+        return {
+          name: name,
+          durSec: Math.max(1, Math.round(min * 60 + sec)),
+          pct: pct,
+          lo: loPct != null ? loPct : Math.max(1, pct - 5),
+          hi: hiPct != null ? hiPct : pct + 5
+        };
+      }
+
+      function buildBuiltinWorkouts() {
+        const list = [];
+
+        // Z2 2시간 (지구력): 웜업 10분 50% → Z2 100분 65%(56~75%) → 쿨다운 10분 50%
+        list.push({
+          id: 'z2_2h',
+          name: 'Z2 2시간 (지구력)',
+          blocks: [
+            wp('웜업', 10, 0, 50, 45, 55),
+            wp('Z2 지구력', 100, 0, 65, 56, 75),
+            wp('쿨다운', 10, 0, 50, 45, 55)
+          ]
+        });
+
+        // 토요 SST (2×20분): 웜업 10분 → SST 20분 90%(88~94%) → 회복 5분 55% → SST 20분 90% → 쿨다운 10분
+        list.push({
+          id: 'sst_2x20',
+          name: '토요 SST (2×20분)',
+          blocks: [
+            wp('웜업', 10, 0, 50, 45, 55),
+            wp('SST #1', 20, 0, 90, 88, 94),
+            wp('회복', 5, 0, 55, 50, 60),
+            wp('SST #2', 20, 0, 90, 88, 94),
+            wp('쿨다운', 10, 0, 50, 45, 55)
+          ]
+        });
+
+        // 토요 인터벌 30/30: 웜업 10분 → (30초 120% + 30초 55%) × 10회 × 2세트(세트간 회복 5분) → 쿨다운 5분
+        const intervalBlocks = [wp('웜업', 10, 0, 50, 45, 55)];
+        for (let set = 1; set <= 2; set++) {
+          for (let rep = 1; rep <= 10; rep++) {
+            intervalBlocks.push(wp(`인터벌 ${set}-${rep}`, 0, 30, 120, 113, 127));
+            intervalBlocks.push(wp(`회복 ${set}-${rep}`, 0, 30, 55, 50, 60));
+          }
+          if (set === 1) intervalBlocks.push(wp('세트간 회복', 5, 0, 55, 50, 60));
+        }
+        intervalBlocks.push(wp('쿨다운', 5, 0, 50, 45, 55));
+        list.push({ id: 'interval_30_30', name: '토요 인터벌 30/30', blocks: intervalBlocks });
+
+        // 역치 3×10분: 웜업 10분 → (10분 100% + 5분 55%) × 3세트 → 쿨다운 5분
+        const thresholdBlocks = [wp('웜업', 10, 0, 50, 45, 55)];
+        for (let set = 1; set <= 3; set++) {
+          thresholdBlocks.push(wp(`역치 #${set}`, 10, 0, 100, 96, 105));
+          thresholdBlocks.push(wp(`회복 #${set}`, 5, 0, 55, 50, 60));
+        }
+        thresholdBlocks.push(wp('쿨다운', 5, 0, 50, 45, 55));
+        list.push({ id: 'threshold_3x10', name: '역치 3×10분', blocks: thresholdBlocks });
+
+        return list;
+      }
+
+      function sanitizeBlocks(arr) {
+        if (!Array.isArray(arr)) return [];
+        return arr.filter((b) => b && Number(b.durSec) > 0).map((b) => {
+          const pct = Math.max(20, Math.min(200, Math.round(Number(b.pct) || 65)));
+          return {
+            name: String(b.name || '블록').slice(0, 24),
+            durSec: Math.max(1, Math.round(Number(b.durSec))),
+            pct: pct,
+            lo: Math.max(1, Math.min(200, Number(b.lo) || pct - 5)),
+            hi: Math.max(1, Math.min(220, Number(b.hi) || pct + 5))
+          };
+        });
+      }
+
+      function loadCustomWorkouts() {
+        try {
+          const raw = localStorage.getItem(CUSTOM_WORKOUTS_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(arr)) return [];
+          return arr
+            .filter((w) => w && typeof w === 'object' && typeof w.id === 'string' && Array.isArray(w.blocks))
+            .map((w) => ({
+              id: w.id,
+              name: String(w.name || '내 워크아웃').slice(0, 30),
+              blocks: sanitizeBlocks(w.blocks)
+            }))
+            .filter((w) => w.blocks.length > 0);
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveCustomWorkoutsToStorage() {
+        try { localStorage.setItem(CUSTOM_WORKOUTS_KEY, JSON.stringify(customWorkouts)); } catch (_) {}
+      }
+
+      const BUILTIN_WORKOUTS = buildBuiltinWorkouts();
+      let customWorkouts = loadCustomWorkouts();
+      let selectedWorkoutId = 'free';
+      try {
+        const savedSel = localStorage.getItem(WORKOUT_SEL_KEY);
+        if (savedSel) selectedWorkoutId = savedSel;
+      } catch (_) {}
+
+      function getWorkoutById(id) {
+        if (!id || id === 'free') return null;
+        for (let i = 0; i < BUILTIN_WORKOUTS.length; i++) {
+          if (BUILTIN_WORKOUTS[i].id === id) return BUILTIN_WORKOUTS[i];
+        }
+        for (let i = 0; i < customWorkouts.length; i++) {
+          if (customWorkouts[i].id === id) return customWorkouts[i];
+        }
+        return null;
+      }
+
+      function getStepsForWorkout(workout) {
+        const steps = [];
+        let t = 0;
+        workout.blocks.forEach((b) => {
+          steps.push({
+            name: b.name,
+            durSec: b.durSec,
+            pct: b.pct,
+            lo: b.lo,
+            hi: b.hi,
+            startSec: t
+          });
+          t += b.durSec;
+        });
+        return steps;
+      }
+
+      function getStepTargetWatts(st) {
+        return {
+          loW: Math.round((profile.ftp * st.lo) / 100),
+          hiW: Math.round((profile.ftp * st.hi) / 100),
+          midW: Math.round((profile.ftp * st.pct) / 100)
+        };
+      }
+
+      // ── 워크아웃 타이머 & 상태 ───────────────────────────────────────
+      const workoutState = {
+        active: false,
+        paused: false,
+        workoutId: null,
+        name: '',
+        steps: [],
+        totalSec: 0,
+        index: 0,
+        stepEndsAt: 0,
+        pausedRemainingMs: 0,
+        stepRemainingSec: 0,
+        tickId: null,
+        lastBeepSec: 0
+      };
+      let timelineSegEls = [];
+
+      function formatCountdown(sec) {
+        const s = Math.max(0, Math.round(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      function formatHMS(sec) {
+        const s = Math.max(0, Math.round(sec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      function formatDurationKo(sec) {
+        const s = Math.max(0, Math.round(sec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        const parts = [];
+        if (h) parts.push(`${h}시간`);
+        if (m) parts.push(`${m}분`);
+        if (r) parts.push(`${r}초`);
+        return parts.join(' ') || '0초';
+      }
+
+      // Web Audio API 전환 비프음 (3·2·1초 카운트다운 + 스텝 전환)
+      let beepAudioCtx = null;
+      let beepCount = 0;
+      function playBeep(freq, durSec) {
+        beepCount += 1;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!beepAudioCtx) beepAudioCtx = new Ctx();
+          if (beepAudioCtx.state === 'suspended' && typeof beepAudioCtx.resume === 'function') {
+            beepAudioCtx.resume();
+          }
+          const now = beepAudioCtx.currentTime || 0;
+          const dur = durSec || 0.12;
+          const osc = beepAudioCtx.createOscillator();
+          const gain = beepAudioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq || 880;
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(beepAudioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        } catch (_) {}
+      }
+
+      // ── 타임라인 바 ─────────────────────────────────────────────────
+      function buildTimeline(steps) {
+        timelineSegEls = [];
+        workoutTimelineEl.innerHTML = '';
+        if (!steps || steps.length === 0) return;
+        steps.forEach((st, i) => {
+          const seg = document.createElement('div');
+          seg.className = 'tl-seg';
+          const zInfo = getPowerZoneInfo((profile.ftp * st.pct) / 100);
+          seg.style.background = `var(--z${zInfo.z})`;
+          seg.style.flex = `${st.durSec} 0 0`;
+          seg.title = `${st.name} · ${formatCountdown(st.durSec)} · ${st.pct}% FTP`;
+          const fill = document.createElement('div');
+          fill.className = 'tl-fill';
+          seg.appendChild(fill);
+          workoutTimelineEl.appendChild(seg);
+          timelineSegEls.push({ el: seg, fillEl: fill, index: i, durSec: st.durSec });
+        });
+      }
+
+      function updateTimelineProgress() {
+        if (!timelineSegEls.length) return;
+        timelineSegEls.forEach((segObj) => {
+          const el = segObj.el;
+          if (workoutState.active) {
+            if (segObj.index < workoutState.index) {
+              el.classList.add('done');
+              el.classList.remove('active');
+              segObj.fillEl.style.width = '100%';
+            } else if (segObj.index === workoutState.index) {
+              el.classList.add('active');
+              el.classList.remove('done');
+              const frac = segObj.durSec > 0
+                ? Math.min(1, Math.max(0, 1 - workoutState.stepRemainingSec / segObj.durSec))
+                : 0;
+              segObj.fillEl.style.width = (frac * 100).toFixed(1) + '%';
+            } else {
+              el.classList.remove('active');
+              el.classList.remove('done');
+              segObj.fillEl.style.width = '0%';
+            }
+          } else {
+            el.classList.remove('active');
+            el.classList.remove('done');
+            segObj.fillEl.style.width = '0%';
+          }
+        });
+      }
+
+      // ── 워크아웃 바 렌더링 ───────────────────────────────────────────
+      function renderWorkoutUI() {
+        const workout = getWorkoutById(selectedWorkoutId);
+        const isFree = !workoutState.active && !workout;
+        workoutCard.classList.toggle('is-free', isFree);
+        workoutCard.classList.toggle('is-active', workoutState.active);
+        workoutCard.classList.toggle('is-paused', workoutState.active && workoutState.paused);
+
+        z2ToggleBtn.style.display = isFree ? '' : 'none';
+        workoutStartBtn.style.display = (!isFree && !workoutState.active) ? '' : 'none';
+        workoutSelect.disabled = workoutState.active;
+
+        if (workoutState.active) {
+          const st = workoutState.steps[workoutState.index];
+          const totalRemain = Math.max(0, workoutState.totalSec - st.startSec - (st.durSec - workoutState.stepRemainingSec));
+          const tw = getStepTargetWatts(st);
+          workoutStepLabel.textContent = workoutState.paused
+            ? '일시정지됨'
+            : `현재 스텝 (${workoutState.index + 1}/${workoutState.steps.length})`;
+          workoutStepNameEl.textContent = `${st.name} · ${st.pct}% FTP`;
+          workoutTimeLabel.textContent = workoutState.paused ? '남은 시간 (일시정지)' : '남은 시간';
+          workoutCountdownEl.textContent = formatCountdown(workoutState.stepRemainingSec);
+          workoutCountdownEl.classList.toggle('hurry', workoutState.stepRemainingSec <= 3 && !workoutState.paused);
+          workoutTotalRemainEl.textContent = `총 남음 ${formatHMS(totalRemain)} · ${tw.loW}–${tw.hiW}W`;
+          const nextSt = workoutState.steps[workoutState.index + 1];
+          if (nextSt) {
+            const nw = getStepTargetWatts(nextSt);
+            workoutNextPreviewEl.textContent = `다음: ${nextSt.name} · ${formatCountdown(nextSt.durSec)} · ${nextSt.pct}% FTP (${nw.midW}W)`;
+          } else {
+            workoutNextPreviewEl.textContent = '다음: 마지막 스텝이에요 — 마무리!';
+          }
+          workoutPauseBtn.textContent = workoutState.paused ? '▶ 재개' : '⏸ 일시정지';
+        } else if (workout) {
+          const steps = getStepsForWorkout(workout);
+          const totalSec = steps.reduce((a, s) => a + s.durSec, 0);
+          const first = steps[0];
+          const fw = getStepTargetWatts(first);
+          workoutStepLabel.textContent = '선택한 워크아웃';
+          workoutStepNameEl.textContent = workout.name;
+          workoutTimeLabel.textContent = '총 시간';
+          workoutCountdownEl.textContent = formatHMS(totalSec);
+          workoutCountdownEl.classList.remove('hurry');
+          workoutTotalRemainEl.textContent = `${steps.length}스텝 · 총 ${formatDurationKo(totalSec)}`;
+          if (steps.length <= 6) {
+            workoutNextPreviewEl.textContent = steps.map((s) => `${s.name} ${formatDurationKo(s.durSec)}`).join(' → ');
+          } else {
+            workoutNextPreviewEl.textContent = `첫 스텝: ${first.name} · ${formatCountdown(first.durSec)} · ${first.pct}% FTP (${fw.midW}W)`;
+          }
+          workoutPauseBtn.textContent = '⏸ 일시정지';
+        } else {
+          workoutStepNameEl.textContent = '';
+          workoutNextPreviewEl.textContent = '';
+        }
+      }
+
+      function refreshWorkoutPreview() {
+        const workout = getWorkoutById(selectedWorkoutId);
+        if (!workoutState.active) {
+          buildTimeline(workout ? getStepsForWorkout(workout) : []);
+        }
+        renderWorkoutUI();
+        updateTimelineProgress();
+        updateGaugeTarget();
+      }
+
+      function rebuildWorkoutSelect() {
+        workoutSelect.innerHTML = '';
+        const addOpt = (value, text) => {
+          const opt = document.createElement('option');
+          opt.value = value;
+          opt.textContent = text;
+          workoutSelect.appendChild(opt);
+        };
+        addOpt('free', '자유 주행');
+        BUILTIN_WORKOUTS.forEach((w) => {
+          const total = w.blocks.reduce((a, b) => a + b.durSec, 0);
+          addOpt(w.id, `${w.name} · ${formatDurationKo(total)}`);
+        });
+        customWorkouts.forEach((w) => {
+          const total = w.blocks.reduce((a, b) => a + b.durSec, 0);
+          addOpt(w.id, `내 워크아웃: ${w.name} · ${formatDurationKo(total)}`);
+        });
+        addOpt('__build__', '＋ 직접 만들기…');
+        if (selectedWorkoutId !== 'free' && !getWorkoutById(selectedWorkoutId)) {
+          selectedWorkoutId = 'free';
+        }
+        workoutSelect.value = selectedWorkoutId;
+      }
+
+      function onWorkoutSelectChange() {
+        const val = workoutSelect.value;
+        if (val === '__build__') {
+          workoutSelect.value = selectedWorkoutId;
+          openWorkoutModal();
+          return;
+        }
+        if (workoutState.active) {
+          workoutSelect.value = selectedWorkoutId;
+          return;
+        }
+        if (val !== 'free' && !getWorkoutById(val)) {
+          workoutSelect.value = selectedWorkoutId;
+          return;
+        }
+        selectedWorkoutId = val;
+        try { localStorage.setItem(WORKOUT_SEL_KEY, selectedWorkoutId); } catch (_) {}
+        refreshWorkoutPreview();
+        const w = getWorkoutById(selectedWorkoutId);
+        setLog(w ? `워크아웃 선택: ${w.name} (${formatDurationKo(w.blocks.reduce((a, b) => a + b.durSec, 0))})` : '자유 주행 모드');
+      }
+
+      // ── 워크아웃 진행 제어 ──────────────────────────────────────────
+      function startWorkout() {
+        if (workoutState.active) return;
+        const workout = getWorkoutById(selectedWorkoutId);
+        if (!workout) return;
+        const steps = getStepsForWorkout(workout);
+        if (steps.length === 0) return;
+        workoutState.active = true;
+        workoutState.paused = false;
+        workoutState.workoutId = workout.id;
+        workoutState.name = workout.name;
+        workoutState.steps = steps;
+        workoutState.totalSec = steps.reduce((a, s) => a + s.durSec, 0);
+        workoutState.index = 0;
+        workoutState.stepRemainingSec = steps[0].durSec;
+        workoutState.stepEndsAt = Date.now() + steps[0].durSec * 1000;
+        workoutState.pausedRemainingMs = 0;
+        workoutState.lastBeepSec = 0;
+        buildTimeline(steps);
+        stopWorkoutTick();
+        workoutState.tickId = setInterval(workoutTick, 200);
+        renderWorkoutUI();
+        updateTimelineProgress();
+        updateGaugeTarget();
+        playBeep(784, 0.16);
+        setLog(`워크아웃 시작: ${workout.name} — 첫 스텝 ${steps[0].name}`);
+      }
+
+      function stopWorkoutTick() {
+        if (workoutState.tickId) {
+          clearInterval(workoutState.tickId);
+          workoutState.tickId = null;
+        }
+      }
+
+      function onWorkoutStepChanged() {
+        if (!workoutState.active) return;
+        updateGaugeTarget();
+        const st = workoutState.steps[workoutState.index];
+        if (st) {
+          setLog(`워크아웃 스텝: ${st.name} · ${st.pct}% FTP (${Math.round((profile.ftp * st.pct) / 100)}W)`);
+        }
+      }
+
+      function workoutTick() {
+        if (!workoutState.active || workoutState.paused) return;
+        const now = Date.now();
+        let remainingMs = workoutState.stepEndsAt - now;
+        let transitioned = false;
+        while (remainingMs <= 0) {
+          if (workoutState.index >= workoutState.steps.length - 1) {
+            finishWorkout();
+            return;
+          }
+          workoutState.index += 1;
+          workoutState.stepEndsAt += workoutState.steps[workoutState.index].durSec * 1000;
+          remainingMs = workoutState.stepEndsAt - now;
+          transitioned = true;
+          workoutState.lastBeepSec = 0;
+        }
+        if (transitioned) {
+          playBeep(988, 0.28);
+          onWorkoutStepChanged();
+        }
+        const remSec = Math.max(0, Math.ceil(remainingMs / 1000));
+        workoutState.stepRemainingSec = remSec;
+        if (remSec >= 1 && remSec <= 3 && remSec !== workoutState.lastBeepSec) {
+          workoutState.lastBeepSec = remSec;
+          playBeep(660, 0.09);
+        }
+        renderWorkoutUI();
+        updateTimelineProgress();
+      }
+
+      function gotoWorkoutStep(idx) {
+        if (!workoutState.active) return;
+        if (idx < 0) idx = 0;
+        if (idx >= workoutState.steps.length) {
+          finishWorkout();
+          return;
+        }
+        workoutState.index = idx;
+        const st = workoutState.steps[idx];
+        workoutState.stepRemainingSec = st.durSec;
+        workoutState.lastBeepSec = 0;
+        if (workoutState.paused) {
+          workoutState.pausedRemainingMs = st.durSec * 1000;
+        } else {
+          workoutState.stepEndsAt = Date.now() + st.durSec * 1000;
+        }
+        onWorkoutStepChanged();
+        renderWorkoutUI();
+        updateTimelineProgress();
+      }
+
+      function workoutNext() {
+        if (!workoutState.active) return;
+        gotoWorkoutStep(workoutState.index + 1);
+      }
+
+      function workoutPrev() {
+        if (!workoutState.active) return;
+        if (workoutState.index === 0) gotoWorkoutStep(0);
+        else gotoWorkoutStep(workoutState.index - 1);
+      }
+
+      function toggleWorkoutPause() {
+        if (!workoutState.active) return;
+        if (workoutState.paused) {
+          workoutState.paused = false;
+          workoutState.stepEndsAt = Date.now() + workoutState.pausedRemainingMs;
+          workoutState.pausedRemainingMs = 0;
+          playBeep(784, 0.12);
+          setLog('워크아웃을 다시 시작했어요.');
+        } else {
+          workoutState.paused = true;
+          workoutState.pausedRemainingMs = Math.max(0, workoutState.stepEndsAt - Date.now());
+          setLog('워크아웃 일시정지');
+        }
+        renderWorkoutUI();
+      }
+
+      function finishWorkout() {
+        if (!workoutState.active) return;
+        const doneName = workoutState.name;
+        const totalSec = workoutState.totalSec;
+        stopWorkoutTick();
+        workoutState.active = false;
+        workoutState.paused = false;
+        workoutState.steps = [];
+        workoutState.stepRemainingSec = 0;
+        playBeep(1175, 0.45);
+        showNotice(`🎉 워크아웃 완료! ${doneName} (총 ${formatDurationKo(totalSec)})`);
+        refreshWorkoutPreview();
+      }
+
+      function endWorkout(silent) {
+        if (!workoutState.active) return;
+        stopWorkoutTick();
+        workoutState.active = false;
+        workoutState.paused = false;
+        workoutState.steps = [];
+        workoutState.stepRemainingSec = 0;
+        refreshWorkoutPreview();
+        if (!silent) setLog('워크아웃을 종료했어요.');
+      }
+
+      // ── 직접 만들기 모달 ────────────────────────────────────────────
+      let cwItems = [];
+      let cwEditingId = null;
+
+      function freshCwItems() {
+        return [
+          { name: '웜업', min: 10, sec: 0, pct: 50 },
+          { name: '본 운동', min: 20, sec: 0, pct: 65 },
+          { name: '쿨다운', min: 10, sec: 0, pct: 50 }
+        ];
+      }
+
+      function renderCwRows() {
+        cwRowsEl.innerHTML = '';
+        cwItems.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'cw-row';
+
+          const nameIn = document.createElement('input');
+          nameIn.type = 'text';
+          nameIn.className = 'cw-name-input';
+          nameIn.placeholder = `블록 ${idx + 1}`;
+          nameIn.maxLength = 24;
+          nameIn.value = item.name || '';
+          nameIn.addEventListener('input', (e) => { item.name = e.target.value; });
+
+          const makeNum = (field, minV, maxV) => {
+            const inp = document.createElement('input');
+            inp.type = 'number';
+            inp.inputMode = 'numeric';
+            inp.min = String(minV);
+            inp.max = String(maxV);
+            inp.value = String(item[field]);
+            inp.addEventListener('input', (e) => {
+              const v = Number(e.target.value);
+              item[field] = Number.isFinite(v) ? v : 0;
+            });
+            return inp;
+          };
+          const minIn = makeNum('min', 0, 600);
+          const secIn = makeNum('sec', 0, 59);
+          const pctIn = makeNum('pct', 20, 200);
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'cw-del';
+          delBtn.textContent = '✕';
+          delBtn.setAttribute('aria-label', '블록 삭제');
+          delBtn.addEventListener('click', () => {
+            cwItems.splice(idx, 1);
+            renderCwRows();
+          });
+
+          row.appendChild(nameIn);
+          row.appendChild(minIn);
+          row.appendChild(secIn);
+          row.appendChild(pctIn);
+          row.appendChild(delBtn);
+          cwRowsEl.appendChild(row);
+        });
+      }
+
+      function renderCwSavedList() {
+        cwSavedList.innerHTML = '';
+        if (customWorkouts.length === 0) {
+          cwSavedWrap.style.display = 'none';
+          return;
+        }
+        cwSavedWrap.style.display = '';
+        customWorkouts.forEach((w) => {
+          const item = document.createElement('div');
+          item.className = 'cw-saved-item';
+          const total = w.blocks.reduce((a, b) => a + b.durSec, 0);
+          const label = document.createElement('div');
+          label.className = 'cw-saved-name';
+          label.textContent = `${w.name} · ${formatDurationKo(total)}`;
+          const btns = document.createElement('div');
+          btns.className = 'cw-saved-btns';
+
+          const editBtn = document.createElement('button');
+          editBtn.className = 'ghost';
+          editBtn.textContent = '편집';
+          editBtn.addEventListener('click', () => {
+            cwEditingId = w.id;
+            cwNameInput.value = w.name;
+            cwItems = w.blocks.map((b) => ({
+              name: b.name,
+              min: Math.floor(b.durSec / 60),
+              sec: b.durSec % 60,
+              pct: b.pct
+            }));
+            cwStatusEl.textContent = '';
+            renderCwRows();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'cw-del';
+          delBtn.textContent = '삭제';
+          delBtn.addEventListener('click', () => {
+            customWorkouts = customWorkouts.filter((x) => x.id !== w.id);
+            saveCustomWorkoutsToStorage();
+            if (selectedWorkoutId === w.id) {
+              selectedWorkoutId = 'free';
+              try { localStorage.setItem(WORKOUT_SEL_KEY, selectedWorkoutId); } catch (_) {}
+            }
+            if (cwEditingId === w.id) cwEditingId = null;
+            rebuildWorkoutSelect();
+            refreshWorkoutPreview();
+            renderCwSavedList();
+          });
+
+          btns.appendChild(editBtn);
+          btns.appendChild(delBtn);
+          item.appendChild(label);
+          item.appendChild(btns);
+          cwSavedList.appendChild(item);
+        });
+      }
+
+      function openWorkoutModal() {
+        cwEditingId = null;
+        cwItems = freshCwItems();
+        cwNameInput.value = '';
+        cwStatusEl.textContent = '';
+        renderCwRows();
+        renderCwSavedList();
+        workoutModal.classList.add('show');
+      }
+
+      function closeWorkoutModal() {
+        workoutModal.classList.remove('show');
+      }
+
+      function addCwRow() {
+        cwItems.push({ name: '', min: 5, sec: 0, pct: 65 });
+      }
+
+      function saveCustomWorkoutFromModal() {
+        const blocks = [];
+        cwItems.forEach((item, idx) => {
+          const min = Math.max(0, Math.floor(Number(item.min) || 0));
+          const sec = Math.max(0, Math.min(59, Math.floor(Number(item.sec) || 0)));
+          const pct = Math.round(Number(item.pct) || 0);
+          const durSec = min * 60 + sec;
+          if (durSec <= 0 || pct < 20 || pct > 200) return;
+          blocks.push({
+            name: String(item.name || '').trim().slice(0, 24) || `블록 ${idx + 1}`,
+            durSec: durSec,
+            pct: pct,
+            lo: Math.max(1, pct - 5),
+            hi: pct + 5
+          });
+        });
+        if (blocks.length === 0) {
+          cwStatusEl.textContent = '유효한 블록이 없어요. 시간(분 또는 초)을 1초 이상, 목표 %FTP를 20~200으로 입력해 주세요.';
+          return;
+        }
+        const name = String(cwNameInput.value || '').trim().slice(0, 30) || `내 워크아웃 ${customWorkouts.length + 1}`;
+        let targetId = cwEditingId;
+        if (targetId) {
+          const existing = customWorkouts.find((w) => w.id === targetId);
+          if (existing) {
+            existing.name = name;
+            existing.blocks = blocks;
+          } else {
+            targetId = null;
+          }
+        }
+        if (!targetId) {
+          const sameName = customWorkouts.find((w) => w.name === name);
+          if (sameName) {
+            sameName.blocks = blocks;
+            targetId = sameName.id;
+          } else {
+            targetId = 'custom-' + Date.now();
+            customWorkouts.push({ id: targetId, name: name, blocks: blocks });
+          }
+        }
+        saveCustomWorkoutsToStorage();
+        selectedWorkoutId = targetId;
+        try { localStorage.setItem(WORKOUT_SEL_KEY, selectedWorkoutId); } catch (_) {}
+        rebuildWorkoutSelect();
+        refreshWorkoutPreview();
+        closeWorkoutModal();
+        setLog(`내 워크아웃 "${name}" 저장 완료 — ${blocks.length}개 블록`);
+      }
+
+      // ── 훈련 프로필(FTP·최대심박·체중) 설정 ─────────────────────────
+      function refreshProfileInputs() {
+        ftpInput.value = String(profile.ftp);
+        maxHrInput.value = String(profile.maxHr);
+        weightInput.value = String(profile.weight);
+        if (profileStatusEl) profileStatusEl.textContent = '';
+      }
+
+      function saveProfileFromModal() {
+        const ftpVal = Number(ftpInput.value);
+        const maxHrVal = Number(maxHrInput.value);
+        const weightVal = Number(weightInput.value);
+        if (!(ftpVal >= 80 && ftpVal <= 600)) {
+          profileStatusEl.textContent = 'FTP는 80~600 W 사이의 숫자로 입력해 주세요.';
+          profileStatusEl.style.color = 'var(--hr)';
+          return;
+        }
+        if (!(maxHrVal >= 120 && maxHrVal <= 230)) {
+          profileStatusEl.textContent = '최대 심박은 120~230 bpm 사이의 숫자로 입력해 주세요.';
+          profileStatusEl.style.color = 'var(--hr)';
+          return;
+        }
+        if (!(weightVal >= 30 && weightVal <= 150)) {
+          profileStatusEl.textContent = '체중은 30~150 kg 사이의 숫자로 입력해 주세요.';
+          profileStatusEl.style.color = 'var(--hr)';
+          return;
+        }
+        profile = {
+          ftp: Math.round(ftpVal),
+          maxHr: Math.round(maxHrVal),
+          weight: Math.round(weightVal * 10) / 10
+        };
+        try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (_) {}
+        refreshProfileInputs();
+        updateGaugeTarget();
+        if (curHr != null) {
+          hrPctEl.textContent = Math.round((curHr / profile.maxHr) * 100);
+        }
+        const msg = `저장 완료 — FTP ${profile.ftp}W · 최대 심박 ${profile.maxHr}bpm · 체중 ${profile.weight}kg`;
+        if (profileStatusEl) {
+          profileStatusEl.textContent = msg;
+          profileStatusEl.style.color = 'var(--ok)';
+        }
+        setLog(msg);
+      }
+
+      // ── 그래프 접기/펼치기 ──────────────────────────────────────────
+      function toggleChartCollapsed() {
+        const collapsed = chartCard.classList.toggle('collapsed');
+        chartToggleBtn.textContent = collapsed ? '펼치기 ▾' : '접기 ▴';
+        chartToggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        if (!collapsed) drawLiveChart();
+      }
+
+      function initCockpit() {
+        buildGaugeZones();
+        refreshZ2ToggleUI();
+        rebuildWorkoutSelect();
+        refreshWorkoutPreview();
+        renderCwSavedList();
+        refreshProfileInputs();
+        try {
+          if (window.innerHeight && window.innerHeight < 860 && !chartCard.classList.contains('collapsed')) {
+            toggleChartCollapsed();
+          }
+        } catch (_) {}
+      }
+
       function resetAll() {
         if (riding) pauseRide();
         stopDemo();
+        if (workoutState.active) endWorkout(true);
         accumulatedMs = 0;
         totalDistM = 0;
         lastPos = null;
@@ -2537,7 +4280,7 @@
         totalGainM = 0;
 
         curHr = null; maxHr = 0; hrSum = 0; hrCount = 0;
-        curPwr = null; maxPwr = 0; pwrSum = 0; pwrCount = 0;
+        curPwr = null; curPwr3s = null; maxPwr = 0; pwrSum = 0; pwrCount = 0;
         pwrWindow3s = []; pwrWindow30s = [];
         rolling30s4Sum = 0; rolling30sCount = 0;
         totalWorkJ = 0; lastPwrSampleMs = null;
@@ -2573,7 +4316,7 @@
         wkgEl.textContent = '--';
         pwrZonePill.textContent = '대기';
         pwrZonePill.style.color = 'var(--muted)';
-        pwrSegs.forEach((s) => s.classList.remove('active'));
+        updateGaugeStatus(null);
 
         cadValueEl.textContent = '--';
         avgCadEl.textContent = '--';
@@ -2606,8 +4349,24 @@
       stravaLoginBtn.addEventListener('click', startStravaOAuth);
       stravaUnlinkBtn.addEventListener('click', unlinkStrava);
       stravaManualBtn.addEventListener('click', stravaManualUpload);
+      workoutSelect.addEventListener('change', onWorkoutSelectChange);
+      z2ToggleBtn.addEventListener('click', toggleZ2Target);
+      workoutStartBtn.addEventListener('click', startWorkout);
+      workoutPrevBtn.addEventListener('click', workoutPrev);
+      workoutPauseBtn.addEventListener('click', toggleWorkoutPause);
+      workoutNextBtn.addEventListener('click', workoutNext);
+      workoutEndBtn.addEventListener('click', () => endWorkout(false));
+      chartToggleBtn.addEventListener('click', toggleChartCollapsed);
+      profileSaveBtn.addEventListener('click', saveProfileFromModal);
+      workoutModalClose.addEventListener('click', closeWorkoutModal);
+      cwCancelBtn.addEventListener('click', closeWorkoutModal);
+      workoutModal.addEventListener('click', (e) => { if (e.target === workoutModal) closeWorkoutModal(); });
+      cwAddRowBtn.addEventListener('click', () => { addCwRow(); renderCwRows(); });
+      cwSaveBtn.addEventListener('click', saveCustomWorkoutFromModal);
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && stravaModal.classList.contains('show')) closeStravaModal();
+        if (e.key !== 'Escape') return;
+        if (stravaModal.classList.contains('show')) closeStravaModal();
+        if (workoutModal.classList.contains('show')) closeWorkoutModal();
       });
       resetBtn.addEventListener('click', resetAll);
       fsBtn.addEventListener('click', async () => {
@@ -2635,6 +4394,7 @@
         }
       });
 
+      initCockpit();
       checkEnvironment();
       drawLiveChart();
 
