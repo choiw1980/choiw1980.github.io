@@ -3776,7 +3776,7 @@
           gaugeTargetEl.classList.remove('show');
           if (spec && spec.kind === 'hr') {
             const bpm = getHrTargetBpm(spec.loPct, spec.hiPct);
-            gaugeTargetLabelEl.textContent = `${spec.label} · 목표 심박 ${bpm.loBpm}–${bpm.hiBpm} bpm (${spec.loPct}–${spec.hiPct}% MHR)`;
+            gaugeTargetLabelEl.textContent = `${spec.label} · 목표 심박 ${bpm.loBpm}–${bpm.hiBpm} bpm`;
             gaugeTargetLabelEl.style.color = 'var(--hr)';
           } else {
             gaugeTargetLabelEl.textContent = 'Z2 심박 타겟 꺼짐 · 현재 파워존만 표시';
