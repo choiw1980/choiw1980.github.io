@@ -1190,13 +1190,14 @@
 
     .ck-mid {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       border-top: 1px solid var(--border);
     }
 
     .ck-cell {
-      padding: 12px 6px 8px;
+      padding: 12px 4px 8px;
       min-width: 0;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1208,22 +1209,28 @@
 
     .ck-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 2px 4px;
       width: 100%;
+      min-width: 0;
       font-size: 9.5px;
       font-weight: 800;
       letter-spacing: 0.04em;
+      line-height: 1.2;
       color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
+      text-align: center;
     }
+
+    .ck-head-en { white-space: nowrap; }
 
     .ck-head .zone-pill {
       font-size: 9.5px;
       padding: 1px 5px;
       flex: 0 0 auto;
+      max-width: 100%;
+      white-space: nowrap;
     }
 
     .ck-val-row {
@@ -1407,6 +1414,17 @@
       color: #ffffff;
     }
 
+    /* 모바일 세로 화면: 중단 3열 헤더는 영문 병기를 숨기고 한글만 — 어떤 폭에서도 글자·배지가 잘리지 않게 */
+    @media (max-width: 520px) {
+      .ck-head-en { display: none; }
+      .ck-head { font-size: 10px; letter-spacing: 0.02em; gap: 2px 3px; }
+      .ck-head .zone-pill { font-size: 9px; padding: 1px 5px; }
+      .ck-cell { padding: 10px 4px 8px; }
+      .ck-val { font-size: clamp(26px, 7.4vw, 40px); }
+      .ck-unit { font-size: 10px; }
+      .ck-sub { font-size: 9.5px; gap: 1px 5px; }
+    }
+
     /* 태블릿 / 가로 모드 */
     @media (min-width: 720px), (orientation: landscape) and (min-width: 640px) {
       .app {
@@ -1577,7 +1595,7 @@
       <!-- 중단 통합 지표: 속도 · 심박 · 케이던스 -->
       <div class="ck-mid">
         <div class="ck-cell">
-          <div class="ck-head">SPEED · 속도</div>
+          <div class="ck-head"><span class="ck-head-en">SPEED · </span>속도</div>
           <div class="ck-val-row">
             <div id="speedValue" class="ck-val speed-val">0.0</div>
             <div class="ck-unit">km/h</div>
@@ -1589,7 +1607,7 @@
           <div id="gpsAccuracy" class="ck-acc">정확도 --</div>
         </div>
         <div class="ck-cell">
-          <div class="ck-head">HEART RATE · 심박 <span id="hrZonePill" class="zone-pill">대기</span></div>
+          <div class="ck-head"><span class="ck-head-en">HEART RATE · </span>심박 <span id="hrZonePill" class="zone-pill">대기</span></div>
           <div class="ck-val-row">
             <div id="hrValue" class="ck-val hr-val">--</div>
             <div class="ck-unit">bpm</div>
@@ -1608,7 +1626,7 @@
           </div>
         </div>
         <div class="ck-cell">
-          <div class="ck-head">CADENCE · 케이던스 <span id="cadStatus" class="zone-pill">센서/파워</span></div>
+          <div class="ck-head"><span class="ck-head-en">CADENCE · </span>케이던스 <span id="cadStatus" class="zone-pill">센서/파워</span></div>
           <div class="ck-val-row">
             <div id="cadValue" class="ck-val cad-val">--</div>
             <div class="ck-unit">rpm</div>
@@ -2018,6 +2036,9 @@
       let lastWheelMoveMs = 0;
       let bleSpeedActive = false;
       const WHEEL_CIRCUMFERENCE_M = 2.105; // 700x25c/28c 로드 표준 2105mm
+      // GPS 가드: 실내 ±38m 정확도의 위치 튐(844.8km/h 스파이크) 방지
+      const GPS_ACCURACY_LIMIT_M = 30;   // 정확도가 이보다 나쁜 좌표는 속도·거리·고도 계산에서 무시
+      const MAX_PLAUSIBLE_SPEED_KMH = 95; // 이 이상의 GPS 속도/순간이동은 스파이크로 간주해 무시 및 최고속도 기록 제외
 
       // 랩 상태
       let laps = [];
@@ -2081,10 +2102,15 @@
       }
 
       function updateSpeedUI(kmh, accuracy) {
-        const safe = Math.max(0, kmh);
+        const safe = Number.isFinite(kmh) ? Math.max(0, kmh) : 0;
+        // 비정상 스파이크(95km/h 이상)는 현재 속도·최고속도 어디에도 기록하지 않음
+        if (safe >= MAX_PLAUSIBLE_SPEED_KMH) {
+          if (accuracy != null) gpsAccuracyEl.textContent = `정확도 ±${Math.round(accuracy)}m`;
+          return;
+        }
         curSpeedKmh = safe;
         speedValueEl.textContent = safe.toFixed(1);
-        if (safe > maxSpeedKmh) {
+        if (safe > maxSpeedKmh && safe < MAX_PLAUSIBLE_SPEED_KMH) {
           maxSpeedKmh = safe;
           maxSpeedEl.textContent = maxSpeedKmh.toFixed(1);
         }
@@ -2348,6 +2374,99 @@
         }
       }
 
+      // GPS 위치 처리: 정확도 가드 → BLE 속도 우선 → 물리적 스파이크 가드 → 첫 고정점 안정화
+      function handleGpsPosition(pos) {
+        const { latitude, longitude, speed, accuracy, altitude } = pos.coords;
+        const ts = pos.timestamp;
+        gpsBadge.className = 'badge on';
+        gpsBadge.innerHTML = '<span class="dot"></span>GPS';
+
+        // 1) 정확도 가드: 실내 등에서 정확도가 ±30m보다 나쁜 좌표는 속도·거리·고도에 반영하지 않음
+        if (accuracy != null && accuracy > GPS_ACCURACY_LIMIT_M) {
+          gpsAccuracyEl.textContent = `정확도 ±${Math.round(accuracy)}m`;
+          return;
+        }
+
+        // 고도 (정확도가 통과한 좌표만)
+        if (altitude != null && !Number.isNaN(altitude)) {
+          curAlt = altitude;
+          if (lastSmoothAlt == null) {
+            lastSmoothAlt = altitude;
+          } else {
+            const diff = altitude - lastSmoothAlt;
+            if (diff >= 2.0 && diff < 30) {
+              totalGainM += diff;
+              lastSmoothAlt = altitude;
+            } else if (diff <= -2.0) {
+              lastSmoothAlt = altitude;
+            }
+          }
+          updateElevUI();
+        }
+
+        // 2) BLE 휠 속도 센서(CSC)가 활성 상태면 GPS가 속도·거리를 덮어쓰지 않음
+        if (bleSpeedActive) {
+          lastPos = { lat: latitude, lon: longitude, ts };
+          gpsAccuracyEl.textContent = 'BLE 속도센서';
+          trackPoints.push({
+            lat: latitude,
+            lon: longitude,
+            ele: altitude,
+            time: new Date(ts).toISOString(),
+            hr: curHr,
+            pwr: curPwr,
+            cad: curCad
+          });
+          setLog('주행 기록 중');
+          return;
+        }
+
+        const hasSpeed = speed != null && Number.isFinite(speed) && speed >= 0;
+        let kmh = null;
+        let distM = 0;
+        let spike = false;
+
+        if (lastPos) {
+          const d = haversineM(lastPos.lat, lastPos.lon, latitude, longitude);
+          const dt = (ts - lastPos.ts) / 1000;
+          const moveKmh = dt > 0 ? (d / dt) * 3.6 : 0;
+          // 3) 물리적 스파이크 가드: 보고 속도 또는 이전 점 대비 순간이동 속도가 95km/h 이상이면 무시
+          if ((dt > 0 && moveKmh >= MAX_PLAUSIBLE_SPEED_KMH) || (hasSpeed && speed * 3.6 >= MAX_PLAUSIBLE_SPEED_KMH)) {
+            spike = true;
+          } else if (dt > 0) {
+            if (d >= 1.5) distM = d;
+            kmh = hasSpeed ? speed * 3.6 : moveKmh;
+          }
+        }
+
+        // 기준점은 항상 새 좌표로 갱신 (첫 고정점 안정화 / 스파이크 이후 재기준)
+        lastPos = { lat: latitude, lon: longitude, ts };
+
+        if (spike) {
+          gpsAccuracyEl.textContent = `정확도 ±${Math.round(accuracy)}m`;
+          setLog('GPS 튐 감지 · 무시');
+          return;
+        }
+
+        if (kmh == null) kmh = 0; // 첫 고정점은 기준점만 잡고 속도 0
+        if (kmh < 0.8) kmh = 0;
+        if (kmh >= MAX_PLAUSIBLE_SPEED_KMH) kmh = 0;
+        if (distM > 0) totalDistM += distM;
+        updateSpeedUI(kmh, accuracy);
+
+        trackPoints.push({
+          lat: latitude,
+          lon: longitude,
+          ele: altitude,
+          time: new Date(ts).toISOString(),
+          hr: curHr,
+          pwr: curPwr,
+          cad: curCad
+        });
+
+        setLog('주행 기록 중');
+      }
+
       function startRide() {
         if (riding && !demoTimer) {
           setLog('이미 주행 기록 중이에요.');
@@ -2367,56 +2486,7 @@
         startTimer();
 
         watchId = navigator.geolocation.watchPosition(
-          (pos) => {
-            const { latitude, longitude, speed, accuracy, altitude } = pos.coords;
-            gpsBadge.className = 'badge on';
-            gpsBadge.innerHTML = '<span class="dot"></span>GPS';
-
-            let kmh = 0;
-            if (lastPos) {
-              const d = haversineM(lastPos.lat, lastPos.lon, latitude, longitude);
-              const dt = (pos.timestamp - lastPos.ts) / 1000;
-              if (d >= 1.5 && dt > 0 && (d / dt) * 3.6 < 120) {
-                totalDistM += d;
-              }
-              if (speed != null && !Number.isNaN(speed)) kmh = speed * 3.6;
-              else if (dt > 0) kmh = (d / dt) * 3.6;
-            } else if (speed != null && !Number.isNaN(speed)) {
-              kmh = speed * 3.6;
-            }
-
-            if (altitude != null && !Number.isNaN(altitude)) {
-              curAlt = altitude;
-              if (lastSmoothAlt == null) {
-                lastSmoothAlt = altitude;
-              } else {
-                const diff = altitude - lastSmoothAlt;
-                if (diff >= 2.0 && diff < 30) {
-                  totalGainM += diff;
-                  lastSmoothAlt = altitude;
-                } else if (diff <= -2.0) {
-                  lastSmoothAlt = altitude;
-                }
-              }
-              updateElevUI();
-            }
-
-            if (kmh < 0.8) kmh = 0;
-            lastPos = { lat: latitude, lon: longitude, ts: pos.timestamp };
-            updateSpeedUI(kmh, accuracy);
-
-            trackPoints.push({
-              lat: latitude,
-              lon: longitude,
-              ele: altitude,
-              time: new Date(pos.timestamp).toISOString(),
-              hr: curHr,
-              pwr: curPwr,
-              cad: curCad
-            });
-
-            setLog('주행 기록 중');
-          },
+          (pos) => handleGpsPosition(pos),
           (err) => {
             gpsBadge.className = 'badge';
             gpsBadge.innerHTML = '<span class="dot"></span>GPS 오류';
