@@ -440,25 +440,25 @@
     }
 
     /* ── 빈 방(첫 화면) ── */
-    .empty { padding: 16px 2px 8px; display: flex; flex-direction: column; gap: 16px; }
-    .empty-hero { text-align: center; padding: 6px 6px 0; }
+    .empty { padding: 10px 2px 6px; display: flex; flex-direction: column; gap: 12px; }
+    .empty-hero { text-align: center; padding: 2px 6px 0; }
     .empty-emoji {
-      width: 64px; height: 64px;
-      margin: 0 auto 10px;
-      border-radius: 22px;
+      width: 56px; height: 56px;
+      margin: 0 auto 8px;
+      border-radius: 19px;
       display: grid; place-items: center;
-      font-size: 32px;
+      font-size: 28px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       box-shadow: 0 10px 24px rgba(79, 70, 229, 0.3);
     }
-    .empty-hero h2 { margin: 0 0 6px; font-size: 19px; letter-spacing: -0.02em; }
-    .empty-hero p { margin: 0; font-size: 13.5px; color: var(--text-2); line-height: 1.55; }
-    .member-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .empty-hero h2 { margin: 0 0 5px; font-size: 18px; letter-spacing: -0.02em; }
+    .empty-hero p { margin: 0; font-size: 13px; color: var(--text-2); line-height: 1.5; }
+    .member-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
     .member-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 9px;
+      border-radius: 14px;
+      padding: 8px 9px;
       display: flex; align-items: center; gap: 8px;
       min-width: 0;
       box-shadow: var(--shadow);
@@ -477,12 +477,12 @@
       .member-cards { grid-template-columns: repeat(2, 1fr); }
     }
     .section-label { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: 0.02em; margin: 0 0 8px 2px; }
-    .chips { display: flex; flex-direction: column; gap: 8px; }
+    .chips { display: flex; flex-direction: column; gap: 7px; }
     .chip {
       display: flex; align-items: center; gap: 10px;
       width: 100%;
       text-align: left;
-      padding: 12px 13px;
+      padding: 10px 13px;
       border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -849,7 +849,7 @@
         <button type="button" class="round-pill active" data-round="2" aria-pressed="true">2라운드 · 반박·보완까지</button>
       </div>
       <div class="composer-row">
-        <textarea id="input" rows="1" placeholder="주제나 메시지를 입력하세요 (@민지 멘션 가능)" enterkeyhint="send" aria-label="메시지 입력"></textarea>
+        <textarea id="input" rows="1" placeholder="주제나 메시지를 입력하세요" enterkeyhint="send" aria-label="메시지 입력"></textarea>
         <button id="sendBtn" class="send-btn" type="button">전송</button>
         <button id="stopBtn" class="stop-btn" type="button" hidden>■ 중지</button>
       </div>
@@ -2035,9 +2035,10 @@
       hideTyping();
       if (!state.messages.length) {
         els.msgList.innerHTML = emptyStateHtml();
-      } else {
-        els.msgList.innerHTML = state.messages.map(messageHtml).join('');
+        if (els.messages) els.messages.scrollTop = 0;
+        return;
       }
+      els.msgList.innerHTML = state.messages.map(messageHtml).join('');
       scrollToBottom(true);
     }
 
