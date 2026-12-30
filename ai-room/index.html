@@ -376,6 +376,15 @@
     .summary-content h4:first-child { margin-top: 0; }
     html[data-theme="dark"] .summary-content h4 { color: #a5b4fc; }
     .summary-content strong { font-weight: 800; }
+    .summary-content p.quote, .bubble.md p.quote {
+      border-left: 3px solid var(--accent);
+      padding: 6px 10px;
+      background: rgba(79, 70, 229, 0.08);
+      border-radius: 8px;
+      color: var(--text-2);
+      font-weight: 700;
+      font-size: 0.95em;
+    }
 
     /* 안내/오류 메시지 */
     .notice { display: flex; justify-content: center; }
@@ -1099,11 +1108,18 @@
       var out = [];
       var listType = null;
       var para = [];
+      var quote = [];
 
       function flushPara() {
         if (para.length) {
           out.push('<p>' + para.map(renderInline).join('<br>') + '</p>');
           para = [];
+        }
+      }
+      function flushQuote() {
+        if (quote.length) {
+          out.push('<p class="quote">' + quote.map(function (q) { return renderInline(escapeHtml(q)); }).join('<br>') + '</p>');
+          quote = [];
         }
       }
       function closeList() {
@@ -1113,6 +1129,14 @@
       for (var i = 0; i < lines.length; i++) {
         var raw = lines[i];
         var t = raw.trim();
+        var quo = t.match(/^>\s?(.*)$/);
+        if (quo) {
+          flushPara();
+          closeList();
+          quote.push(quo[1]);
+          continue;
+        }
+        flushQuote();
         var ul = t.match(/^[-*•]\s+(.*)$/);
         var ol = t.match(/^(\d+)[.)]\s+(.*)$/);
         var hd = t.match(/^(#{1,4})\s+(.*)$/);
@@ -1145,6 +1169,7 @@
         para.push(escapeHtml(raw));
       }
       flushPara();
+      flushQuote();
       closeList();
       return out.join('');
     }
