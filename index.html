@@ -1446,7 +1446,9 @@
     }
 
     /* ── 보기 전환 (계기판 / 기본) ─────────────────────────── */
-    .view-bar { display: flex; justify-content: flex-end; margin: -2px 0 -6px; }
+    .view-bar { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 6px; margin: -2px 0 -6px; }
+    body.view-basic .hero-switch { display: none; }
+    .hero-switch .vs-btn { padding: 4px 10px; }
     .view-switch {
       display: inline-flex;
       gap: 2px;
@@ -1518,6 +1520,12 @@
     .cl-gauge { position: relative; width: 100%; aspect-ratio: 1 / 1; min-width: 0; container-type: inline-size; }
     .cl-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .cl-power { grid-area: power; justify-self: center; max-width: 320px; }
+    .cl-hero-hr { grid-area: power; justify-self: center; max-width: 320px; }
+    /* 중심 게이지 스왑: data-hero="hr" → 중앙 심박 HERO + 우상단 파워 미니 / "power" → 중앙 파워 HERO + 우상단 심박 미니 */
+    .cluster[data-hero="hr"] .cl-power,
+    .cluster[data-hero="hr"] .cl-hr { display: none; }
+    .cluster[data-hero="power"] .cl-hero-hr,
+    .cluster[data-hero="power"] .cl-pwr-mini { display: none; }
     .cl-speed { grid-area: speed; }
     .cl-dual {
       grid-area: dual;
@@ -1538,6 +1546,7 @@
     }
     .cl-half { position: absolute; left: 0; width: 100%; aspect-ratio: 300 / 156; }
     .cl-half.cl-hr { top: 0; }
+    .cl-half.cl-pwr-mini { top: 0; }
     .cl-half.cl-cad { bottom: 0; }
     .cl-bezel { fill: none; stroke: var(--cl-ring-2); stroke-width: 2; }
     .cl-bezel-in { fill: none; stroke: var(--cl-ring); stroke-width: 1; opacity: 0.85; }
@@ -1579,18 +1588,27 @@
     .cl-pz-6 { stroke: var(--cl-z6); color: var(--cl-z6); }
     .cl-pz-7 { stroke: var(--cl-z7); color: var(--cl-z7); }
     .cl-pzone.hot { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
+    .cl-pzone.z2-hot { opacity: 1; stroke-width: 16; filter: drop-shadow(0 0 12px var(--z2)); animation: clZ2Pulse 2.2s ease-in-out infinite; }
+    @keyframes clZ2Pulse {
+      0%, 100% { opacity: 1; filter: drop-shadow(0 0 7px var(--z2)); }
+      50% { opacity: 0.85; filter: drop-shadow(0 0 16px var(--z2)); }
+    }
+    .cl-mpz { fill: none; stroke-width: 9; opacity: 0.42; transition: opacity 0.25s, filter 0.25s; }
+    .cl-mpz.hot { opacity: 1; filter: drop-shadow(0 0 5px currentColor); }
     .cl-needle {
       transform-box: view-box;
       transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s;
     }
-    #cgSpeedNeedle, #cgHrNeedle, #cgCadNeedle { transform-origin: 150px 150px; }
-    #cgPwrNeedle { transform-origin: 180px 180px; }
+    #cgSpeedNeedle, #cgHrNeedle, #cgCadNeedle, #cgMiniPwrNeedle { transform-origin: 150px 150px; }
+    #cgPwrNeedle, #cgHrHeroNeedle { transform-origin: 180px 180px; }
     .cl-needle line { stroke: #ffffff; stroke-width: 3.5; stroke-linecap: round; }
     .cl-needle circle { fill: #ffffff; }
     .cl-half .cl-needle line { stroke-width: 3; }
     #cgSpeedNeedle line, #cgSpeedNeedle circle { filter: drop-shadow(0 0 5px var(--cl-speed)); }
     #cgPwrNeedle line, #cgPwrNeedle circle { filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.85)); }
     #cgHrNeedle line, #cgHrNeedle circle { filter: drop-shadow(0 0 4px var(--cl-hr)); }
+    #cgHrHeroNeedle line, #cgHrHeroNeedle circle { filter: drop-shadow(0 0 6px var(--cl-hr)); }
+    #cgMiniPwrNeedle line, #cgMiniPwrNeedle circle { filter: drop-shadow(0 0 4px var(--power)); }
     #cgCadNeedle line, #cgCadNeedle circle { filter: drop-shadow(0 0 4px var(--cl-cad)); }
     .cl-power .cl-needle { opacity: 0; }
     .cl-power .cl-needle.on { opacity: 1; }
@@ -1658,7 +1676,7 @@
     html[data-theme="light"] .cl-pill.in { background: #dcfce7; border-color: #86efac; color: #065f46; }
     html[data-theme="light"] .cl-pill.low { background: #e0f2fe; border-color: #7dd3fc; color: #075985; }
     html[data-theme="light"] .cl-pill.high { background: #ffe4e6; border-color: #fda4af; color: #be123c; }
-    .cl-half.cl-hr .cl-pill { bottom: 0; padding: 2px 9px; font-size: clamp(7px, 2.9cqw, 11px); line-height: 1.15; }
+    .cl-half .cl-pill { bottom: 0; padding: 2px 9px; font-size: clamp(7px, 2.9cqw, 11px); line-height: 1.15; }
     .cluster-foot {
       position: relative;
       display: grid;
@@ -1684,16 +1702,16 @@
         grid-template-areas: "speed power dual";
         gap: 4px 10px;
       }
-      .cl-power { max-width: 100%; }
+      .cl-power, .cl-hero-hr { max-width: 100%; }
       .cl-sum-label { font-size: 10px; }
       .cl-sum-val { font-size: 15px; }
     }
     /* 워크아웃 모드(선택/진행 중): 계기판을 슬림하게 */
     body.workout-mode .cluster { padding-top: 6px; padding-bottom: 6px; gap: 4px; }
-    body.workout-mode .cl-power { max-width: 250px; }
+    body.workout-mode .cl-power, body.workout-mode .cl-hero-hr { max-width: 250px; }
     @media (min-width: 720px), (orientation: landscape) and (min-width: 640px) {
       body.workout-mode .cluster-grid { max-width: 660px; }
-      body.workout-mode .cl-power { max-width: 100%; }
+      body.workout-mode .cl-power, body.workout-mode .cl-hero-hr { max-width: 100%; }
     }
 
     /* 실시간 추이 그래프 접기 */
@@ -2075,6 +2093,10 @@
 
     <!-- 계기판 / 기본 보기 전환 -->
     <div class="view-bar">
+      <div class="view-switch hero-switch" id="heroSwitch" role="group" aria-label="중앙 게이지 전환">
+        <button type="button" id="heroHrBtn" class="vs-btn on" aria-pressed="true">심박 중심</button>
+        <button type="button" id="heroPwrBtn" class="vs-btn" aria-pressed="false">파워 중심</button>
+      </div>
       <div class="view-switch" role="group" aria-label="계기판 보기 전환">
         <button type="button" id="viewClusterBtn" class="vs-btn on" aria-pressed="true">계기판</button>
         <button type="button" id="viewBasicBtn" class="vs-btn" aria-pressed="false">기본</button>
@@ -2082,7 +2104,7 @@
     </div>
 
     <!-- 스포츠카 디지털 클러스터 계기판 -->
-    <section class="cluster" id="cluster" aria-label="스포츠카 계기판">
+    <section class="cluster" id="cluster" data-hero="hr" aria-label="스포츠카 계기판">
       <div class="cluster-grid">
         <!-- 좌측: 속도 -->
         <div class="cl-gauge cl-speed" id="cgSpeed">
@@ -2107,7 +2129,7 @@
           </div>
         </div>
 
-        <!-- 중앙 HERO: 파워 -->
+        <!-- 중앙 HERO(파워 중심 모드): 파워 -->
         <div class="cl-gauge cl-power" id="cgPower">
           <svg class="cl-svg" viewBox="0 0 360 360" aria-hidden="true">
             <circle class="cl-bezel" cx="180" cy="180" r="176" />
@@ -2131,8 +2153,51 @@
           <div class="cl-pill" id="cgPwrPill">Z2 · -- W/kg · --% FTP</div>
         </div>
 
-        <!-- 우측: 심박 + 케이던스 듀얼 -->
+        <!-- 중앙 HERO(심박 중심 모드): 심박 (Z1~Z5 타코미터) -->
+        <div class="cl-gauge cl-hero-hr" id="cgHrHero">
+          <svg class="cl-svg" viewBox="0 0 360 360" aria-hidden="true">
+            <circle class="cl-bezel" cx="180" cy="180" r="176" />
+            <circle class="cl-bezel-in" cx="180" cy="180" r="167" />
+            <circle class="cl-inner-ring" cx="180" cy="180" r="84" />
+            <circle id="cgHrHeroTrack" class="cl-track-arc" cx="180" cy="180" r="146" transform="rotate(135 180 180)" />
+            <g id="cgHrHeroZones"></g>
+            <g id="cgHrHeroTicks"></g>
+            <g id="cgHrHeroLabels"></g>
+            <path id="cgHrHeroTargetArc" class="cl-target-arc cl-target-arc-hr" d="" />
+            <g id="cgHrHeroNeedle" class="cl-needle">
+              <line x1="308" y1="180" x2="340" y2="180" />
+              <circle cx="340" cy="180" r="5.5" />
+            </g>
+          </svg>
+          <div class="cl-center">
+            <div class="cl-label">HEART RATE</div>
+            <div class="cl-big" id="cgHrHeroVal">--</div>
+            <div class="cl-unit">bpm</div>
+            <div class="cl-sub"><span>MAX <strong id="cgHrHeroMax">--</strong></span><span><strong id="cgHrHeroPct">--%</strong> MHR</span></div>
+          </div>
+          <div class="cl-pill" id="cgHrHeroPill">Z2 104–122 BPM</div>
+        </div>
+
+        <!-- 우측: 심박 + 케이던스 듀얼 (파워 중심 모드) / 우측: 파워 + 케이던스 듀얼 (심박 중심 모드) -->
         <div class="cl-dual" id="cgDual">
+          <div class="cl-half cl-pwr-mini" id="cgMiniPwr">
+            <svg class="cl-svg" viewBox="0 0 300 156" aria-hidden="true">
+              <path class="cl-track-arc" d="M 32 150 A 118 118 0 0 1 268 150" />
+              <g id="cgMiniPwrZones"></g>
+              <g id="cgMiniPwrTicks"></g>
+              <path id="cgMiniPwrTargetArc" class="cl-target-arc" d="" />
+              <g id="cgMiniPwrNeedle" class="cl-needle">
+                <line x1="256" y1="150" x2="276" y2="150" />
+                <circle cx="276" cy="150" r="4.5" />
+              </g>
+            </svg>
+            <div class="cl-half-center">
+              <div class="cl-label">POWER (3s)</div>
+              <div class="cl-mid-row"><span class="cl-mid" id="cgMiniPwrVal">--</span><span class="cl-unit">W</span></div>
+              <div class="cl-sub"><span><strong id="cgMiniPwrZone">Z--</strong> · <strong id="cgMiniPwrPct">--%</strong> FTP</span></div>
+            </div>
+            <div class="cl-pill" id="cgMiniPwrPill">Z2 · -- W/kg · --% FTP</div>
+          </div>
           <div class="cl-half cl-hr" id="cgHr">
             <svg class="cl-svg" viewBox="0 0 300 156" aria-hidden="true">
               <path class="cl-track-arc" d="M 32 150 A 118 118 0 0 1 268 150" />
@@ -2493,6 +2558,9 @@
       const gaugeStatusBadgeEl = $('gaugeStatusBadge');
 
       // 스포츠카 계기판 (cluster) DOM
+      const clusterEl = $('cluster');
+      const heroHrBtn = $('heroHrBtn');
+      const heroPwrBtn = $('heroPwrBtn');
       const viewClusterBtn = $('viewClusterBtn');
       const viewBasicBtn = $('viewBasicBtn');
       const cgSpeedValEl = $('cgSpeedVal');
@@ -2519,6 +2587,24 @@
       const cgHrTargetArcEl = $('cgHrTargetArc');
       const cgHrNeedleEl = $('cgHrNeedle');
       const cgHrTicksEl = $('cgHrTicks');
+      const cgHrHeroTrackEl = $('cgHrHeroTrack');
+      const cgHrHeroZonesEl = $('cgHrHeroZones');
+      const cgHrHeroTicksEl = $('cgHrHeroTicks');
+      const cgHrHeroLabelsEl = $('cgHrHeroLabels');
+      const cgHrHeroTargetArcEl = $('cgHrHeroTargetArc');
+      const cgHrHeroNeedleEl = $('cgHrHeroNeedle');
+      const cgHrHeroValEl = $('cgHrHeroVal');
+      const cgHrHeroMaxEl = $('cgHrHeroMax');
+      const cgHrHeroPctEl = $('cgHrHeroPct');
+      const cgHrHeroPillEl = $('cgHrHeroPill');
+      const cgMiniPwrZonesEl = $('cgMiniPwrZones');
+      const cgMiniPwrTicksEl = $('cgMiniPwrTicks');
+      const cgMiniPwrTargetArcEl = $('cgMiniPwrTargetArc');
+      const cgMiniPwrNeedleEl = $('cgMiniPwrNeedle');
+      const cgMiniPwrValEl = $('cgMiniPwrVal');
+      const cgMiniPwrZoneEl = $('cgMiniPwrZone');
+      const cgMiniPwrPctEl = $('cgMiniPwrPct');
+      const cgMiniPwrPillEl = $('cgMiniPwrPill');
       const cgCadValEl = $('cgCadVal');
       const cgCadAvgEl = $('cgCadAvg');
       const cgCadArcEl = $('cgCadArc');
@@ -4341,6 +4427,7 @@
       // 스포츠카 디지털 클러스터 계기판 (SVG gauge cluster)
       // ═════════════════════════════════════════════════════════════════════
       const CL_VIEW_KEY = 'cycle_view_v1';
+      const CL_HERO_KEY = 'cycle_cluster_hero_v1';
       const CL_START_DEG = 135;
       const CL_SWEEP_DEG = 270;
       const CL_HALF_START_DEG = 180;
@@ -4360,6 +4447,11 @@
       try {
         clusterView = localStorage.getItem(CL_VIEW_KEY) === 'basic' ? 'basic' : 'cluster';
       } catch (_) {}
+      // 중심 HERO 게이지 선택: 'hr'(기본, 심박 중심) / 'power'(파워 중심)
+      let heroMetric = 'hr';
+      try {
+        heroMetric = localStorage.getItem(CL_HERO_KEY) === 'power' ? 'power' : 'hr';
+      } catch (_) {}
       let clusterSpeedMax = CL_SPEED_BASE_MAX;
       let clusterPowerMax = 400;
       let clusterHrMax = 180;
@@ -4367,6 +4459,8 @@
       let clusterPowerTarget = null;
       let clusterHrZone = { loPct: Z2_TARGET.loPct, hiPct: Z2_TARGET.hiPct, loBpm: 0, hiBpm: 0, a0: 0, a1: 0 };
       let clusterHrTarget = null;
+      let clusterHrZones = [];
+      let clusterMiniPowerZones = [];
 
       function clPolarX(cx, r, deg) { return cx + r * Math.cos((deg * Math.PI) / 180); }
       function clPolarY(cy, r, deg) { return cy + r * Math.sin((deg * Math.PI) / 180); }
@@ -4430,6 +4524,39 @@
           html += `<path d="${z.d}" class="${cls}" data-z="${z.z}" style="stroke-dasharray:${z.dash}" />`;
         });
         cgPwrZonesEl.innerHTML = html;
+      }
+
+      // 심박 HERO 존(Z1~Z5): %MHR 경계를 bpm으로 환산. 마지막 Z5는 축 끝(최대심박 이상)까지 레드라인.
+      function getClusterHrHeroZones() {
+        const mhr = Number(profile.maxHr) > 0 ? Number(profile.maxHr) : DEFAULT_PROFILE.maxHr;
+        const max = clusterHrMax;
+        return HR_ZONES.map((z, idx) => {
+          const last = idx === HR_ZONES.length - 1;
+          const loBpm = Math.max(CL_HR_MIN, Math.round((mhr * z.lo) / 100));
+          const hiBpm = last ? max : Math.min(max, Math.round((mhr * z.hi) / 100));
+          return { z: z.z, loPct: z.lo, hiPct: z.hi, loBpm: loBpm, hiBpm: hiBpm };
+        });
+      }
+
+      function renderClusterHrZones(activeZ) {
+        const z2Hot = !!(clusterHrTarget && clusterHrTarget.loPct === Z2_TARGET.loPct && clusterHrTarget.hiPct === Z2_TARGET.hiPct);
+        let html = '';
+        clusterHrZones.forEach((z) => {
+          if (!z.d) return;
+          const cls = 'cl-pzone cl-pz-' + z.z + (activeZ === z.z ? ' hot' : '') + (z2Hot && z.z === 2 ? ' z2-hot' : '');
+          html += `<path d="${z.d}" class="${cls}" data-z="${z.z}" style="stroke-dasharray:${z.dash}" />`;
+        });
+        cgHrHeroZonesEl.innerHTML = html;
+      }
+
+      function renderClusterMiniPowerZones(activeZ) {
+        let html = '';
+        clusterMiniPowerZones.forEach((z) => {
+          if (!z.d) return;
+          const cls = 'cl-mpz cl-pz-' + z.z + (activeZ === z.z ? ' hot' : '');
+          html += `<path d="${z.d}" class="${cls}" data-z="${z.z}" style="stroke-dasharray:${z.dash}" />`;
+        });
+        cgMiniPwrZonesEl.innerHTML = html;
       }
 
       function buildClusterSpeedScale() {
@@ -4504,6 +4631,40 @@
         cgPwrLabelsEl.innerHTML = labels;
       }
 
+      // 우상단 POWER 미니 게이지(심박 중심 모드): 반원 180°, 축은 HERO 파워와 같은 clusterPowerMax
+      function buildClusterMiniPowerScale() {
+        const ftp = profile.ftp;
+        const max = clusterPowerMax;
+        clusterMiniPowerZones = getClusterPowerZones(ftp).map((z) => {
+          const a0 = clHalfAngle(z.loW, 0, max);
+          const a1 = clHalfAngle(z.hiW, 0, max);
+          const gap = 1.1;
+          const span = Math.max(0, (a1 - a0) - gap * 2);
+          let d = '';
+          let dash = '';
+          if (span > 0.4) {
+            d = clArcD(150, 150, CL_HR_ZONE_R, a0 + gap, a1 - gap);
+            const arcLen = (CL_HR_ZONE_R * span * Math.PI) / 180;
+            const segs = Math.max(2, Math.round(arcLen / 10));
+            const segLen = arcLen / segs;
+            dash = `${(segLen * 0.62).toFixed(2)} ${(segLen * 0.38).toFixed(2)}`;
+          }
+          return { z: z.z, name: z.name, loPct: z.loPct, hiPct: z.hiPct, loW: z.loW, hiW: z.hiW, a0: a0, a1: a1, d: d, dash: dash };
+        });
+        renderClusterMiniPowerZones(0);
+        const vals = [];
+        for (let v = 0; v <= max + 1e-6; v += 20) vals.push(v);
+        if (vals.length && max - vals[vals.length - 1] > 0.5) vals.push(max);
+        let ticks = '';
+        vals.forEach((v) => {
+          const major = Math.abs(v % 100) < 1e-6;
+          const a = clHalfAngle(v, 0, max);
+          const rIn = major ? 102 : 108;
+          ticks += `<line x1="${clPolarX(150, rIn, a).toFixed(1)}" y1="${clPolarY(150, rIn, a).toFixed(1)}" x2="${clPolarX(150, 115, a).toFixed(1)}" y2="${clPolarY(150, 115, a).toFixed(1)}" class="cl-tick${major ? ' major' : ''}" />`;
+        });
+        cgMiniPwrTicksEl.innerHTML = ticks;
+      }
+
       function buildClusterHrScale() {
         const max = getClusterHrMax();
         clusterHrMax = max;
@@ -4521,6 +4682,50 @@
         const a1 = clHalfAngle(z2.hiBpm, CL_HR_MIN, max);
         clusterHrZone = { loPct: Z2_TARGET.loPct, hiPct: Z2_TARGET.hiPct, loBpm: z2.loBpm, hiBpm: z2.hiBpm, a0: a0, a1: a1 };
         cgHrZoneEl.setAttribute('d', clArcD(150, 150, CL_HR_ZONE_R, a0, a1));
+      }
+
+      // 중앙 HERO 심박 게이지(심박 중심 모드): 50 ~ max(MHR,180) bpm, 270° 타코미터 + Z1~Z5 세그먼트
+      function buildClusterHrHeroScale() {
+        const max = clusterHrMax;
+        const C = 2 * Math.PI * CL_PWR_R;
+        cgHrHeroTrackEl.style.strokeDasharray = `${(C * 0.75).toFixed(2)} ${C.toFixed(2)}`;
+        clusterHrZones = getClusterHrHeroZones().map((z) => {
+          const a0 = clFullAngle(z.loBpm, CL_HR_MIN, max);
+          const a1 = clFullAngle(z.hiBpm, CL_HR_MIN, max);
+          const gap = 0.9;
+          const span = Math.max(0, (a1 - a0) - gap * 2);
+          let d = '';
+          let dash = '';
+          if (span > 0.4) {
+            d = clArcD(180, 180, CL_PWR_R, a0 + gap, a1 - gap);
+            const arcLen = (CL_PWR_R * span * Math.PI) / 180;
+            const segs = Math.max(2, Math.round(arcLen / 13));
+            const segLen = arcLen / segs;
+            dash = `${(segLen * 0.62).toFixed(2)} ${(segLen * 0.38).toFixed(2)}`;
+          }
+          return { z: z.z, loPct: z.loPct, hiPct: z.hiPct, loBpm: z.loBpm, hiBpm: z.hiBpm, a0: a0, a1: a1, d: d, dash: dash };
+        });
+        renderClusterHrZones(0);
+        let ticks = '';
+        for (let v = CL_HR_MIN; v <= max + 1e-6; v += 5) {
+          const major = Math.abs((v - CL_HR_MIN) % 10) < 1e-6;
+          const a = clFullAngle(v, CL_HR_MIN, max);
+          const rIn = major ? 113 : 120;
+          ticks += `<line x1="${clPolarX(180, rIn, a).toFixed(1)}" y1="${clPolarY(180, rIn, a).toFixed(1)}" x2="${clPolarX(180, 131, a).toFixed(1)}" y2="${clPolarY(180, 131, a).toFixed(1)}" class="cl-tick${major ? ' major' : ''}" />`;
+        }
+        cgHrHeroTicksEl.innerHTML = ticks;
+        let labels = '';
+        let lastLabeled = CL_HR_MIN - 20;
+        for (let v = CL_HR_MIN; v <= max - 8 + 1e-6; v += 20) {
+          const a = clFullAngle(v, CL_HR_MIN, max);
+          labels += `<text x="${clPolarX(180, 98, a).toFixed(1)}" y="${clPolarY(180, 98, a).toFixed(1)}" class="cl-scale-label" text-anchor="middle" dominant-baseline="central">${Math.round(v)}</text>`;
+          lastLabeled = v;
+        }
+        if (max - lastLabeled > 0.5) {
+          const a = clFullAngle(max, CL_HR_MIN, max);
+          labels += `<text x="${clPolarX(180, 98, a).toFixed(1)}" y="${clPolarY(180, 98, a).toFixed(1)}" class="cl-scale-label" text-anchor="middle" dominant-baseline="central">${max}</text>`;
+        }
+        cgHrHeroLabelsEl.innerHTML = labels;
       }
 
       function buildClusterCadScale() {
@@ -4542,25 +4747,37 @@
           const hiW = Math.round((profile.ftp * spec.hiPct) / 100);
           const a0 = clFullAngle(loW, 0, clusterPowerMax);
           const a1 = clFullAngle(hiW, 0, clusterPowerMax);
-          clusterPowerTarget = { label: spec.label, loPct: spec.loPct, hiPct: spec.hiPct, loW: loW, hiW: hiW, a0: a0, a1: a1 };
+          const m0 = clHalfAngle(loW, 0, clusterPowerMax);
+          const m1 = clHalfAngle(hiW, 0, clusterPowerMax);
+          clusterPowerTarget = { label: spec.label, loPct: spec.loPct, hiPct: spec.hiPct, loW: loW, hiW: hiW, a0: a0, a1: a1, m0: m0, m1: m1 };
           cgPwrTargetArcEl.setAttribute('d', clArcD(180, 180, CL_PWR_TARGET_R, a0, a1));
           cgPwrTargetArcEl.classList.add('show');
+          cgMiniPwrTargetArcEl.setAttribute('d', clArcD(150, 150, CL_HR_ZONE_R, m0, m1));
+          cgMiniPwrTargetArcEl.classList.add('show');
         } else {
           clusterPowerTarget = null;
           cgPwrTargetArcEl.setAttribute('d', '');
           cgPwrTargetArcEl.classList.remove('show');
+          cgMiniPwrTargetArcEl.setAttribute('d', '');
+          cgMiniPwrTargetArcEl.classList.remove('show');
         }
         if (spec && spec.kind === 'hr') {
           const bpm = getHrTargetBpm(spec.loPct, spec.hiPct);
           const a0 = clHalfAngle(bpm.loBpm, CL_HR_MIN, clusterHrMax);
           const a1 = clHalfAngle(bpm.hiBpm, CL_HR_MIN, clusterHrMax);
-          clusterHrTarget = { label: spec.label, loPct: spec.loPct, hiPct: spec.hiPct, loBpm: bpm.loBpm, hiBpm: bpm.hiBpm, isZ2: !!spec.isZ2, a0: a0, a1: a1 };
+          const h0 = clFullAngle(bpm.loBpm, CL_HR_MIN, clusterHrMax);
+          const h1 = clFullAngle(bpm.hiBpm, CL_HR_MIN, clusterHrMax);
+          clusterHrTarget = { label: spec.label, loPct: spec.loPct, hiPct: spec.hiPct, loBpm: bpm.loBpm, hiBpm: bpm.hiBpm, isZ2: !!spec.isZ2, a0: a0, a1: a1, h0: h0, h1: h1 };
           cgHrTargetArcEl.setAttribute('d', clArcD(150, 150, CL_HR_ZONE_R, a0, a1));
           cgHrTargetArcEl.classList.add('show');
+          cgHrHeroTargetArcEl.setAttribute('d', clArcD(180, 180, CL_PWR_TARGET_R, h0, h1));
+          cgHrHeroTargetArcEl.classList.add('show');
         } else {
           clusterHrTarget = null;
           cgHrTargetArcEl.setAttribute('d', '');
           cgHrTargetArcEl.classList.remove('show');
+          cgHrHeroTargetArcEl.setAttribute('d', '');
+          cgHrHeroTargetArcEl.classList.remove('show');
         }
       }
 
@@ -4569,7 +4786,9 @@
         clusterSpeedMax = getClusterSpeedMax();
         buildClusterSpeedScale();
         buildClusterPowerScale();
+        buildClusterMiniPowerScale();
         buildClusterHrScale();
+        buildClusterHrHeroScale();
         buildClusterCadScale();
         updateClusterTargets();
       }
@@ -4633,6 +4852,31 @@
         setClusterPill(cgPwrPillEl, kind, text);
       }
 
+      // 우상단 POWER 미니 배지: 파워 목표가 있으면 그 목표 배지, 없으면 현재 존·W/kg·%FTP
+      function updateClusterMiniPowerPill() {
+        if (!clusterReady) return;
+        const has = curPwr3s != null && Number.isFinite(curPwr3s);
+        let text = '';
+        let kind = '';
+        if (clusterPowerTarget) {
+          const st = gaugeStatusBadgeEl.textContent || '파워 대기';
+          text = `${clusterPowerTarget.label} ${clusterPowerTarget.loW}–${clusterPowerTarget.hiW}W` + (has ? ` · ${st}` : '');
+          if (has) {
+            if (curPwr3s >= clusterPowerTarget.loW && curPwr3s <= clusterPowerTarget.hiW) kind = 'in';
+            else if (curPwr3s < clusterPowerTarget.loW) kind = 'low';
+            else kind = 'high';
+          }
+        } else if (has) {
+          const zInfo = getPowerZoneInfo(curPwr3s);
+          const wkg = (curPwr3s / profile.weight).toFixed(2);
+          const pct = Math.round((curPwr3s / profile.ftp) * 100);
+          text = `Z${zInfo.z} · ${wkg} W/kg · ${pct}% FTP`;
+        } else {
+          text = '-- W/kg · --% FTP';
+        }
+        setClusterPill(cgMiniPwrPillEl, kind, text);
+      }
+
       function updateClusterHrPill() {
         if (!clusterReady) return;
         const spec = getTargetSpec();
@@ -4649,6 +4893,23 @@
         setClusterPill(cgHrPillEl, kind, text);
       }
 
+      // 중앙 심박 HERO 배지: 목표 구간 + IN ZONE / ±bpm 배지 (파워 HERO 배지와 같은 문법)
+      function updateClusterHrHeroPill() {
+        if (!clusterReady) return;
+        const spec = getTargetSpec();
+        let text = '';
+        let kind = '';
+        if (spec && spec.kind === 'hr' && clusterHrTarget) {
+          const st = hrTargetBadgeEl.textContent || '';
+          const name = spec.isZ2 ? 'Z2' : spec.label;
+          text = `${name} ${clusterHrTarget.loBpm}–${clusterHrTarget.hiBpm} BPM` + (st && st !== '심박 대기' ? ` · ${st}` : '');
+          kind = clusterHrBadgeKind();
+        } else {
+          text = `Z2 ${clusterHrZone.loBpm}–${clusterHrZone.hiBpm} BPM`;
+        }
+        setClusterPill(cgHrHeroPillEl, kind, text);
+      }
+
       function updateClusterPower() {
         if (!clusterReady) return;
         const has = curPwr3s != null && Number.isFinite(curPwr3s);
@@ -4659,7 +4920,16 @@
         else cgPwrNeedleEl.classList.remove('on');
         const zInfo = has ? getPowerZoneInfo(curPwr3s) : null;
         renderClusterPowerZones(zInfo ? zInfo.z : 0);
+        // 우상단 POWER 미니 게이지 (심박 중심 모드)
+        cgMiniPwrValEl.textContent = has ? String(Math.round(curPwr3s)) : '--';
+        cgMiniPwrNeedleEl.style.transform = `rotate(${clHalfAngle(w, 0, clusterPowerMax).toFixed(2)}deg)`;
+        if (has) cgMiniPwrNeedleEl.classList.add('on');
+        else cgMiniPwrNeedleEl.classList.remove('on');
+        renderClusterMiniPowerZones(zInfo ? zInfo.z : 0);
+        cgMiniPwrZoneEl.textContent = zInfo ? `Z${zInfo.z}` : 'Z--';
+        cgMiniPwrPctEl.textContent = has ? `${Math.round((curPwr3s / profile.ftp) * 100)}%` : '--%';
         updateClusterPowerPill();
+        updateClusterMiniPowerPill();
       }
 
       function updateClusterHr() {
@@ -4673,6 +4943,15 @@
         cgHrValEl.textContent = has ? String(Math.round(curHr)) : '--';
         cgHrMaxEl.textContent = maxHr > 0 ? String(Math.round(maxHr)) : '--';
         updateClusterHrPill();
+        // 중앙 HEART RATE HERO 게이지 (심박 중심 모드)
+        cgHrHeroNeedleEl.style.transform = `rotate(${clFullAngle(bpm, CL_HR_MIN, max).toFixed(2)}deg)`;
+        cgHrHeroValEl.textContent = has ? String(Math.round(curHr)) : '--';
+        const pct = has ? Math.round((curHr / profile.maxHr) * 100) : null;
+        cgHrHeroPctEl.textContent = pct != null ? `${pct}%` : '--%';
+        cgHrHeroMaxEl.textContent = maxHr > 0 ? String(Math.round(maxHr)) : '--';
+        const zInfo = has ? getHrZoneInfo(pct) : null;
+        renderClusterHrZones(zInfo ? zInfo.z : 0);
+        updateClusterHrHeroPill();
       }
 
       function updateClusterCad() {
@@ -4712,15 +4991,32 @@
         }
       }
 
+      // 중심 게이지 전환: 'hr' = 중앙 심박 HERO / 'power' = 중앙 파워 HERO
+      function applyClusterHero(hero, persist) {
+        heroMetric = hero === 'power' ? 'power' : 'hr';
+        try { if (clusterEl && clusterEl.dataset) clusterEl.dataset.hero = heroMetric; } catch (_) {}
+        const isHr = heroMetric === 'hr';
+        heroHrBtn.classList.toggle('on', isHr);
+        heroHrBtn.setAttribute('aria-pressed', isHr ? 'true' : 'false');
+        heroPwrBtn.classList.toggle('on', !isHr);
+        heroPwrBtn.setAttribute('aria-pressed', isHr ? 'false' : 'true');
+        if (persist) {
+          try { localStorage.setItem(CL_HERO_KEY, heroMetric); } catch (_) {}
+        }
+      }
+
       function initCluster() {
         clusterReady = true;
         clusterSpeedMax = getClusterSpeedMax();
         buildClusterSpeedScale();
         buildClusterPowerScale();
+        buildClusterMiniPowerScale();
         buildClusterHrScale();
+        buildClusterHrHeroScale();
         buildClusterCadScale();
         updateClusterTargets();
         applyClusterView(clusterView, false);
+        applyClusterHero(heroMetric, false);
         updateClusterSpeed();
         updateClusterPower();
         updateClusterHr();
@@ -5681,6 +5977,8 @@
       chartToggleBtn.addEventListener('click', toggleChartCollapsed);
       viewClusterBtn.addEventListener('click', () => applyClusterView('cluster', true));
       viewBasicBtn.addEventListener('click', () => applyClusterView('basic', true));
+      heroHrBtn.addEventListener('click', () => applyClusterHero('hr', true));
+      heroPwrBtn.addEventListener('click', () => applyClusterHero('power', true));
       profileSaveBtn.addEventListener('click', saveProfileFromModal);
       workoutModalClose.addEventListener('click', closeWorkoutModal);
       cwCancelBtn.addEventListener('click', closeWorkoutModal);
