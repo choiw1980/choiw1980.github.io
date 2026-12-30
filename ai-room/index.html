@@ -147,9 +147,13 @@
     }
     .mode-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
     .mode-badge.demo { color: #b45309; background: #fef3c7; border-color: #fcd34d; }
+    .mode-badge.claude { color: #c2410c; background: #ffedd5; border-color: #fdba74; }
+    .mode-badge.meta { color: #6d28d9; background: #ede9fe; border-color: #c4b5fd; }
     .mode-badge.gemini { color: #1d4ed8; background: #dbeafe; border-color: #93c5fd; }
     .mode-badge.openai { color: #047857; background: #d1fae5; border-color: #6ee7b7; }
     html[data-theme="dark"] .mode-badge.demo { color: #fcd34d; background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.35); }
+    html[data-theme="dark"] .mode-badge.claude { color: #fdba74; background: rgba(234, 88, 12, 0.16); border-color: rgba(234, 88, 12, 0.38); }
+    html[data-theme="dark"] .mode-badge.meta { color: #c4b5fd; background: rgba(139, 92, 246, 0.16); border-color: rgba(139, 92, 246, 0.38); }
     html[data-theme="dark"] .mode-badge.gemini { color: #93c5fd; background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.35); }
     html[data-theme="dark"] .mode-badge.openai { color: #6ee7b7; background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.35); }
     .icon-btn {
@@ -872,30 +876,60 @@
               <input type="radio" name="aiMode" value="demo" />
               <div class="mc-text"><strong>데모 모드</strong><span>API 키 없이 시뮬레이션 응답</span></div>
             </label>
-            <label class="mode-card" data-mode="gemini">
-              <input type="radio" name="aiMode" value="gemini" />
-              <div class="mc-text"><strong>Gemini API</strong><span>Google AI Studio 키 사용</span></div>
+            <label class="mode-card" data-mode="claude">
+              <input type="radio" name="aiMode" value="claude" />
+              <div class="mc-text"><strong>Claude</strong><span>Anthropic · platform.claude.com 키</span></div>
+            </label>
+            <label class="mode-card" data-mode="meta">
+              <input type="radio" name="aiMode" value="meta" />
+              <div class="mc-text"><strong>Meta 뮤즈</strong><span>Meta Model API · dev.meta.ai 키</span></div>
             </label>
             <label class="mode-card" data-mode="openai">
               <input type="radio" name="aiMode" value="openai" />
               <div class="mc-text"><strong>OpenAI API</strong><span>platform.openai.com 키 사용</span></div>
             </label>
+            <label class="mode-card" data-mode="gemini">
+              <input type="radio" name="aiMode" value="gemini" />
+              <div class="mc-text"><strong>Gemini API</strong><span>Google AI Studio 키 사용</span></div>
+            </label>
           </div>
-          <div class="notice-box" id="keyNotice">🔐 API 키는 이 브라우저(localStorage)에만 저장되고 다른 서버로 보내지 않아요. 대화를 보낼 때 선택한 AI 서비스(Gemini 또는 OpenAI)로만 브라우저에서 직접 전송됩니다.</div>
+          <div class="notice-box" id="keyNotice">🔐 API 키는 이 브라우저(localStorage)에만 저장되고 다른 서버로 보내지 않아요. 대화를 보낼 때 선택한 AI 서비스(Claude · Meta 뮤즈 · OpenAI · Gemini)로만 브라우저에서 직접 전송됩니다.</div>
         </section>
 
-        <section id="geminiSection" hidden>
-          <h3>Gemini API 설정</h3>
+        <section id="claudeSection" hidden>
+          <h3>Claude (Anthropic) 설정</h3>
           <label class="field-label">API 키
             <div class="key-row">
-              <input class="field" type="password" id="geminiKey" autocomplete="off" spellcheck="false" placeholder="AIza..." />
-              <button type="button" class="reveal-btn" data-reveal="geminiKey">보기</button>
+              <input class="field" type="password" id="claudeKey" autocomplete="off" spellcheck="false" placeholder="sk-ant-..." />
+              <button type="button" class="reveal-btn" data-reveal="claudeKey">보기</button>
             </div>
           </label>
           <label class="field-label">모델
-            <select class="field" id="geminiModel"></select>
+            <select class="field" id="claudeModel"></select>
           </label>
-          <p class="hint">키 발급: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> · 브라우저에서 Gemini API로 직접 요청해요.</p>
+          <label class="field-label" id="claudeCustomWrap" hidden>직접 입력 모델
+            <input class="field" id="claudeCustomModel" autocomplete="off" spellcheck="false" placeholder="예: claude-sonnet-5-6" />
+          </label>
+          <p class="hint">키 발급: <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener noreferrer">Claude Platform</a> · 브라우저에서 Anthropic Messages API로 직접 요청해요.</p>
+          <p class="hint">ZDR(Zero Data Retention)이나 Compliance 설정을 켠 조직에서는 브라우저 직접 호출(CORS)이 차단될 수 있어요.</p>
+        </section>
+
+        <section id="metaSection" hidden>
+          <h3>Meta 뮤즈 설정</h3>
+          <label class="field-label">API 키
+            <div class="key-row">
+              <input class="field" type="password" id="metaKey" autocomplete="off" spellcheck="false" placeholder="LLM_..." />
+              <button type="button" class="reveal-btn" data-reveal="metaKey">보기</button>
+            </div>
+          </label>
+          <label class="field-label">모델
+            <select class="field" id="metaModel"></select>
+          </label>
+          <label class="field-label" id="metaCustomWrap" hidden>직접 입력 모델
+            <input class="field" id="metaCustomModel" autocomplete="off" spellcheck="false" placeholder="예: muse-spark-1.3" />
+          </label>
+          <p class="hint">키 발급: <a href="https://dev.meta.ai" target="_blank" rel="noopener noreferrer">Meta Developer</a> · 브라우저에서 Meta Model API(OpenAI 호환)로 직접 요청해요.</p>
+          <p class="hint">한국에서는 상위 모델(Muse Wonder)이 제공 제외돼 Spark/Ember만 목록에 넣었어요. 브라우저 직접 호출(CORS) 허용 여부는 실제 키로 확인이 필요합니다.</p>
         </section>
 
         <section id="openaiSection" hidden>
@@ -910,6 +944,20 @@
             <select class="field" id="openaiModel"></select>
           </label>
           <p class="hint">키 발급: <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">OpenAI Platform</a> · 브라우저에서 OpenAI API로 직접 요청해요.</p>
+        </section>
+
+        <section id="geminiSection" hidden>
+          <h3>Gemini API 설정</h3>
+          <label class="field-label">API 키
+            <div class="key-row">
+              <input class="field" type="password" id="geminiKey" autocomplete="off" spellcheck="false" placeholder="AIza..." />
+              <button type="button" class="reveal-btn" data-reveal="geminiKey">보기</button>
+            </div>
+          </label>
+          <label class="field-label">모델
+            <select class="field" id="geminiModel"></select>
+          </label>
+          <p class="hint">키 발급: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a> · 브라우저에서 Gemini API로 직접 요청해요.</p>
         </section>
 
         <section>
@@ -987,6 +1035,13 @@
 
     var GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-flash', 'gemini-1.5-pro'];
     var OPENAI_MODELS = ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini', 'gpt-4.1', 'o4-mini'];
+    var CLAUDE_MODELS = ['claude-sonnet-5-6', 'claude-haiku-5-5', 'claude-opus-5-6', 'claude-sonnet-5-5', 'claude-haiku-4-5'];
+    var CLAUDE_MODEL_HINTS = { 'claude-sonnet-5-6': '기본 · 균형 추천', 'claude-haiku-5-5': '빠름 · 저렴', 'claude-opus-5-6': '최고 성능' };
+    var META_MODELS = ['muse-spark-1.3', 'muse-ember-1.1', 'muse-spark-1.2'];
+    var META_MODEL_HINTS = { 'muse-spark-1.3': '기본 · 추천', 'muse-ember-1.1': '빠름 · 가벼움' };
+    var CLAUDE_API_VERSION = '2026-10-21';
+    var CUSTOM_MODEL_VALUE = '__custom__';
+    var PROVIDER_LABELS = { demo: '데모', claude: 'Claude', meta: 'Meta 뮤즈', openai: 'OpenAI', gemini: 'Gemini' };
 
     var SUGGESTED_TOPICS = [
       { emoji: '🏫', text: '학교·관공서 영업 아이디어 짜기' },
@@ -997,8 +1052,10 @@
 
     var MODE_META = {
       demo: { badge: '데모', cls: 'demo' },
-      gemini: { badge: 'Gemini', cls: 'gemini' },
-      openai: { badge: 'OpenAI', cls: 'openai' }
+      claude: { badge: 'Claude', cls: 'claude' },
+      meta: { badge: 'Meta 뮤즈', cls: 'meta' },
+      openai: { badge: 'OpenAI', cls: 'openai' },
+      gemini: { badge: 'Gemini', cls: 'gemini' }
     };
 
     var STOPWORDS = {};
@@ -1192,10 +1249,14 @@
         messages: [],
         settings: {
           mode: 'demo',
-          geminiKey: '',
-          geminiModel: 'gemini-2.5-flash',
+          claudeKey: '',
+          claudeModel: 'claude-sonnet-5-6',
+          metaKey: '',
+          metaModel: 'muse-spark-1.3',
           openaiKey: '',
-          openaiModel: 'gpt-4o-mini'
+          openaiModel: 'gpt-4o-mini',
+          geminiKey: '',
+          geminiModel: 'gemini-2.5-flash'
         }
       };
     }
@@ -1229,10 +1290,12 @@
 
       if (raw.settings && typeof raw.settings === 'object') {
         var rs = raw.settings;
-        if (rs.mode === 'demo' || rs.mode === 'gemini' || rs.mode === 'openai') out.settings.mode = rs.mode;
-        ['geminiKey', 'geminiModel', 'openaiKey', 'openaiModel'].forEach(function (k) {
+        if (rs.mode === 'demo' || rs.mode === 'claude' || rs.mode === 'meta' || rs.mode === 'openai' || rs.mode === 'gemini') out.settings.mode = rs.mode;
+        ['claudeKey', 'claudeModel', 'metaKey', 'metaModel', 'geminiKey', 'geminiModel', 'openaiKey', 'openaiModel'].forEach(function (k) {
           if (typeof rs[k] === 'string') out.settings[k] = rs[k];
         });
+        if (!out.settings.claudeModel) out.settings.claudeModel = 'claude-sonnet-5-6';
+        if (!out.settings.metaModel) out.settings.metaModel = 'muse-spark-1.3';
         if (!out.settings.geminiModel) out.settings.geminiModel = 'gemini-2.5-flash';
         if (!out.settings.openaiModel) out.settings.openaiModel = 'gpt-4o-mini';
       }
@@ -1648,6 +1711,80 @@
       };
     }
 
+    function buildClaudeRequest(o) {
+      o = o || {};
+      var model = o.model || 'claude-sonnet-5-6';
+      var url = 'https://api.anthropic.com/v1/messages';
+      var messages = [];
+      function addTurn(role, text) {
+        var t = String(text === undefined || text === null ? '' : text);
+        if (!t) return;
+        var last = messages[messages.length - 1];
+        if (last && last.role === role) last.content += '\n\n' + t;
+        else messages.push({ role: role, content: t });
+      }
+      var turns = o.turns || [];
+      for (var i = 0; i < turns.length; i++) {
+        var t = turns[i];
+        if (!t || !t.text) continue;
+        addTurn(t.role === 'model' ? 'assistant' : 'user', t.text);
+      }
+      if (o.instruction) addTurn('user', o.instruction);
+      if (!messages.length) messages.push({ role: 'user', content: o.instruction || '안녕하세요.' });
+      /* Anthropic Messages API: 첫 메시지는 반드시 user, 역할은 user/assistant만 허용 */
+      if (messages[0].role !== 'user') messages.unshift({ role: 'user', content: '이전 대화를 이어서 진행해 주세요.' });
+      var body = { model: model, max_tokens: 1024, messages: messages };
+      if (o.system) body.system = o.system;
+      return {
+        url: url,
+        init: {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'x-api-key': o.key || '',
+            'anthropic-version': CLAUDE_API_VERSION,
+            'anthropic-dangerous-direct-browser-access': 'true'
+          },
+          body: JSON.stringify(body)
+        }
+      };
+    }
+
+    function buildMetaRequest(o) {
+      o = o || {};
+      var model = o.model || 'muse-spark-1.3';
+      var url = 'https://api.meta.ai/v1/chat/completions';
+      var messages = [];
+      if (o.system) messages.push({ role: 'system', content: o.system });
+      var turns = o.turns || [];
+      for (var i = 0; i < turns.length; i++) {
+        var t = turns[i];
+        if (!t || !t.text) continue;
+        messages.push({ role: t.role === 'model' ? 'assistant' : 'user', content: t.text });
+      }
+      if (o.instruction) messages.push({ role: 'user', content: o.instruction });
+      var body = { model: model, messages: messages, temperature: 0.7 };
+      return {
+        url: url,
+        init: {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'Authorization': 'Bearer ' + (o.key || '')
+          },
+          body: JSON.stringify(body)
+        }
+      };
+    }
+
+    function providerSettings(s, provider) {
+      s = s || {};
+      if (provider === 'claude') return { key: s.claudeKey || '', model: s.claudeModel || 'claude-sonnet-5-6', label: PROVIDER_LABELS.claude };
+      if (provider === 'meta') return { key: s.metaKey || '', model: s.metaModel || 'muse-spark-1.3', label: PROVIDER_LABELS.meta };
+      if (provider === 'openai') return { key: s.openaiKey || '', model: s.openaiModel || 'gpt-4o-mini', label: PROVIDER_LABELS.openai };
+      return { key: s.geminiKey || '', model: s.geminiModel || 'gemini-2.5-flash', label: PROVIDER_LABELS.gemini };
+    }
+
     function extractGeminiText(data) {
       try {
         if (!data) return '';
@@ -1667,8 +1804,34 @@
       try {
         var ch = data && data.choices && data.choices[0];
         if (!ch) return '';
-        return String((ch.message && ch.message.content) || '').trim();
+        var c = ch.message && ch.message.content;
+        if (Array.isArray(c)) {
+          var out = '';
+          for (var i = 0; i < c.length; i++) {
+            var part = c[i];
+            if (typeof part === 'string') out += part;
+            else if (part && typeof part.text === 'string') out += part.text;
+          }
+          return out.trim();
+        }
+        return String(c || '').trim();
       } catch (e) { return ''; }
+    }
+
+    function extractClaudeText(data) {
+      try {
+        if (!data || !Array.isArray(data.content)) return '';
+        var out = '';
+        for (var i = 0; i < data.content.length; i++) {
+          var block = data.content[i];
+          if (block && block.type === 'text' && typeof block.text === 'string') out += block.text;
+        }
+        return out.trim();
+      } catch (e) { return ''; }
+    }
+
+    function extractMetaText(data) {
+      return extractOpenAIText(data);
     }
 
     function extractApiErrorDetail(bodyText) {
@@ -1683,19 +1846,27 @@
     }
 
     function classifyApiError(provider, status, bodyText) {
-      var p = provider === 'openai' ? 'OpenAI' : 'Gemini';
+      var p = PROVIDER_LABELS[provider] || 'Gemini';
       var detail = extractApiErrorDetail(bodyText);
       var msg;
       if (status === 0 || status === null || status === undefined) {
         msg = '네트워크 오류로 ' + p + ' API에 연결하지 못했어요. 인터넷 연결을 확인하고, 브라우저에서 요청이 차단(CORS)됐다면 다른 네트워크나 브라우저에서 다시 시도해 주세요.';
+        if (provider === 'claude') msg += ' Claude는 조직에서 ZDR(Zero Data Retention)/Compliance 설정을 켰거나 브라우저 직접 호출이 허용되지 않으면 "CORS requests are not allowed" 응답으로 차단될 수 있어요.';
+        else if (provider === 'meta') msg += ' Meta 뮤즈는 계정·키에 따라 브라우저 직접 호출(CORS) 허용 여부가 다를 수 있어요.';
       } else if (status === 400) {
         msg = '요청이 거절됐어요 (400). API 키나 선택한 모델 이름이 올바른지 설정에서 확인해 주세요.';
       } else if (status === 401) {
-        msg = 'API 키가 올바르지 않거나 만료됐어요 (401). 설정에서 ' + p + ' API 키를 다시 확인해 주세요.';
+        if (provider === 'claude') msg = 'API 키가 올바르지 않거나 만료됐어요 (401). 설정에서 Claude API 키(sk-ant-...)를 다시 확인해 주세요.';
+        else if (provider === 'meta') msg = 'API 키가 올바르지 않거나 만료됐어요 (401). 설정에서 Meta 뮤즈 API 키(LLM_...)를 다시 확인해 주세요.';
+        else msg = 'API 키가 올바르지 않거나 만료됐어요 (401). 설정에서 ' + p + ' API 키를 다시 확인해 주세요.';
       } else if (status === 403) {
-        msg = '이 API 키로는 요청할 수 없어요 (403). 키의 권한·제한 설정(허용 도메인 등)을 확인해 주세요.';
+        if (provider === 'claude') msg = '이 API 키로는 요청할 수 없어요 (403). 조직의 ZDR/Compliance 설정 등으로 브라우저 직접 호출(CORS requests are not allowed)이 제한됐을 수 있으니 키의 권한·조직 설정을 확인해 주세요.';
+        else if (provider === 'meta') msg = '이 API 키로는 요청할 수 없어요 (403). Meta 뮤즈 키의 권한·제한 설정과 모델 제공 지역(한국은 Muse Wonder 제외)을 확인해 주세요.';
+        else msg = '이 API 키로는 요청할 수 없어요 (403). 키의 권한·제한 설정(허용 도메인 등)을 확인해 주세요.';
       } else if (status === 404) {
-        msg = '모델을 찾을 수 없어요 (404). 설정에서 다른 모델을 선택해 주세요.';
+        if (provider === 'claude') msg = '모델을 찾을 수 없어요 (404). 설정에서 다른 Claude 모델을 선택하거나 모델 이름을 확인해 주세요.';
+        else if (provider === 'meta') msg = '모델을 찾을 수 없어요 (404). 설정에서 다른 Meta 뮤즈 모델을 선택하거나 모델 이름을 확인해 주세요.';
+        else msg = '모델을 찾을 수 없어요 (404). 설정에서 다른 모델을 선택해 주세요.';
       } else if (status === 429) {
         msg = '요청 한도(쿼터)를 초과했어요 (429). 잠시 후 다시 시도하거나 ' + p + ' 계정의 요금제·사용 한도를 확인해 주세요.';
       } else if (status >= 500) {
@@ -1733,14 +1904,18 @@
         return text;
       }
       var provider = s.mode;
-      var key = provider === 'gemini' ? s.geminiKey : s.openaiKey;
-      var model = provider === 'gemini' ? s.geminiModel : s.openaiModel;
+      var pc = providerSettings(s, provider);
+      var key = pc.key;
+      var model = pc.model;
       var system = buildSystemPrompt(member, phase);
       var turns = messagesToTurns(ctx.history);
       var instruction = buildInstruction(member, phase, { isFollowUp: ctx.isFollowUp });
-      var req = provider === 'gemini'
-        ? buildGeminiRequest({ model: model, key: key, system: system, turns: turns, instruction: instruction })
-        : buildOpenAIRequest({ model: model, key: key, system: system, turns: turns, instruction: instruction });
+      var reqOpts = { model: model, key: key, system: system, turns: turns, instruction: instruction };
+      var req;
+      if (provider === 'gemini') req = buildGeminiRequest(reqOpts);
+      else if (provider === 'claude') req = buildClaudeRequest(reqOpts);
+      else if (provider === 'meta') req = buildMetaRequest(reqOpts);
+      else req = buildOpenAIRequest(reqOpts);
 
       var init = Object.assign({}, req.init);
       if (ctx.signal) init.signal = ctx.signal;
@@ -1767,10 +1942,11 @@
 
       var data = null;
       try { data = JSON.parse(bodyText); } catch (e3) { data = null; }
-      var out = provider === 'gemini' ? extractGeminiText(data) : extractOpenAIText(data);
+      var out = provider === 'gemini' ? extractGeminiText(data)
+        : (provider === 'claude' ? extractClaudeText(data) : extractOpenAIText(data));
       if (!out) {
         var reason = data && data.promptFeedback && data.promptFeedback.blockReason ? ' (차단 사유: ' + data.promptFeedback.blockReason + ')' : '';
-        var be = new Error((provider === 'gemini' ? 'Gemini' : 'OpenAI') + '가 빈 응답을 보냈어요' + reason + '. 잠시 후 다시 시도하거나 다른 모델을 선택해 보세요.');
+        var be = new Error((PROVIDER_LABELS[provider] || provider) + '가 빈 응답을 보냈어요' + reason + '. 잠시 후 다시 시도하거나 다른 모델을 선택해 보세요.');
         be.isApiError = true;
         throw be;
       }
@@ -1789,13 +1965,12 @@
         return;
       }
       var s = state.settings;
-      if (s.mode === 'gemini' && !String(s.geminiKey || '').trim()) {
-        addErrorNotice('Gemini API 키가 설정되어 있지 않아요. ⚙️ 설정에서 키를 입력하거나 데모 모드로 바꿔 주세요.');
-        return;
-      }
-      if (s.mode === 'openai' && !String(s.openaiKey || '').trim()) {
-        addErrorNotice('OpenAI API 키가 설정되어 있지 않아요. ⚙️ 설정에서 키를 입력하거나 데모 모드로 바꿔 주세요.');
-        return;
+      if (s.mode !== 'demo') {
+        var kp = providerSettings(s, s.mode);
+        if (!String(kp.key || '').trim()) {
+          addErrorNotice(kp.label + ' API 키가 설정되어 있지 않아요. ⚙️ 설정에서 키를 입력하거나 데모 모드로 바꿔 주세요.');
+          return;
+        }
       }
 
       var token = ++runToken;
@@ -1926,9 +2101,13 @@
      * ===================================================================== */
     function buildTranscriptMarkdown(st) {
       var s = st || state;
-      var modeLabel = s.settings.mode === 'demo'
-        ? '데모 모드 (시뮬레이션)'
-        : (s.settings.mode === 'gemini' ? 'Gemini API (' + s.settings.geminiModel + ')' : 'OpenAI API (' + s.settings.openaiModel + ')');
+      var modeLabel;
+      if (s.settings.mode === 'demo') {
+        modeLabel = '데모 모드 (시뮬레이션)';
+      } else {
+        var mp = providerSettings(s.settings, s.settings.mode);
+        modeLabel = mp.label + ' API (' + mp.model + ')';
+      }
       var members = s.members.filter(function (m) { return m.enabled; }).map(function (m) { return m.emoji + ' ' + m.name + '(' + m.role + ')'; }).join(', ') || '없음';
       var lines = [];
       lines.push('# 🤖 AI 협업 회의실 — 회의록');
@@ -2189,6 +2368,27 @@
       sel.value = current || list[0];
     }
 
+    /* 프리셋 모델 + '직접 입력…' 옵션을 가진 셀렉트 */
+    function setModelSelectOptions(sel, models, current, hints) {
+      var cur = String(current || '');
+      var custom = !!cur && models.indexOf(cur) === -1;
+      var html = models.map(function (m) {
+        var label = (hints && hints[m]) ? (m + ' · ' + hints[m]) : m;
+        return '<option value="' + escapeHtml(m) + '">' + escapeHtml(label) + '</option>';
+      }).join('');
+      html += '<option value="' + CUSTOM_MODEL_VALUE + '">직접 입력…</option>';
+      sel.innerHTML = html;
+      sel.value = custom ? CUSTOM_MODEL_VALUE : (cur || models[0]);
+    }
+
+    function syncCustomModelVisibility(provider) {
+      var sel = els[provider + 'Model'];
+      var wrap = els[provider + 'CustomWrap'];
+      var inp = els[provider + 'CustomModel'];
+      if (!sel || !wrap || !inp) return;
+      wrap.hidden = sel.value !== CUSTOM_MODEL_VALUE;
+    }
+
     function renderSettingsForm() {
       if (!draft) return;
       var s = draft.settings;
@@ -2199,10 +2399,20 @@
       updateModeSections();
       els.geminiKey.value = s.geminiKey || '';
       els.openaiKey.value = s.openaiKey || '';
+      els.claudeKey.value = s.claudeKey || '';
+      els.metaKey.value = s.metaKey || '';
       setSelectOptions(els.geminiModel, GEMINI_MODELS, s.geminiModel || 'gemini-2.5-flash');
       setSelectOptions(els.openaiModel, OPENAI_MODELS, s.openaiModel || 'gpt-4o-mini');
+      setModelSelectOptions(els.claudeModel, CLAUDE_MODELS, s.claudeModel || 'claude-sonnet-5-6', CLAUDE_MODEL_HINTS);
+      setModelSelectOptions(els.metaModel, META_MODELS, s.metaModel || 'muse-spark-1.3', META_MODEL_HINTS);
+      els.claudeCustomModel.value = (s.claudeModel && CLAUDE_MODELS.indexOf(s.claudeModel) === -1) ? s.claudeModel : '';
+      els.metaCustomModel.value = (s.metaModel && META_MODELS.indexOf(s.metaModel) === -1) ? s.metaModel : '';
+      syncCustomModelVisibility('claude');
+      syncCustomModelVisibility('meta');
       els.geminiKey.type = 'password';
       els.openaiKey.type = 'password';
+      els.claudeKey.type = 'password';
+      els.metaKey.type = 'password';
       renderMemberEditor();
     }
 
@@ -2218,6 +2428,8 @@
       for (var i = 0; i < cards.length; i++) {
         cards[i].classList.toggle('selected', cards[i].dataset.mode === mode);
       }
+      els.claudeSection.hidden = mode !== 'claude';
+      els.metaSection.hidden = mode !== 'meta';
       els.geminiSection.hidden = mode !== 'gemini';
       els.openaiSection.hidden = mode !== 'openai';
     }
@@ -2304,11 +2516,31 @@
       var mode = currentDraftMode();
       var s = draft.settings;
       s.mode = mode;
+      s.claudeKey = String(els.claudeKey.value || '').trim();
+      s.claudeModel = els.claudeModel.value === CUSTOM_MODEL_VALUE ? String(els.claudeCustomModel.value || '').trim() : (els.claudeModel.value || 'claude-sonnet-5-6');
+      s.metaKey = String(els.metaKey.value || '').trim();
+      s.metaModel = els.metaModel.value === CUSTOM_MODEL_VALUE ? String(els.metaCustomModel.value || '').trim() : (els.metaModel.value || 'muse-spark-1.3');
       s.geminiKey = String(els.geminiKey.value || '').trim();
       s.geminiModel = els.geminiModel.value || 'gemini-2.5-flash';
       s.openaiKey = String(els.openaiKey.value || '').trim();
       s.openaiModel = els.openaiModel.value || 'gpt-4o-mini';
 
+      if (mode === 'claude' && !s.claudeKey) {
+        els.settingsError.textContent = '⚠️ Claude 모드를 쓰려면 API 키(sk-ant-...)를 입력해 주세요. (또는 데모 모드로 전환)';
+        return;
+      }
+      if (mode === 'claude' && !s.claudeModel) {
+        els.settingsError.textContent = '⚠️ Claude 모델 이름을 직접 입력하거나 목록에서 선택해 주세요.';
+        return;
+      }
+      if (mode === 'meta' && !s.metaKey) {
+        els.settingsError.textContent = '⚠️ Meta 뮤즈 모드를 쓰려면 API 키(LLM_...)를 입력해 주세요. (또는 데모 모드로 전환)';
+        return;
+      }
+      if (mode === 'meta' && !s.metaModel) {
+        els.settingsError.textContent = '⚠️ Meta 뮤즈 모델 이름을 직접 입력하거나 목록에서 선택해 주세요.';
+        return;
+      }
       if (mode === 'gemini' && !s.geminiKey) {
         els.settingsError.textContent = '⚠️ Gemini 모드를 쓰려면 API 키를 입력해 주세요. (또는 데모 모드로 전환)';
         return;
@@ -2317,6 +2549,8 @@
         els.settingsError.textContent = '⚠️ OpenAI 모드를 쓰려면 API 키를 입력해 주세요. (또는 데모 모드로 전환)';
         return;
       }
+      if (!s.claudeModel) s.claudeModel = 'claude-sonnet-5-6';
+      if (!s.metaModel) s.metaModel = 'muse-spark-1.3';
 
       var members = [];
       for (var i = 0; i < draft.members.length; i++) {
@@ -2514,6 +2748,32 @@
       els.openaiModel.addEventListener('change', function () { if (draft) draft.settings.openaiModel = els.openaiModel.value; });
       els.geminiKey.addEventListener('input', function () { if (draft) draft.settings.geminiKey = els.geminiKey.value; });
       els.openaiKey.addEventListener('input', function () { if (draft) draft.settings.openaiKey = els.openaiKey.value; });
+      els.claudeKey.addEventListener('input', function () { if (draft) draft.settings.claudeKey = els.claudeKey.value; });
+      els.metaKey.addEventListener('input', function () { if (draft) draft.settings.metaKey = els.metaKey.value; });
+      els.claudeModel.addEventListener('change', function () {
+        if (!draft) return;
+        if (els.claudeModel.value === CUSTOM_MODEL_VALUE) {
+          els.claudeCustomModel.value = CLAUDE_MODELS.indexOf(draft.settings.claudeModel) === -1 ? (draft.settings.claudeModel || '') : '';
+          syncCustomModelVisibility('claude');
+          try { els.claudeCustomModel.focus(); } catch (e) {}
+        } else {
+          draft.settings.claudeModel = els.claudeModel.value;
+          syncCustomModelVisibility('claude');
+        }
+      });
+      els.metaModel.addEventListener('change', function () {
+        if (!draft) return;
+        if (els.metaModel.value === CUSTOM_MODEL_VALUE) {
+          els.metaCustomModel.value = META_MODELS.indexOf(draft.settings.metaModel) === -1 ? (draft.settings.metaModel || '') : '';
+          syncCustomModelVisibility('meta');
+          try { els.metaCustomModel.focus(); } catch (e) {}
+        } else {
+          draft.settings.metaModel = els.metaModel.value;
+          syncCustomModelVisibility('meta');
+        }
+      });
+      els.claudeCustomModel.addEventListener('input', function () { if (draft) draft.settings.claudeModel = els.claudeCustomModel.value.trim(); });
+      els.metaCustomModel.addEventListener('input', function () { if (draft) draft.settings.metaModel = els.metaCustomModel.value.trim(); });
 
       var reveals = document.querySelectorAll('[data-reveal]');
       for (var r = 0; r < reveals.length; r++) {
@@ -2586,8 +2846,18 @@
         settingsSave: document.getElementById('settingsSave'),
         settingsError: document.getElementById('settingsError'),
         settingsMemberNote: document.getElementById('settingsMemberNote'),
+        claudeSection: document.getElementById('claudeSection'),
+        metaSection: document.getElementById('metaSection'),
         geminiSection: document.getElementById('geminiSection'),
         openaiSection: document.getElementById('openaiSection'),
+        claudeKey: document.getElementById('claudeKey'),
+        claudeModel: document.getElementById('claudeModel'),
+        claudeCustomWrap: document.getElementById('claudeCustomWrap'),
+        claudeCustomModel: document.getElementById('claudeCustomModel'),
+        metaKey: document.getElementById('metaKey'),
+        metaModel: document.getElementById('metaModel'),
+        metaCustomWrap: document.getElementById('metaCustomWrap'),
+        metaCustomModel: document.getElementById('metaCustomModel'),
         geminiKey: document.getElementById('geminiKey'),
         geminiModel: document.getElementById('geminiModel'),
         openaiKey: document.getElementById('openaiKey'),
@@ -2637,9 +2907,18 @@
         buildInstruction: buildInstruction,
         buildGeminiRequest: buildGeminiRequest,
         buildOpenAIRequest: buildOpenAIRequest,
+        buildClaudeRequest: buildClaudeRequest,
+        buildMetaRequest: buildMetaRequest,
+        providerSettings: providerSettings,
         extractGeminiText: extractGeminiText,
         extractOpenAIText: extractOpenAIText,
+        extractClaudeText: extractClaudeText,
+        extractMetaText: extractMetaText,
         classifyApiError: classifyApiError,
+        CLAUDE_MODELS: CLAUDE_MODELS,
+        META_MODELS: META_MODELS,
+        CLAUDE_API_VERSION: CLAUDE_API_VERSION,
+        MODE_META: MODE_META,
         buildTranscriptMarkdown: buildTranscriptMarkdown,
         runMeetingPlan: runMeetingPlan,
         sendUserMessage: sendUserMessage,
