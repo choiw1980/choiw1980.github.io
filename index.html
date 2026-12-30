@@ -1601,7 +1601,7 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; pointer-events: none;
     }
-    .cl-half-center { padding-top: 16cqw; padding-bottom: 7.5cqw; }
+    .cl-half-center { padding-top: 16cqw; padding-bottom: 9cqw; }
     .cl-label {
       font-size: 11px;
       font-size: clamp(8px, 4.6cqw, 14px);
@@ -1618,7 +1618,7 @@
     .cl-mid-row { display: flex; align-items: baseline; justify-content: center; gap: 3px; }
     .cl-mid {
       font-size: 24px;
-      font-size: clamp(15px, 11cqw, 40px);
+      font-size: clamp(14px, 10.5cqw, 40px);
       font-weight: 800; line-height: 1; letter-spacing: -0.03em;
       color: var(--cl-text); font-variant-numeric: tabular-nums;
     }
@@ -1631,6 +1631,7 @@
       display: flex; flex-wrap: wrap; justify-content: center; gap: 1px 8px;
       font-size: 9px;
       font-size: clamp(7px, 3.3cqw, 12px);
+      line-height: 1.15;
       color: var(--cl-dim); font-variant-numeric: tabular-nums; white-space: nowrap;
     }
     .cl-sub strong { color: var(--cl-text); font-weight: 800; }
@@ -1657,7 +1658,7 @@
     html[data-theme="light"] .cl-pill.in { background: #dcfce7; border-color: #86efac; color: #065f46; }
     html[data-theme="light"] .cl-pill.low { background: #e0f2fe; border-color: #7dd3fc; color: #075985; }
     html[data-theme="light"] .cl-pill.high { background: #ffe4e6; border-color: #fda4af; color: #be123c; }
-    .cl-half.cl-hr .cl-pill { bottom: 0.5%; padding: 2px 9px; font-size: clamp(7px, 2.9cqw, 11px); }
+    .cl-half.cl-hr .cl-pill { bottom: 0; padding: 2px 9px; font-size: clamp(7px, 2.9cqw, 11px); line-height: 1.15; }
     .cluster-foot {
       position: relative;
       display: grid;
