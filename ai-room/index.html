@@ -440,14 +440,14 @@
     }
 
     /* ── 빈 방(첫 화면) ── */
-    .empty { padding: 10px 2px 6px; display: flex; flex-direction: column; gap: 12px; }
+    .empty { padding: 8px 2px 4px; display: flex; flex-direction: column; gap: 10px; }
     .empty-hero { text-align: center; padding: 2px 6px 0; }
     .empty-emoji {
-      width: 56px; height: 56px;
-      margin: 0 auto 8px;
-      border-radius: 19px;
+      width: 52px; height: 52px;
+      margin: 0 auto 6px;
+      border-radius: 17px;
       display: grid; place-items: center;
-      font-size: 28px;
+      font-size: 26px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       box-shadow: 0 10px 24px rgba(79, 70, 229, 0.3);
     }
@@ -482,7 +482,7 @@
       display: flex; align-items: center; gap: 10px;
       width: 100%;
       text-align: left;
-      padding: 10px 13px;
+      padding: 9px 13px;
       border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -1980,11 +1980,11 @@
         '<div class="empty-hero">' +
           '<div class="empty-emoji" aria-hidden="true">💬</div>' +
           '<h2>어떤 주제로 회의를 시작해 볼까요?</h2>' +
-          '<p>AI 멤버들이 차례로 의견을 내고, 서로 반박·보완한 뒤 결론을 정리해 드려요.</p>' +
+          '<p>AI 멤버들이 의견을 내고, 서로 반박·보완한 뒤 결론을 정리해요.</p>' +
         '</div>' +
         '<div><div class="member-cards">' + cards + '</div></div>' +
         '<div><div class="section-label">추천 주제 — 누르면 바로 회의가 시작돼요</div><div class="chips">' + chips + '</div></div>' +
-        '<div class="empty-note">직접 주제를 입력해도 돼요. @민지 처럼 멘션하면 그 멤버만 답해요.</div>' +
+        '<div class="empty-note">직접 입력도 돼요 · @민지처럼 멘션하면 그 멤버만 답해요</div>' +
       '</div>';
     }
 
