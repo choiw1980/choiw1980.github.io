@@ -42,6 +42,8 @@
       --cl-speed: #38bdf8;
       --cl-hr: #34d399;
       --cl-cad: #fbbf24;
+      --cl-z6: #ff6b3d;
+      --cl-z7: #e11d48;
     }
 
     html[data-theme="light"] {
@@ -69,6 +71,8 @@
       --cl-speed: #0284c7;
       --cl-hr: #059669;
       --cl-cad: #d97706;
+      --cl-z6: #ea580c;
+      --cl-z7: #dc2626;
     }
 
     html[data-theme="light"] button.primary {
@@ -1563,15 +1567,17 @@
       opacity: 0; filter: drop-shadow(0 0 6px #ffffff); transition: opacity 0.25s;
     }
     .cl-target-arc.show { opacity: 0.92; }
+    .cl-target-arc.cl-target-arc-hr { stroke: #a7f3d0; filter: drop-shadow(0 0 6px var(--cl-hr)); }
     html[data-theme="light"] .cl-target-arc { stroke: #0f172a; filter: drop-shadow(0 0 4px rgba(15, 23, 42, 0.45)); }
+    html[data-theme="light"] .cl-target-arc.cl-target-arc-hr { stroke: #047857; filter: drop-shadow(0 0 5px rgba(5, 150, 105, 0.55)); }
     .cl-pzone { fill: none; stroke-width: 13; opacity: 0.4; transition: opacity 0.25s, filter 0.25s; }
     .cl-pz-1 { stroke: var(--z1); color: var(--z1); }
     .cl-pz-2 { stroke: var(--z2); color: var(--z2); }
     .cl-pz-3 { stroke: var(--z3); color: var(--z3); }
     .cl-pz-4 { stroke: var(--z4); color: var(--z4); }
     .cl-pz-5 { stroke: var(--z5); color: var(--z5); }
-    .cl-pz-6 { stroke: var(--z6); color: var(--z6); }
-    .cl-pz-7 { stroke: var(--z7); color: var(--z7); }
+    .cl-pz-6 { stroke: var(--cl-z6); color: var(--cl-z6); }
+    .cl-pz-7 { stroke: var(--cl-z7); color: var(--cl-z7); }
     .cl-pzone.hot { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
     .cl-needle {
       transform-box: view-box;
@@ -1595,7 +1601,7 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; pointer-events: none;
     }
-    .cl-half-center { padding-top: 9%; padding-bottom: 12%; }
+    .cl-half-center { padding-top: 20%; padding-bottom: 4%; }
     .cl-label {
       font-size: 11px;
       font-size: clamp(8px, 4.6cqw, 14px);
@@ -1680,7 +1686,7 @@
       .cl-power { max-width: 100%; }
       .cl-sum-label { font-size: 10px; }
       .cl-sum-val { font-size: 15px; }
-      .cl-half-center { padding-top: 8%; padding-bottom: 11%; }
+      .cl-half-center { padding-top: 10%; padding-bottom: 10%; }
     }
     /* 워크아웃 모드(선택/진행 중): 계기판을 슬림하게 */
     body.workout-mode .cluster { padding-top: 6px; padding-bottom: 6px; gap: 4px; }
@@ -2132,7 +2138,7 @@
               <path class="cl-track-arc" d="M 32 150 A 118 118 0 0 1 268 150" />
               <path id="cgHrArc" class="cl-hr-arc" d="" />
               <path id="cgHrZone" class="cl-zone-arc" d="" />
-              <path id="cgHrTargetArc" class="cl-target-arc" d="" />
+              <path id="cgHrTargetArc" class="cl-target-arc cl-target-arc-hr" d="" />
               <g id="cgHrTicks"></g>
               <g id="cgHrNeedle" class="cl-needle">
                 <line x1="256" y1="150" x2="276" y2="150" />
@@ -4684,7 +4690,7 @@
         if (!clusterReady) return;
         cgTimeEl.textContent = elapsedEl.textContent;
         cgDistEl.textContent = distEl.textContent;
-        cgNpEl.textContent = npIfValEl.textContent;
+        cgNpEl.textContent = String(npIfValEl.textContent || '').split(' ')[0] || '--';
         cgTssEl.textContent = tssValEl.textContent;
         const kcalHead = String(kcalWakeValEl.textContent || '0').split(' ')[0];
         cgKcalEl.textContent = `${kcalHead || '0'} kcal`;
