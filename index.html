@@ -3803,8 +3803,16 @@
       // ── 블루투스 센서 정보 저장 & 자동 재연결 ──────────────────────────
       const BLE_DEVICES_KEY = 'cycle_ble_devices_v1';
       const AUTO_CONNECT_TIMEOUT_MS = 10000;
-      const AUTO_WATCH_MS = 120000;
+      // 끊긴 센서를 기다려 주는 시간: 광고 감시 10분 · 백오프 재시도 2분(2→5→10→20→40초) 뒤 40초 간격 · 최대 12회
+      const AUTO_WATCH_MS = 600000;
+      const AUTO_RECONNECT_WINDOW_MS = 120000;
+      const AUTO_RECONNECT_MAX_ATTEMPTS = 12;
+      const AUTO_RECONNECT_BACKOFF_MS = [2000, 5000, 10000, 20000, 40000];
+      const AUTO_RECONNECT_SLOW_RETRY_MS = 40000;
+      const AUTO_RECONNECT_BUSY_RETRY_MS = 1000;
       const autoConnectedLabels = [];
+      const autoNoted = { speed: null, hr: null, power: null, cadence: null };
+      const autoReconnectPending = { speed: false, hr: false, power: false, cadence: false };
 
       function loadSavedBleDevices() {
         try {
@@ -3833,6 +3841,12 @@
       };
       const bleAutoWatch = { speed: null, hr: null, power: null, cadence: null };
 
+      // 같은 안내 문구가 이미 떠 있으면 반복해서 다시 쓰지 않는다 (복귀·재시도 때 로그 스팸 방지)
+      function logAutoOnce(msg) {
+        if (statusLog.textContent === msg) return;
+        setLog(msg);
+      }
+
       const BLE_ROLES = {
         speed: {
           label: '속도 센서',
@@ -3842,6 +3856,7 @@
           onBadgeHtml: '<span class="dot"></span>BLE 속도',
           offText: '속도 끊김',
           disconnectedLog: '속도 센서 연결이 끊어졌어요.',
+          reconnectLog: '다시 켜지면 자동으로 연결할게요.',
           onConnected: () => { bleSpeedActive = true; },
           onDisconnected: () => { bleSpeedActive = false; },
           onValue: (dv) => parseCSC(dv)
@@ -3854,6 +3869,7 @@
           onBadgeHtml: '<span class="dot"></span>심박',
           offText: '심박 끊김',
           disconnectedLog: '심박계 연결이 끊어졌어요.',
+          reconnectLog: '다시 켜지면 자동으로 연결할게요.',
           onValue: (dv) => {
             const bpm = parseHeartRate(dv);
             if (bpm > 0 && bpm < 250) updateHrUI(bpm);
@@ -3867,6 +3883,7 @@
           onBadgeHtml: '<span class="dot"></span>파워',
           offText: '파워 끊김',
           disconnectedLog: '파워미터 연결이 끊어졌어요.',
+          reconnectLog: '다시 켜지면 자동으로 연결할게요.',
           onValue: (dv) => {
             const watts = parseCyclingPower(dv);
             if (watts >= 0 && watts < 2500) updatePowerUI(watts);
@@ -3880,11 +3897,14 @@
           onBadgeHtml: '<span class="dot"></span>케이던스',
           offText: '케이던스 끊김',
           disconnectedLog: '케이던스 센서 연결이 끊어졌어요.',
+          reconnectLog: '다시 켜지면 자동으로 연결할게요.',
           onValue: (dv) => parseCSC(dv)
         }
       };
 
       function cleanupBleRole(role, keepDevice) {
+        // 이 역할의 자동 재연결 대기(백오프 타이머·광고 감시)도 함께 정리한다
+        stopAdvertisementWatch(role);
         const st = bleState[role];
         const prevDevice = st.device;
         if (prevDevice && st.disconnectHandler) {
@@ -3910,6 +3930,12 @@
         const st = bleState[role];
         if (!dev || !dev.gatt) throw new Error('블루투스 기기 정보가 없어요.');
         const quiet = !!(opts && opts.quiet);
+        const isAuto = !!(opts && opts.auto);
+        // 사용자가 센서 버튼으로 직접 새 기기를 붙일 때는 이 역할의 자동 재연결 대기를 정리한다
+        if (!isAuto) {
+          stopAdvertisementWatch(role);
+          autoReconnectPending[role] = false;
+        }
         const token = ++st.token;
         st.attempting = true;
         try {
@@ -3924,15 +3950,22 @@
           const onValue = (e) => cfg.onValue(e.target.value);
           const onDisconnected = () => {
             if (st.token !== token) return;
+            // 끊긴 세션의 리스너를 즉시 떼어 재연결 때 리스너가 쌓이지 않게 한다
+            try { dev.removeEventListener('gattserverdisconnected', onDisconnected); } catch (_) {}
+            try { ch.removeEventListener('characteristicvaluechanged', onValue); } catch (_) {}
             st.device = null;
             st.ch = null;
             st.disconnectHandler = null;
             st.valueHandler = null;
+            autoNoted[role] = null;
+            autoReconnectPending[role] = true;
             if (cfg.onDisconnected) cfg.onDisconnected();
             const badge = cfg.badge();
             badge.className = 'badge';
             badge.innerHTML = `<span class="dot"></span>${cfg.offText}`;
-            setLog(cfg.disconnectedLog);
+            setLog(`${cfg.disconnectedLog} ${cfg.reconnectLog}`);
+            // 꺼졌다가 다시 켜지면 저절로 붙도록 광고 감시 + 백오프 재시도를 시작한다
+            startAdvertisementWatch(role, dev);
           };
 
           dev.addEventListener('gattserverdisconnected', onDisconnected);
@@ -3971,7 +4004,20 @@
       function attachPowerDevice(dev, opts) { return attachBleDevice('power', dev, opts); }
       function attachCadenceDevice(dev, opts) { return attachBleDevice('cadence', dev, opts); }
 
-      function noteAutoConnected(label) {
+      function noteAutoConnected(role, dev) {
+        const cfg = BLE_ROLES[role];
+        const label = (dev && dev.name) || cfg.label;
+        const id = (dev && dev.id) || label;
+        const st = bleState[role];
+        const key = `${role}|${id}|${label}`;
+        // 같은 기기가 이미 붙어 있고 안내도 했으면 반복 로그를 내지 않는다
+        if (autoNoted[role] === key && st.device === dev && st.ch) return;
+        autoNoted[role] = key;
+        if (autoReconnectPending[role]) {
+          autoReconnectPending[role] = false;
+          setLog(`${cfg.label} 자동으로 다시 연결됐어요.`);
+          return;
+        }
         if (!autoConnectedLabels.includes(label)) autoConnectedLabels.push(label);
         setLog(`저장된 센서 자동 연결: ${autoConnectedLabels.join(', ')}`);
       }
@@ -3984,60 +4030,137 @@
         }
       }
 
+      // 끊긴(또는 아직 안 붙은) 저장 센서를 기다리며 재연결을 시도한다.
+      //  - watchAdvertisements() 지원 기기: 광고가 오면 즉시 재연결 (최대 10분)
+      //  - 미지원 기기/환경: 2→5→10→20→40초 백오프 타이머(약 2분) 뒤 40초 간격으로 최대 12회
+      //  - 새 기기를 수동으로 붙이거나(stopAdvertisementWatch 호출) 연결에 성공하면 모두 정리
       function startAdvertisementWatch(role, dev) {
         stopAdvertisementWatch(role);
-        if (!dev || typeof dev.watchAdvertisements !== 'function') return;
+        if (!dev || !dev.gatt) return;
+        const st = bleState[role];
+        const cfg = BLE_ROLES[role];
+        const startedAt = Date.now();
         let stopped = false;
+        let watching = false;
         let busy = false;
         let attempts = 0;
+        let backoffStep = 0;
+        let timer = null;
         let expireTimer = null;
+
         const stop = () => {
           if (stopped) return;
           stopped = true;
+          if (timer) clearTimeout(timer);
+          timer = null;
           if (expireTimer) clearTimeout(expireTimer);
           expireTimer = null;
           try { dev.removeEventListener('advertisementreceived', onAdvertised); } catch (_) {}
-          try { if (typeof dev.stopWatchingAdvertisements === 'function') dev.stopWatchingAdvertisements(); } catch (_) {}
+          if (watching) {
+            watching = false;
+            try {
+              const r = typeof dev.stopWatchingAdvertisements === 'function' ? dev.stopWatchingAdvertisements() : null;
+              if (r && typeof r.catch === 'function') r.catch(() => {});
+            } catch (_) {}
+          }
           if (bleAutoWatch[role] === stop) bleAutoWatch[role] = null;
         };
-        const onAdvertised = () => {
-          if (stopped || busy) return;
-          const st = bleState[role];
-          if (st.device === dev && st.ch && dev.gatt && dev.gatt.connected) {
-            noteAutoConnected(dev.name || BLE_ROLES[role].label);
-            stop();
-            return;
+
+        const isConnected = () => st.device === dev && !!st.ch && !!dev.gatt && !!dev.gatt.connected;
+        const otherDeviceAttached = () => !!(st.device && st.device !== dev);
+
+        const finishIfConnected = () => {
+          if (!isConnected()) return false;
+          noteAutoConnected(role, dev);
+          stop();
+          return true;
+        };
+
+        const scheduleRetry = () => {
+          if (stopped) return;
+          if (timer) clearTimeout(timer);
+          let delay;
+          if (Date.now() - startedAt >= AUTO_RECONNECT_WINDOW_MS) {
+            // 빠른 백오프 구간(약 2분)이 지나면 40초 간격으로 남은 횟수만 더 시도한다
+            delay = AUTO_RECONNECT_SLOW_RETRY_MS;
+          } else {
+            delay = AUTO_RECONNECT_BACKOFF_MS[Math.min(backoffStep, AUTO_RECONNECT_BACKOFF_MS.length - 1)];
+            backoffStep += 1;
           }
-          if (attempts >= 5) return;
+          timer = setTimeout(() => { timer = null; attempt(false); }, delay);
+        };
+
+        const scheduleBusyRetry = () => {
+          if (stopped) return;
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(() => { timer = null; attempt(false); }, AUTO_RECONNECT_BUSY_RETRY_MS);
+        };
+
+        function attempt(fromAdvertise) {
+          timer = null;
+          if (stopped) return;
+          if (otherDeviceAttached()) { stop(); return; }
+          if (finishIfConnected()) return;
+          if (busy) return; // 진행 중인 시도가 끝나면 그쪽에서 다음 재시도를 예약한다
+          if (st.attempting) { scheduleBusyRetry(); return; } // 다른 경로의 연결 시도가 진행 중
+          if (attempts >= AUTO_RECONNECT_MAX_ATTEMPTS) { stop(); return; }
           attempts += 1;
           busy = true;
-          tryAttachQuiet(role, dev, AUTO_CONNECT_TIMEOUT_MS).finally(() => { busy = false; });
-        };
-        try {
-          dev.addEventListener('advertisementreceived', onAdvertised);
-          bleAutoWatch[role] = stop;
-          const watcher = dev.watchAdvertisements();
-          if (watcher && typeof watcher.catch === 'function') watcher.catch(() => stop());
-          expireTimer = setTimeout(stop, AUTO_WATCH_MS);
-        } catch (_) {
-          stop();
+          tryAttachQuiet(role, dev, AUTO_CONNECT_TIMEOUT_MS).then((ok) => {
+            busy = false;
+            if (stopped) return;
+            if (ok || finishIfConnected()) { stop(); return; }
+            if (otherDeviceAttached()) { stop(); return; }
+            if (attempts >= AUTO_RECONNECT_MAX_ATTEMPTS) { stop(); return; }
+            scheduleRetry();
+          });
         }
+
+        function onAdvertised() {
+          if (stopped) return;
+          if (otherDeviceAttached()) { stop(); return; }
+          if (finishIfConnected()) return;
+          if (busy || st.attempting) return; // 이미 붙는 중
+          if (attempts >= AUTO_RECONNECT_MAX_ATTEMPTS) { stop(); return; }
+          // 기기가 광고를 보내기 시작했으니 백오프를 초기화하고 바로 붙어 본다
+          if (timer) { clearTimeout(timer); timer = null; }
+          backoffStep = 0;
+          attempt(true);
+        }
+
+        bleAutoWatch[role] = stop;
+
+        if (typeof dev.watchAdvertisements === 'function') {
+          try {
+            dev.addEventListener('advertisementreceived', onAdvertised);
+            const watcher = dev.watchAdvertisements();
+            watching = true;
+            if (watcher && typeof watcher.catch === 'function') watcher.catch(() => { watching = false; });
+          } catch (_) {
+            watching = false;
+          }
+        }
+        scheduleRetry();
+        expireTimer = setTimeout(stop, AUTO_WATCH_MS);
       }
 
       function tryAttachQuiet(role, dev, timeoutMs) {
         const attachFn = role === 'speed' ? attachSpeedDevice : role === 'hr' ? attachHrDevice : role === 'power' ? attachPowerDevice : attachCadenceDevice;
-        const label = dev.name || BLE_ROLES[role].label;
-        const attempt = attachFn(dev, { quiet: true })
+        const st = bleState[role];
+        const attempt = attachFn(dev, { quiet: true, auto: true })
           .then((ok) => {
-            if (ok) noteAutoConnected(label);
+            if (ok) noteAutoConnected(role, dev);
             return !!ok;
           })
           .catch(() => false);
+        const attemptToken = st.token; // attachBleDevice가 동기로 올린 토큰
         return new Promise((resolve) => {
           let settled = false;
           const timer = setTimeout(() => {
             if (settled) return;
             settled = true;
+            // 응답 없는 연결 시도가 다음 재시도를 막지 않게 풀어준다
+            if (st.token === attemptToken) st.attempting = false;
             resolve(false);
           }, timeoutMs);
           attempt.then((ok) => {
@@ -4049,11 +4172,20 @@
         });
       }
 
-      async function autoReconnectSavedSensors() {
+      async function autoReconnectSavedSensors(opts) {
         if (!navigator.bluetooth || typeof navigator.bluetooth.getDevices !== 'function') return;
         const saved = loadSavedBleDevices();
-        const roles = Object.keys(BLE_ROLES).filter((r) => saved[r] && (saved[r].id || saved[r].name));
-        if (roles.length === 0) return; // 저장된 센서가 없으면 조용히 종료
+        const savedRoles = Object.keys(BLE_ROLES).filter((r) => saved[r] && (saved[r].id || saved[r].name));
+        if (savedRoles.length === 0) return; // 저장된 센서가 없으면 조용히 종료
+
+        // 이미 연결된 역할은 건드리지 않고, 연결 시도가 진행 중인 역할도 건너뛴다
+        const pendingRoles = savedRoles.filter((r) => {
+          const st = bleState[r];
+          if (st.device && st.ch && st.device.gatt && st.device.gatt.connected) return false;
+          if (st.attempting) return false;
+          return true;
+        });
+        if (pendingRoles.length === 0) return;
 
         let devices = [];
         try {
@@ -4062,12 +4194,12 @@
           devices = [];
         }
         if (!Array.isArray(devices) || devices.length === 0) {
-          setLog('이전 기기가 아직 브라우저에 기억되지 않았어요. 자동 연결이 안 되면 센서 버튼을 눌러 연결해 주세요.');
+          logAutoOnce('이전 기기가 아직 브라우저에 기억되지 않았어요. 자동 연결이 안 되면 센서 버튼을 눌러 연결해 주세요.');
           return;
         }
 
         const targets = [];
-        for (const role of roles) {
+        for (const role of pendingRoles) {
           const info = saved[role];
           const match =
             devices.find((d) => d && info.id && d.id === info.id) ||
@@ -4075,26 +4207,32 @@
           if (match) targets.push({ role, dev: match });
         }
         if (targets.length === 0) {
-          setLog('저장된 센서를 찾지 못했어요. 자동 연결이 안 되면 센서 버튼을 눌러 연결해 주세요.');
+          logAutoOnce('저장된 센서를 찾지 못했어요. 자동 연결이 안 되면 센서 버튼을 눌러 연결해 주세요.');
           return;
         }
 
+        // getDevices()를 기다리는 사이에 상태가 바뀌었을 수 있어 한 번 더 거른다
+        const eligible = targets.filter(({ role }) => {
+          const st = bleState[role];
+          if (st.device && st.ch && st.device.gatt && st.device.gatt.connected) return false;
+          if (st.attempting) return false;
+          return true;
+        });
+        if (eligible.length === 0) return;
+        // 같은 역할의 이전 감시는 정리하고 새로 시도한다 (중복 연결·중복 리스너 방지)
+        eligible.forEach(({ role }) => stopAdvertisementWatch(role));
+
         const results = await Promise.all(
-          targets.map(({ role, dev }) => {
-            const st = bleState[role];
-            if (st.device === dev && st.ch && dev.gatt && dev.gatt.connected) {
-              noteAutoConnected(dev.name || BLE_ROLES[role].label);
-              return Promise.resolve(true);
-            }
-            return tryAttachQuiet(role, dev, AUTO_CONNECT_TIMEOUT_MS).then((ok) => {
+          eligible.map(({ role, dev }) =>
+            tryAttachQuiet(role, dev, AUTO_CONNECT_TIMEOUT_MS).then((ok) => {
               if (!ok) startAdvertisementWatch(role, dev);
               return ok;
-            });
-          })
+            })
+          )
         );
 
         if (!results.some(Boolean) && autoConnectedLabels.length === 0) {
-          setLog('저장된 센서를 자동으로 연결하지 못했어요(시간 초과 또는 센서 슬립 상태). 필요하면 센서 버튼을 눌러 연결해 주세요.');
+          logAutoOnce('저장된 센서를 자동으로 연결하지 못했어요(시간 초과 또는 센서 슬립 상태). 필요하면 센서 버튼을 눌러 연결해 주세요.');
         }
       }
 
@@ -6017,9 +6155,12 @@
         } catch (_) {}
       }
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && riding && !demoTimer) {
+        if (document.visibilityState !== 'visible') return;
+        if (riding && !demoTimer) {
           requestWakeLock();
         }
+        // 앱으로 다시 돌아왔을 때 끊긴 저장 센서가 있으면 재연결을 다시 시도한다
+        autoReconnectSavedSensors({ fromVisibility: true }).catch(() => {});
       });
 
       initCockpit();

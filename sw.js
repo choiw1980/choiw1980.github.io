@@ -2,7 +2,7 @@
  * 네트워크 우선(network-first)으로 최신 파일을 받아오고,
  * 오프라인이거나 네트워크가 실패하면 캐시에서 꺼내 씁니다.
  */
-const CACHE_NAME = 'cycle-computer-v1';
+const CACHE_NAME = 'cycle-computer-v2';
 
 const CORE_ASSETS = [
   './',
