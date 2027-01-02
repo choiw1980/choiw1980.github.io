@@ -1,0 +1,3366 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#06080c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="T100 Trainer" />
+  <meta name="description" content="마진 T100 고정 저항 트레이너 전용 즈위프트 스타일 실내 워크아웃 웹앱 — 컬러 블록 타임라인, 기어 가이드, 케이던스 코칭, .zwo 불러오기, GPX/TCX 저장" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2306080c'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E" />
+  <title>T100 Trainer · 마진 T100 전용 워크아웃</title>
+  <style>
+    :root {
+      --bg: #06080c;
+      --bg-glow: radial-gradient(1100px 520px at 82% -12%, rgba(56, 96, 150, 0.28) 0%, rgba(6, 8, 12, 0) 62%),
+                 radial-gradient(900px 520px at -5% 112%, rgba(255, 107, 44, 0.12) 0%, rgba(6, 8, 12, 0) 58%);
+      --panel: #0e131c;
+      --panel-2: #141b27;
+      --panel-3: #1a2331;
+      --border: #1f2a3a;
+      --border-2: #2c3a4f;
+      --text: #f5f8fc;
+      --muted: #8b9bb1;
+      --dim: #64748b;
+      --accent: #ff6b2c;
+      --accent-2: #38bdf8;
+      --start: #ef4444;
+      --pause: #3b82f6;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+      --z1: #94a3b8;
+      --z2: #3b82f6;
+      --z3: #22c55e;
+      --z4: #eab308;
+      --z5: #f97316;
+      --z6: #ef4444;
+      --z7: #d946ef;
+      --grid-line: rgba(148, 163, 184, 0.10);
+      --track-bg: #0a0f17;
+      --input-bg: #0a0f17;
+    }
+    html[data-theme="light"] {
+      --bg: #eef2f7;
+      --bg-glow: radial-gradient(1100px 520px at 82% -12%, rgba(56, 132, 210, 0.16) 0%, rgba(238, 242, 247, 0) 62%),
+                 radial-gradient(900px 520px at -5% 112%, rgba(255, 107, 44, 0.10) 0%, rgba(238, 242, 247, 0) 58%);
+      --panel: #ffffff;
+      --panel-2: #f1f5f9;
+      --panel-3: #e6ecf4;
+      --border: #d5dde8;
+      --border-2: #b9c6d8;
+      --text: #0b1220;
+      --muted: #4b5b70;
+      --dim: #64748b;
+      --accent: #e8551c;
+      --accent-2: #0284c7;
+      --ok: #16a34a;
+      --warn: #b45309;
+      --bad: #dc2626;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
+      --z1: #94a3b8;
+      --z2: #2563eb;
+      --z3: #16a34a;
+      --z4: #ca8a04;
+      --z5: #ea580c;
+      --z6: #dc2626;
+      --z7: #c026d3;
+      --grid-line: rgba(15, 23, 42, 0.08);
+      --track-bg: #e8eef6;
+      --input-bg: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    html { background: var(--bg); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", "Malgun Gothic", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--bg-glow);
+      pointer-events: none;
+    }
+    button, input, select { font-family: inherit; }
+    button { touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: pointer; }
+    button:disabled { opacity: 0.38; cursor: default; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @keyframes pulse { 50% { opacity: 0.3; } }
+    @keyframes bannerGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.0); } 50% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18); } }
+
+    #app {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    /* ── 상단 바 ─────────────────────────────── */
+    .topbar { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 11px;
+      display: grid; place-items: center; font-size: 20px;
+      background: linear-gradient(135deg, #ff8a3d, #e02d1b);
+      box-shadow: 0 4px 14px rgba(255, 90, 40, 0.35);
+    }
+    .brand-title { font-size: 15px; font-weight: 900; letter-spacing: 0.09em; line-height: 1.1; }
+    .brand-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+    .workout-btn {
+      flex: 1 1 auto; min-width: 0; height: 46px;
+      display: flex; align-items: center; gap: 10px;
+      padding: 0 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      color: var(--text);
+      text-align: left;
+      transition: border-color 0.15s;
+    }
+    .workout-btn:hover { border-color: var(--border-2); }
+    .wb-icon { font-size: 19px; flex: 0 0 auto; }
+    .wb-text { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; line-height: 1.2; }
+    .w-name { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .w-meta { font-size: 10.5px; color: var(--muted); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
+    .wb-caret { color: var(--muted); font-size: 13px; flex: 0 0 auto; }
+    .top-actions { display: flex; gap: 6px; flex: 0 0 auto; }
+    .icon-btn {
+      width: 46px; height: 46px; border-radius: 13px;
+      background: var(--panel); border: 1px solid var(--border); color: var(--text);
+      font-size: 19px; display: grid; place-items: center; padding: 0;
+      transition: border-color 0.15s, transform 0.05s;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn:hover { border-color: var(--border-2); }
+
+    /* ── 블루투스 연결 바 ─────────────────────── */
+    .device-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .dev-btn {
+      height: 46px; min-width: 0;
+      display: flex; align-items: center; gap: 8px;
+      padding: 0 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      color: var(--text);
+      text-align: left;
+      transition: border-color 0.15s;
+    }
+    .dev-btn:hover { border-color: var(--border-2); }
+    .dev-dot { width: 9px; height: 9px; border-radius: 50%; background: #475569; flex: 0 0 auto; }
+    .dev-btn.on { border-color: rgba(34, 197, 94, 0.6); }
+    .dev-btn.on .dev-dot { background: #22c55e; box-shadow: 0 0 9px rgba(34, 197, 94, 0.9); }
+    .dev-btn.connecting { border-color: rgba(245, 158, 11, 0.55); }
+    .dev-btn.connecting .dev-dot { background: #f59e0b; animation: pulse 0.9s infinite; }
+    .dev-btn.demo { border-color: rgba(168, 85, 247, 0.5); }
+    .dev-btn.demo .dev-dot { background: #a855f7; box-shadow: 0 0 8px rgba(168, 85, 247, 0.8); }
+    .dev-icon { font-size: 15px; flex: 0 0 auto; }
+    .dev-text { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+    .dev-name { font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .dev-state { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; margin-top: 1px; }
+
+    .device-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-height: 24px; font-size: 11px; color: var(--muted); }
+    .mode-chip {
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    html[data-theme="light"] .mode-chip { color: #0369a1; background: rgba(2, 132, 199, 0.08); }
+    .mode-chip.erg { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+    html[data-theme="light"] .mode-chip.erg { color: #15803d; background: rgba(22, 163, 74, 0.08); }
+    .mode-chip.wait { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    html[data-theme="light"] .mode-chip.wait { color: #b45309; background: rgba(245, 158, 11, 0.10); }
+    .mini-toggle {
+      height: 28px; padding: 0 10px; border-radius: 999px;
+      background: var(--panel); border: 1px solid var(--border);
+      color: var(--text); font-size: 11px; font-weight: 800; white-space: nowrap;
+    }
+    .mini-toggle:hover { border-color: var(--border-2); }
+    .mini-toggle.active { background: rgba(168, 85, 247, 0.16); border-color: rgba(168, 85, 247, 0.55); color: #d8b4fe; }
+    html[data-theme="light"] .mini-toggle.active { color: #7e22ce; }
+    .mini-toggle.active.erg { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+    html[data-theme="light"] .mini-toggle.active.erg { color: #15803d; }
+    .ble-log { flex: 1 1 120px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dim); }
+
+    /* ── 타임라인 카드 ─────────────────────────── */
+    .timeline-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px 7px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .tl-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 2px; }
+    .tl-title { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tl-meta { font-size: 10.5px; color: var(--dim); margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #timelineWrap { position: relative; width: 100%; background: var(--track-bg); border-radius: 10px; overflow: hidden; }
+    #timelineSvg { display: block; width: 100%; height: 160px; user-select: none; }
+    .zone-legend { display: flex; gap: 4px 12px; flex-wrap: wrap; font-size: 9.5px; color: var(--dim); padding-top: 5px; line-height: 1.3; }
+    .zone-legend span { white-space: nowrap; }
+    .zone-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+    /* ── 다음 구간 배너 ─────────────────────────── */
+    .next-banner {
+      min-height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 5px 10px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .next-banner.idle { border-color: var(--border); background: var(--panel); }
+    .next-banner.show {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.65);
+      color: #fcd34d;
+      font-size: 14px;
+      font-weight: 900;
+      animation: bannerGlow 1s infinite;
+    }
+    html[data-theme="light"] .next-banner.show { color: #92400e; background: rgba(245, 158, 11, 0.18); }
+    .next-banner.show.done { animation: none; background: rgba(34, 197, 94, 0.15); border-color: rgba(34, 197, 94, 0.55); color: #86efac; }
+    html[data-theme="light"] .next-banner.show.done { color: #15803d; }
+
+    /* ── 히어로 ─────────────────────────────────── */
+    .hero { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.1fr) minmax(0, 1.15fr); gap: 9px; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 14px 12px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .hero-label { font-size: 10.5px; font-weight: 800; color: var(--muted); letter-spacing: 0.04em; display: flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-label .sub { font-weight: 600; color: var(--dim); letter-spacing: 0; font-size: 10px; }
+    .hero-value {
+      margin-top: 4px;
+      font-size: 62px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-value small { font-size: 20px; font-weight: 800; color: var(--muted); margin-left: 3px; letter-spacing: 0; }
+    .hero-foot { display: flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 7px; flex-wrap: wrap; min-width: 0; }
+    .zone-pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; border: 1px solid transparent; white-space: nowrap;
+    }
+    .hero-note { font-size: 10.5px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .hero-target .hero-value { color: var(--text); }
+    .hero-target .hero-note { margin-top: 6px; }
+    .seg-bar { margin-top: auto; height: 7px; border-radius: 999px; background: var(--panel-3); overflow: hidden; }
+    #segBarFill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #ffb020); transition: width 0.12s linear; }
+
+    .gear-badge {
+      margin-top: 7px;
+      flex: 1 1 auto;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px;
+      padding: 8px 8px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      text-align: center;
+      min-height: 74px;
+    }
+    #gearTitle { font-size: 24px; font-weight: 900; line-height: 1.12; letter-spacing: -0.02em; }
+    .gear-diff { font-size: 11.5px; font-weight: 700; opacity: 0.9; line-height: 1.25; }
+    .gear-badge.in { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.55); color: #4ade80; }
+    .gear-badge.up { background: rgba(249, 115, 22, 0.16); border-color: rgba(249, 115, 22, 0.6); color: #fb923c; }
+    .gear-badge.down { background: rgba(56, 189, 248, 0.13); border-color: rgba(56, 189, 248, 0.55); color: #38bdf8; }
+    .gear-badge.free { background: var(--panel-2); border-color: var(--border-2); color: var(--text); }
+    .gear-badge.erg { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+    .gear-badge.nodata { color: var(--muted); }
+    html[data-theme="light"] .gear-badge.in { color: #15803d; }
+    html[data-theme="light"] .gear-badge.up { color: #c2410c; }
+    html[data-theme="light"] .gear-badge.down { color: #0369a1; }
+    html[data-theme="light"] .gear-badge.erg { color: #15803d; }
+    .cadence-hint { margin-top: 6px; font-size: 11.5px; font-weight: 700; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 16px; }
+    .cadence-hint.warn { color: var(--warn); }
+
+    /* ── 컨트롤 ─────────────────────────────────── */
+    .controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .ctrl {
+      height: 52px; padding: 0 15px;
+      border-radius: 14px;
+      font-size: 14.5px; font-weight: 800;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      white-space: nowrap;
+      transition: transform 0.05s, filter 0.15s;
+    }
+    .ctrl:active { transform: scale(0.97); }
+    .ctrl.start { background: linear-gradient(180deg, #ff5242, #dc2626); border-color: #b91c1c; color: #fff; min-width: 112px; box-shadow: 0 4px 14px rgba(220, 38, 38, 0.32); }
+    .ctrl.pause { background: linear-gradient(180deg, #3b82f6, #2563eb); border-color: #1d4ed8; color: #fff; min-width: 112px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.30); }
+    .bias-ctl {
+      display: flex; align-items: center; gap: 4px;
+      margin-left: auto;
+      height: 52px; padding: 4px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .bias-ctl button {
+      height: 42px; min-width: 52px; padding: 0 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-2);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px; font-weight: 800;
+    }
+    #biasVal { min-width: 54px; text-align: center; font-size: 15px; font-weight: 900; }
+
+    /* ── 하단 요약 스트립 ─────────────────────────── */
+    .summary-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: auto; }
+    .sum-cell {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px 9px;
+      min-width: 0;
+    }
+    .sum-label { font-size: 10px; color: var(--muted); font-weight: 800; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sum-val { font-size: 18px; font-weight: 900; margin-top: 2px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    .sum-val.small { font-size: 15.5px; letter-spacing: -0.01em; }
+    .sum-sub { font-size: 9.5px; color: var(--dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ── 토스트 ─────────────────────────────────── */
+    .toast {
+      position: fixed;
+      left: 50%; bottom: 18px;
+      transform: translate(-50%, 16px);
+      max-width: min(560px, calc(100vw - 28px));
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #1d2838;
+      border: 1px solid var(--border-2);
+      color: #f8fafc;
+      font-size: 12.5px; font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 300;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ── 모달 ─────────────────────────────────── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      display: none; align-items: center; justify-content: center;
+      padding: 12px;
+      background: rgba(3, 6, 12, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    html[data-theme="light"] .modal-overlay { background: rgba(15, 23, 42, 0.45); }
+    .modal-overlay.show { display: flex; }
+    .modal-card {
+      width: min(560px, 100%);
+      max-height: min(92vh, 900px);
+      max-height: min(92dvh, 900px);
+      display: flex; flex-direction: column;
+      background: var(--panel);
+      border: 1px solid var(--border-2);
+      border-radius: 20px;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    .modal-card.wide { width: min(780px, 100%); }
+    .modal-head { display: flex; align-items: center; gap: 10px; padding: 13px 16px; border-bottom: 1px solid var(--border); flex: 0 0 auto; }
+    .modal-title { flex: 1 1 auto; font-size: 16px; font-weight: 900; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .modal-close { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 15px; flex: 0 0 auto; }
+    .modal-body { padding: 13px 16px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
+
+    .btn {
+      min-height: 44px; padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-2);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: linear-gradient(180deg, #ff7a3d, #e8551c); border-color: #c2410c; color: #fff; }
+    .btn.ghost { background: var(--panel-2); }
+    .file-btn { position: relative; overflow: hidden; cursor: pointer; }
+
+    .wk-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .wk-actions .btn { flex: 1 1 180px; }
+    .list-title { font-size: 11.5px; font-weight: 800; color: var(--muted); margin-top: 4px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .list-title span { font-weight: 600; color: var(--dim); font-size: 10.5px; }
+    .wk-list { display: flex; flex-direction: column; gap: 7px; }
+    .wk-card {
+      display: flex; align-items: center; gap: 11px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      cursor: pointer;
+      min-width: 0;
+    }
+    .wk-card:hover { border-color: var(--border-2); }
+    .wk-card.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: rgba(255, 107, 44, 0.08); }
+    .wk-icon { width: 38px; height: 38px; border-radius: 11px; background: var(--panel-3); display: grid; place-items: center; font-size: 18px; flex: 0 0 auto; }
+    .wk-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .wk-name { font-size: 13.5px; font-weight: 800; }
+    .wk-desc { font-size: 11px; color: var(--muted); line-height: 1.35; }
+    .wk-meta { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+    .wk-dur { font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .wk-tag { font-size: 10px; color: var(--dim); white-space: nowrap; }
+    .wk-btns { display: flex; gap: 4px; flex: 0 0 auto; }
+    .wk-mini {
+      width: 32px; height: 32px; border-radius: 9px;
+      border: 1px solid var(--border-2);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 12.5px; font-weight: 800; padding: 0;
+      display: grid; place-items: center;
+    }
+    .wk-mini:hover { border-color: var(--accent); }
+    .wk-mini.danger:hover { border-color: var(--bad); color: var(--bad); }
+
+    /* 빌더 */
+    .bld-top { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+    .bld-name-wrap { flex: 1 1 240px; display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; font-weight: 800; color: var(--muted); }
+    .bld-name-wrap input { height: 42px; padding: 0 10px; border-radius: 11px; border: 1px solid var(--border-2); background: var(--input-bg); color: var(--text); font-size: 14px; font-weight: 800; }
+    .bld-summary { font-size: 11px; color: var(--muted); font-weight: 700; padding-bottom: 10px; white-space: nowrap; }
+    .bld-list { display: flex; flex-direction: column; gap: 8px; }
+    .bld-item { border: 1px solid var(--border); border-radius: 13px; background: var(--panel-2); padding: 8px 9px; display: flex; flex-direction: column; gap: 7px; border-left: 4px solid var(--zc, var(--muted)); }
+    .bld-line1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .bld-zone-tag { font-size: 10px; font-weight: 800; color: var(--muted); white-space: nowrap; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); }
+    .bld-btns { display: flex; gap: 3px; margin-left: auto; flex: 0 0 auto; }
+    .bld-in {
+      height: 38px; min-width: 0; width: 100%;
+      padding: 0 7px;
+      border-radius: 9px;
+      border: 1px solid var(--border-2);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 12.5px; font-weight: 700;
+    }
+    .bld-in-name { flex: 1 1 auto; font-weight: 800; }
+    .bld-line2 { display: grid; grid-template-columns: 1.25fr 1fr 0.8fr 0.8fr 0.7fr 0.7fr; gap: 6px; }
+    .bld-f { display: flex; flex-direction: column; gap: 3px; font-size: 9.5px; font-weight: 800; color: var(--dim); min-width: 0; }
+    .bld-actions { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; margin-top: 4px; }
+    .bld-actions .btn { flex: 1 1 160px; }
+
+    /* 설정 */
+    .set-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .set-field { display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; font-weight: 800; color: var(--muted); }
+    .set-field input { height: 46px; padding: 0 8px; border-radius: 11px; border: 1px solid var(--border-2); background: var(--input-bg); color: var(--text); font-size: 16px; font-weight: 800; text-align: center; }
+    .set-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 13px; background: var(--panel-2); }
+    .set-row > div { flex: 1 1 auto; min-width: 0; }
+    .set-row-title { font-size: 12.5px; font-weight: 800; }
+    .set-row-desc { font-size: 10.5px; color: var(--muted); line-height: 1.45; margin-top: 3px; }
+    .switch { width: 52px; height: 30px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--panel-3); position: relative; flex: 0 0 auto; padding: 0; transition: background 0.15s; }
+    .switch-knob { position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: #94a3b8; transition: transform 0.15s, background 0.15s; }
+    .switch.on { background: rgba(34, 197, 94, 0.35); border-color: rgba(34, 197, 94, 0.7); }
+    .switch.on .switch-knob { transform: translateX(22px); background: #22c55e; }
+    .set-actions { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
+    .set-actions .btn { flex: 1 1 180px; }
+
+    /* 기록 요약 */
+    .summary-workout { font-size: 12.5px; font-weight: 800; color: var(--muted); }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .stat-tile { border: 1px solid var(--border); border-radius: 13px; background: var(--panel-2); padding: 9px 10px; min-width: 0; }
+    .stat-label { font-size: 10px; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-value { font-size: 21px; font-weight: 900; margin-top: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .stat-sub { font-size: 9.5px; color: var(--dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .summary-note { font-size: 11px; color: var(--muted); line-height: 1.45; }
+    .summary-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .summary-actions .btn { flex: 1 1 130px; }
+    .summary-hint { font-size: 10px; color: var(--dim); line-height: 1.45; }
+
+    /* ── 모바일 / 좁은 화면 ─────────────────────── */
+    @media (max-width: 760px) {
+      #app { padding: 8px 10px 12px; gap: 7px; }
+      .topbar { flex-wrap: wrap; gap: 7px; }
+      .brand { flex: 1 1 auto; }
+      .workout-btn { order: 3; flex: 1 1 100%; }
+      .brand-sub { display: none; }
+      .brand-mark { width: 34px; height: 34px; font-size: 17px; border-radius: 10px; }
+      .brand-title { font-size: 13px; }
+      .icon-btn { width: 40px; height: 40px; font-size: 17px; border-radius: 11px; }
+      .workout-btn { height: 42px; padding: 0 9px; gap: 7px; }
+      .w-name { font-size: 13px; }
+      .dev-btn { height: 42px; padding: 0 7px; gap: 5px; border-radius: 11px; }
+      .dev-icon { display: none; }
+      .dev-name { font-size: 11px; }
+      .dev-state { display: none; }
+      .device-meta { gap: 5px; font-size: 10.5px; }
+      .ble-log { flex-basis: 100%; white-space: normal; line-height: 1.3; }
+      .timeline-card { padding: 8px 9px 6px; border-radius: 14px; }
+      .tl-meta { font-size: 9.5px; }
+      .zone-legend { font-size: 8.5px; gap: 2px 8px; }
+      .next-banner { font-size: 11px; white-space: normal; line-height: 1.3; min-height: 30px; padding: 4px 8px; }
+      .next-banner.show { font-size: 12px; }
+      .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .hero-guide { grid-column: 1 / -1; }
+      .panel { padding: 9px 10px 10px; border-radius: 14px; }
+      .hero-value { font-size: 31px; letter-spacing: -0.04em; }
+      .hero-value small { font-size: 13px; }
+      .hero-label { font-size: 9.5px; }
+      .hero-label .sub { font-size: 9px; }
+      .hero-note { font-size: 9.5px; }
+      .hero-target .hero-note { white-space: normal; overflow: visible; line-height: 1.3; }
+      #gearTitle { font-size: 21px; }
+      .gear-badge { min-height: 62px; padding: 6px; }
+      .cadence-hint { font-size: 11px; }
+      .controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      #startBtn, #pauseBtn { grid-column: span 2; min-width: 0; }
+      .ctrl { height: 46px; padding: 0 4px; font-size: 13px; border-radius: 12px; }
+      .bias-ctl { grid-column: 1 / -1; margin-left: 0; height: 46px; justify-content: space-between; }
+      .bias-ctl button { flex: 1 1 0; height: 36px; min-width: 0; }
+      #biasVal { flex: 0 0 auto; }
+      .summary-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .sum-cell { padding: 7px 8px 8px; border-radius: 12px; }
+      .sum-label { font-size: 9px; }
+      .sum-val { font-size: 15.5px; }
+      .sum-val.small { font-size: 12px; }
+      .sum-sub { font-size: 8.5px; }
+      .modal-head { padding: 11px 13px; }
+      .modal-body { padding: 11px 13px 14px; }
+      .set-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .set-field input { height: 44px; font-size: 15px; }
+      .bld-line2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .wk-card { flex-wrap: wrap; }
+      .wk-meta { flex-direction: row; align-items: center; gap: 8px; width: 100%; justify-content: flex-start; padding-left: 49px; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 420px) {
+      .dev-name { font-size: 10.5px; }
+      .hero-value { font-size: 28px; }
+      .hero-value small { font-size: 12px; }
+      #gearTitle { font-size: 19px; }
+      .top-actions { gap: 4px; }
+      .icon-btn { width: 38px; height: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">⚡</div>
+        <div class="brand-text">
+          <div class="brand-title">T100 TRAINER</div>
+          <div class="brand-sub">Magene T100 워크아웃 스튜디오</div>
+        </div>
+      </div>
+      <button id="workoutBtn" class="workout-btn" type="button" title="워크아웃 선택" aria-label="워크아웃 선택">
+        <span class="wb-icon" id="wbIcon">🚴</span>
+        <span class="wb-text">
+          <span class="w-name" id="wbName">Z2 평로라 지구력</span>
+          <span class="w-meta" id="wbMeta">60분 · 심박 기준</span>
+        </span>
+        <span class="wb-caret">▾</span>
+      </button>
+      <div class="top-actions">
+        <button id="muteBtn" class="icon-btn" type="button" title="비프음 켜기/끄기" aria-label="비프음 토글">🔊</button>
+        <button id="themeBtn" class="icon-btn" type="button" title="다크/화이트 테마" aria-label="테마 전환">☀️</button>
+        <button id="fsBtn" class="icon-btn" type="button" title="전체화면" aria-label="전체화면">⛶</button>
+        <button id="settingsBtn" class="icon-btn" type="button" title="설정" aria-label="설정">⚙️</button>
+      </div>
+    </header>
+
+    <section class="device-bar" aria-label="블루투스 센서 연결">
+      <button class="dev-btn" id="devTrainer" data-role="trainer" type="button" title="T100 / 로라 블루투스 연결">
+        <span class="dev-dot"></span><span class="dev-icon">🏋️</span>
+        <span class="dev-text"><span class="dev-name">T100 / 로라</span><span class="dev-state">연결 안 됨</span></span>
+      </button>
+      <button class="dev-btn" id="devPower" data-role="power" type="button" title="파워미터(P515/P715) 블루투스 연결">
+        <span class="dev-dot"></span><span class="dev-icon">⚡</span>
+        <span class="dev-text"><span class="dev-name">파워미터</span><span class="dev-state">P515/P715</span></span>
+      </button>
+      <button class="dev-btn" id="devHr" data-role="hr" type="button" title="심박계 블루투스 연결">
+        <span class="dev-dot"></span><span class="dev-icon">❤️</span>
+        <span class="dev-text"><span class="dev-name">심박계</span><span class="dev-state">연결 안 됨</span></span>
+      </button>
+      <button class="dev-btn" id="devCadence" data-role="cadence" type="button" title="케이던스 센서 블루투스 연결">
+        <span class="dev-dot"></span><span class="dev-icon">🔄</span>
+        <span class="dev-text"><span class="dev-name">케이던스</span><span class="dev-state">연결 안 됨</span></span>
+      </button>
+    </section>
+
+    <div class="device-meta">
+      <button id="modeChip" class="mode-chip" type="button" title="모드 설명 · ⚙️ 설정에서 FTMS ERG를 바꿀 수 있어요">🛡️ T100 가이드 모드</button>
+      <button id="demoBtn" class="mini-toggle" type="button" title="센서 없이 파워·심박·케이던스를 시뮬레이션">🧪 실내 데모</button>
+      <button id="ergToggle" class="mini-toggle" type="button" title="FTMS 자동 저항(ERG) 준비 토글 (기본 OFF)">⚡ ERG 자동저항 OFF</button>
+      <span id="bleLog" class="ble-log">센서를 연결하거나 실내 데모로 시작하세요</span>
+    </div>
+
+    <section class="timeline-card">
+      <div class="tl-head">
+        <span class="tl-title" id="tlTitle">워크아웃 타임라인</span>
+        <span class="tl-meta" id="tlMeta">총 60:00 · 계획 TSS 0 · IF 0.00</span>
+      </div>
+      <div id="timelineWrap"><svg id="timelineSvg" role="img" aria-label="워크아웃 구간 컬러 블록 그래프"></svg></div>
+      <div class="zone-legend" id="zoneLegend"></div>
+    </section>
+
+    <div id="nextBanner" class="next-banner idle">▶ 시작 전</div>
+
+    <section class="hero">
+      <div class="panel hero-power">
+        <div class="hero-label">현재 파워 <span class="sub" id="powerSrcTag">3초 평균</span></div>
+        <div class="hero-value"><span id="curPower">--</span><small>W</small></div>
+        <div class="hero-foot">
+          <span id="powerZonePill" class="zone-pill" style="display:none">Z2 지구력</span>
+          <span id="powerMeta" class="hero-note">평균 -- W · -- W/kg</span>
+        </div>
+      </div>
+      <div class="panel hero-target">
+        <div class="hero-label" id="targetLabel">목표</div>
+        <div class="hero-value" id="targetValue">--<small>W</small></div>
+        <div class="hero-note" id="targetSub">워크아웃을 불러오는 중…</div>
+        <div class="seg-bar"><div id="segBarFill"></div></div>
+      </div>
+      <div class="panel hero-guide">
+        <div class="hero-label">기어 가이드 <span class="sub" id="guideBasis">파워 기준</span></div>
+        <div id="gearBadge" class="gear-badge nodata"><span id="gearTitle">센서 대기</span><span id="gearDetail" class="gear-diff">파워미터를 연결하거나 실내 데모를 켜세요</span></div>
+        <div id="cadenceHint" class="cadence-hint">시작하면 케이던스 코칭이 표시돼요</div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="워크아웃 제어">
+      <button id="startBtn" class="ctrl start" type="button">▶ 시작</button>
+      <button id="pauseBtn" class="ctrl pause" type="button" disabled>⏸ 일시정지</button>
+      <button id="prevBtn" class="ctrl" type="button">⏮ 이전</button>
+      <button id="nextBtn" class="ctrl" type="button">다음 ⏭</button>
+      <button id="resetBtn" class="ctrl" type="button">⟲ 초기화</button>
+      <button id="finishBtn" class="ctrl" type="button" disabled>🏁 마치기</button>
+      <div class="bias-ctl" aria-label="강도 조절 바이어스">
+        <button id="biasDown" type="button" title="강도 5% 낮추기">−5%</button>
+        <span id="biasVal">100%</span>
+        <button id="biasUp" type="button" title="강도 5% 올리기">+5%</button>
+      </div>
+    </section>
+
+    <section class="summary-strip" aria-label="실시간 요약">
+      <div class="sum-cell">
+        <div class="sum-label">구간 남은 시간</div>
+        <div class="sum-val" id="sumSegRemain">--:--</div>
+        <div class="sum-sub" id="sumSegSub">구간 --/--</div>
+      </div>
+      <div class="sum-cell">
+        <div class="sum-label">전체 경과 / 남은 시간</div>
+        <div class="sum-val" id="sumTotal">00:00</div>
+        <div class="sum-sub" id="sumTotalSub">전체 --:-- · 남음 --:--</div>
+      </div>
+      <div class="sum-cell">
+        <div class="sum-label">심박 (평균 · %MHR)</div>
+        <div class="sum-val" id="sumHr">-- bpm</div>
+        <div class="sum-sub" id="sumHrSub">평균 -- · --% MHR</div>
+      </div>
+      <div class="sum-cell">
+        <div class="sum-label">케이던스</div>
+        <div class="sum-val" id="sumCad">-- rpm</div>
+        <div class="sum-sub" id="sumCadSub">평균 -- · 최고 --</div>
+      </div>
+      <div class="sum-cell">
+        <div class="sum-label">칼로리</div>
+        <div class="sum-val" id="sumKcal">0 kcal</div>
+        <div class="sum-sub" id="sumKcalSub">평균 -- W · -- W/kg</div>
+      </div>
+      <div class="sum-cell">
+        <div class="sum-label">예상 TSS / IF</div>
+        <div class="sum-val small"><span id="sumTss">TSS 0</span> <span id="sumIf">· IF 0.00</span></div>
+        <div class="sum-sub" id="sumTssSub">계획 TSS 0 · IF 0.00</div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 워크아웃 선택 / 빌더 -->
+  <div id="workoutModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="workoutModalTitle">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div class="modal-title" id="workoutModalTitle">🏋️ 워크아웃 선택</div>
+        <button class="modal-close" type="button" data-close="workoutModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="wkListView">
+          <div class="wk-actions">
+            <label class="btn ghost file-btn">📄 .zwo 불러오기<input type="file" id="zwoFileInput" accept=".zwo,.xml,text/xml,application/xml" hidden /></label>
+            <button id="newCustomBtn" class="btn ghost" type="button">＋ 직접 만들기</button>
+          </div>
+          <div class="list-title" style="margin-top:10px;">기본 워크아웃 <span id="builtinBasis">FTP 180W · 최대심박 174bpm 기준 자동 계산</span></div>
+          <div id="builtinList" class="wk-list"></div>
+          <div class="list-title" id="customListTitle" style="display:none; margin-top:8px;">내 워크아웃 <span>.zwo로 불러왔거나 직접 만든 워크아웃</span></div>
+          <div id="customList" class="wk-list" style="margin-top:6px;"></div>
+        </div>
+        <div id="wkBuilderView" style="display:none;">
+          <div class="bld-top">
+            <label class="bld-name-wrap">워크아웃 이름<input id="bldName" type="text" maxlength="40" placeholder="예: 내 주말 Z2" /></label>
+            <div class="bld-summary" id="bldSummary">총 0:00 · 예상 TSS 0</div>
+          </div>
+          <div id="bldList" class="bld-list"></div>
+          <button id="bldAddBtn" class="btn ghost" type="button" style="margin-top:8px; width:100%;">＋ 구간 추가</button>
+          <div class="bld-actions" style="margin-top:10px;">
+            <button id="bldCancelBtn" class="btn ghost" type="button">← 목록으로</button>
+            <button id="bldSaveBtn" class="btn primary" type="button">💾 저장하고 이 워크아웃 선택</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 설정 -->
+  <div id="settingsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="settingsModalTitle">⚙️ 설정</div>
+        <button class="modal-close" type="button" data-close="settingsModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="set-grid">
+          <label class="set-field">FTP (W)<input id="setFtp" type="number" min="50" max="600" step="1" inputmode="numeric" /></label>
+          <label class="set-field">최대 심박 (bpm)<input id="setMhr" type="number" min="100" max="230" step="1" inputmode="numeric" /></label>
+          <label class="set-field">체중 (kg)<input id="setWeight" type="number" min="30" max="200" step="0.5" inputmode="decimal" /></label>
+        </div>
+        <div class="set-row">
+          <div>
+            <div class="set-row-title">⚡ FTMS ERG 자동 저항</div>
+            <div class="set-row-desc">기본 OFF — 마진 T100은 고정 저항(세미 스마트)이라 자동 저항이 없어요. 켜면 FTMS Control Point(0x2AD9)로 Request Control + Set Target Power를 보내고, 지원하지 않는 기기면 <b>T100 기어 가이드 모드</b>로 자동 전환해 에러 없이 계속 작동합니다.</div>
+          </div>
+          <button id="setErgToggle" class="switch" type="button" role="switch" aria-checked="false" aria-label="FTMS ERG 자동 저항"><span class="switch-knob"></span></button>
+        </div>
+        <div class="set-row">
+          <div>
+            <div class="set-row-title">🔊 카운트다운 비프음</div>
+            <div class="set-row-desc">다음 구간 전환 3·2·1초 전에 Web Audio 비프음으로 알려줘요.</div>
+          </div>
+          <button id="setMuteToggle" class="switch" type="button" role="switch" aria-checked="true" aria-label="비프음 켜기"><span class="switch-knob"></span></button>
+        </div>
+        <div class="set-actions">
+          <button id="setResetProfileBtn" class="btn ghost" type="button">기본값으로 (180W · 174bpm · 62kg)</button>
+          <button id="setSaveBtn" class="btn primary" type="button">저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 완료 요약 -->
+  <div id="summaryModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="summaryTitle">🏁 워크아웃 완료!</div>
+        <button class="modal-close" type="button" data-close="summaryModal" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="summary-workout" id="summaryWorkout">워크아웃</div>
+        <div class="stats-grid" id="summaryStats"></div>
+        <div class="summary-note" id="summaryNote"></div>
+        <div class="summary-actions">
+          <button id="dlGpxBtn" class="btn ghost" type="button">⬇ GPX 다운로드</button>
+          <button id="dlTcxBtn" class="btn ghost" type="button">⬇ TCX 다운로드</button>
+          <button class="btn primary" type="button" data-close="summaryModal">닫기</button>
+        </div>
+        <div class="summary-hint">스트라바 앱/웹 → 업로드 → 파일 선택에서 내려받은 GPX 또는 TCX를 고르면 실내 라이딩 기록으로 올라갑니다.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    /* ══════════════════════════════════════════════════════════════
+       1. 상수 · 프로필 · 존 정의
+       ══════════════════════════════════════════════════════════════ */
+    const DEFAULT_PROFILE = { ftp: 180, mhr: 174, weight: 62 };
+    const LS = {
+      profile: 'trainer_profile_v1',
+      theme: 'trainer_theme_v1',
+      ble: 'trainer_ble_v1',
+      custom: 'trainer_custom_v1',
+      selected: 'trainer_selected_v1',
+      mute: 'trainer_mute_v1',
+      erg: 'trainer_erg_v1',
+      bias: 'trainer_bias_v1'
+    };
+
+    // Z1 회색 · Z2 블루 · Z3 그린 · Z4 옐로 · Z5 오렌지 · Z6 레드 · Z7 마젠타
+    const ZONE_COLORS_DARK = { z1: '#94a3b8', z2: '#3b82f6', z3: '#22c55e', z4: '#eab308', z5: '#f97316', z6: '#ef4444', z7: '#d946ef' };
+    const ZONE_COLORS_LIGHT = { z1: '#94a3b8', z2: '#2563eb', z3: '#16a34a', z4: '#ca8a04', z5: '#ea580c', z6: '#dc2626', z7: '#c026d3' };
+    const ZONE_NAMES = { 1: '회복', 2: '지구력', 3: '템포', 4: '역치', 5: 'VO2max', 6: '무산소', 7: '신경근' };
+    const FTP_ZONE_PRESETS = { 1: [40, 55], 2: [56, 75], 3: [76, 90], 4: [91, 105], 5: [106, 120], 6: [121, 150], 7: [151, 175] };
+    const HR_ZONE_PRESETS = { 1: [50, 59], 2: [60, 70], 3: [71, 80], 4: [81, 90], 5: [91, 100], 6: [101, 110], 7: [111, 120] };
+
+    /* ══════════════════════════════════════════════════════════════
+       2. 순수 코어 로직 (QuickJS 단위 테스트 대상)
+       ══════════════════════════════════════════════════════════════ */
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+    function formatTime(sec) {
+      let s = Math.max(0, Math.floor(Number(sec) || 0));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+      return h > 0 ? h + ':' + pad2(m) + ':' + pad2(ss) : pad2(m) + ':' + pad2(ss);
+    }
+    function formatDurationShort(sec) {
+      const s = Math.max(0, Math.round(Number(sec) || 0));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+      if (h > 0) return m ? h + '시간 ' + m + '분' : h + '시간';
+      if (m > 0) return ss ? m + '분 ' + ss + '초' : m + '분';
+      return ss + '초';
+    }
+    function fmtPct(p) {
+      const r = Math.round(Number(p) * 10) / 10;
+      return (Math.abs(r - Math.round(r)) < 0.001) ? String(Math.round(r)) : String(r);
+    }
+    function escapeXml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+    }
+    function escapeAttr(s) { return escapeXml(s).replace(/\n/g, ' '); }
+    function decodeXmlEntities(s) {
+      return String(s == null ? '' : s)
+        .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+        .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(parseInt(d, 10)))
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+    }
+
+    function normalizeProfile(p) {
+      const o = p && typeof p === 'object' ? p : {};
+      const ftp = Number(o.ftp), mhr = Number(o.mhr), weight = Number(o.weight);
+      return {
+        ftp: isFinite(ftp) && ftp > 0 ? clamp(Math.round(ftp), 50, 600) : DEFAULT_PROFILE.ftp,
+        mhr: isFinite(mhr) && mhr > 0 ? clamp(Math.round(mhr), 100, 230) : DEFAULT_PROFILE.mhr,
+        weight: isFinite(weight) && weight > 0 ? clamp(Math.round(weight * 10) / 10, 30, 200) : DEFAULT_PROFILE.weight
+      };
+    }
+    function adjustBias(current, delta) {
+      const c = isFinite(Number(current)) ? Number(current) : 100;
+      const n = Math.round((c + Number(delta || 0)) / 5) * 5;
+      return clamp(n, 50, 150);
+    }
+
+    function zoneForPct(pct, metric) {
+      const p = Number(pct);
+      if (!isFinite(p)) return 1;
+      if (metric === 'hr') {
+        if (p <= 59) return 1;
+        if (p <= 70) return 2;
+        if (p <= 80) return 3;
+        if (p <= 90) return 4;
+        if (p <= 100) return 5;
+        if (p <= 110) return 6;
+        return 7;
+      }
+      if (p <= 55) return 1;
+      if (p <= 75) return 2;
+      if (p <= 90) return 3;
+      if (p <= 105) return 4;
+      if (p <= 120) return 5;
+      if (p <= 150) return 6;
+      return 7;
+    }
+    function zoneName(id) { return ZONE_NAMES[id] || '구간'; }
+    function zoneColor(zoneId, theme) {
+      const table = theme === 'light' ? ZONE_COLORS_LIGHT : ZONE_COLORS_DARK;
+      return table['z' + zoneId] || table.z1;
+    }
+    function zoneColorsForTheme(theme) { return theme === 'light' ? ZONE_COLORS_LIGHT : ZONE_COLORS_DARK; }
+
+    /* ── 워크아웃 타임라인 ── */
+    function buildTimeline(blocks) {
+      const out = [];
+      let t = 0;
+      for (const b of (blocks || [])) {
+        if (!b) continue;
+        const dur = Math.round(Number(b.dur) || 0);
+        if (!(dur > 0)) continue;
+        const metric = b.metric === 'hr' ? 'hr' : (b.metric === 'free' || b.type === 'free') ? 'free' : 'ftp';
+        const type = metric === 'free' ? 'free' : (b.type === 'ramp' ? 'ramp' : 'steady');
+        const block = {
+          name: b.name || '', type, dur, metric,
+          lo: metric === 'free' ? null : Number(b.lo) || 0,
+          hi: metric === 'free' ? null : (b.hi != null ? Number(b.hi) : Number(b.lo)) || 0,
+          start: t, end: t + dur
+        };
+        out.push(block);
+        t += dur;
+      }
+      out.total = t;
+      return out;
+    }
+
+    function locateAt(timeline, t) {
+      if (!timeline || !timeline.length) return { index: 0, block: null, elapsedInBlock: 0, remaining: 0, progress: 0, total: 0 };
+      const total = timeline[timeline.length - 1].end;
+      const tt = clamp(Number(t) || 0, 0, total);
+      let index = 0;
+      for (let i = 0; i < timeline.length; i++) {
+        if (tt < timeline[i].end || i === timeline.length - 1) { index = i; break; }
+      }
+      const block = timeline[index];
+      const elapsedInBlock = clamp(tt - block.start, 0, block.dur);
+      return {
+        index, block, elapsedInBlock,
+        remaining: Math.max(0, block.end - tt),
+        progress: block.dur > 0 ? elapsedInBlock / block.dur : 1,
+        total
+      };
+    }
+
+    function computeBlockTarget(block, tInBlock, profile, bias) {
+      const prof = normalizeProfile(profile);
+      const b = (bias == null ? 100 : Number(bias) || 100) / 100;
+      if (!block) return { metric: 'free', unit: '', lo: null, hi: null, cur: null, pctLo: null, pctHi: null, text: '자유 페이스', zone: 1 };
+      const metric = block.metric || 'ftp';
+      if (metric === 'free' || block.type === 'free') {
+        return { metric: 'free', unit: '', lo: null, hi: null, cur: null, pctLo: null, pctHi: null, text: '자유 페이스', zone: 1 };
+      }
+      const base = metric === 'hr' ? prof.mhr : prof.ftp;
+      const unit = metric === 'hr' ? 'bpm' : 'W';
+      const pLo = Math.max(0, (Number(block.lo) || 0) * b);
+      const pHi = Math.max(0, (Number(block.hi != null ? block.hi : block.lo) || 0) * b);
+      const conv = (pct) => Math.round(base * pct / 100);
+      if (block.type === 'ramp') {
+        const p = block.dur > 0 ? clamp((Number(tInBlock) || 0) / block.dur, 0, 1) : 1;
+        const pct = pLo + (pHi - pLo) * p;
+        const cur = conv(pct);
+        return { metric, unit, lo: cur, hi: cur, cur, pctLo: pLo, pctHi: pHi, text: cur + ' ' + unit, zone: zoneForPct(pct, metric) };
+      }
+      const loPct = Math.min(pLo, pHi), hiPct = Math.max(pLo, pHi);
+      const lo = conv(loPct), hi = conv(hiPct);
+      const mid = (loPct + hiPct) / 2;
+      return {
+        metric, unit, lo, hi, cur: Math.round((lo + hi) / 2),
+        pctLo: loPct, pctHi: hiPct,
+        text: lo === hi ? lo + ' ' + unit : lo + '~' + hi + ' ' + unit,
+        zone: zoneForPct(mid, metric)
+      };
+    }
+
+    function blockPreview(block, profile, bias) {
+      if (!block) return '';
+      const t = computeBlockTarget(block, 0, profile, bias);
+      let targetText = '';
+      if (t.metric !== 'free') {
+        if (block.type === 'ramp') {
+          const prof = normalizeProfile(profile);
+          const b = (bias == null ? 100 : Number(bias) || 100) / 100;
+          const base = t.metric === 'hr' ? prof.mhr : prof.ftp;
+          const a = Math.round(base * (Number(block.lo) || 0) * b / 100);
+          const z = Math.round(base * (Number(block.hi != null ? block.hi : block.lo) || 0) * b / 100);
+          targetText = a + '→' + z + ' ' + t.unit;
+        } else {
+          targetText = t.text;
+        }
+      }
+      const parts = [block.name || '구간'];
+      if (targetText) parts.push(targetText);
+      parts.push('(' + formatDurationShort(block.dur) + ')');
+      return parts.join(' ');
+    }
+
+    function computeCadenceHint(cadence, running) {
+      if (!running) return { state: 'idle', text: '시작하면 케이던스 코칭이 표시돼요' };
+      const c = Number(cadence);
+      if (!isFinite(c) || c <= 0) return { state: 'zero', text: '페달을 돌려요 · 케이던스 80~95 rpm 유지' };
+      const r = Math.round(c);
+      if (r < 78) return { state: 'low', text: '케이던스 올려요 (' + r + ' → 80~95 rpm)' };
+      if (r > 102) return { state: 'high', text: '케이던스 낮춰요 (' + r + ' → 80~95 rpm)' };
+      return { state: 'ok', text: '케이던스 ' + r + ' rpm · 리듬 좋아요' };
+    }
+
+    function computeGearGuide(opts) {
+      const o = opts || {};
+      const target = o.target || null;
+      const cadenceHint = computeCadenceHint(o.cadence, o.running);
+      let guide;
+      if (!target || target.metric === 'free') {
+        guide = { state: 'free', diff: 0, unit: '', title: '자유 페이스', detail: '페이스는 편하게 · 케이던스만 리듬 있게 유지하세요' };
+      } else if (o.ergActive) {
+        guide = { state: 'erg', diff: 0, unit: target.unit, title: 'ERG 자동 저항', detail: 'FTMS가 목표 ' + target.text + '를 자동 제어 중' };
+      } else if (target.metric === 'hr') {
+        const has = o.hasHr !== false && o.curHr != null && Number(o.curHr) > 0;
+        if (!has) {
+          guide = { state: 'nodata', diff: 0, unit: 'bpm', title: '심박 데이터 없음', detail: '심박계를 연결하거나 실내 데모를 켜세요' };
+        } else {
+          const hr = Math.round(Number(o.curHr));
+          let lo = target.lo, hi = target.hi;
+          let tLo = lo, tHi = hi;
+          if (lo === hi) { tLo = lo - 2; tHi = hi + 2; }
+          if (hr < tLo) guide = { state: 'up', diff: tLo - hr, unit: 'bpm', title: '▲ 기어 올리기 (+' + (tLo - hr) + ' bpm)', detail: '목표 ' + lo + '~' + hi + ' bpm · 심박이 낮아요. 기어를 한 단 올려보세요' };
+          else if (hr > tHi) guide = { state: 'down', diff: hr - tHi, unit: 'bpm', title: '▼ 기어 내리기 (-' + (hr - tHi) + ' bpm)', detail: '목표 ' + lo + '~' + hi + ' bpm · 심박이 높아요. 기어를 한 단 내리세요' };
+          else guide = { state: 'in', diff: 0, unit: 'bpm', title: '✔ IN ZONE! 딱 좋아요', detail: '심박 ' + lo + '~' + hi + ' bpm 안에 있어요' };
+        }
+      } else {
+        const has = o.hasPower !== false && o.curPower != null;
+        if (!has) {
+          guide = { state: 'nodata', diff: 0, unit: 'W', title: '파워 데이터 없음', detail: '파워미터·T100을 연결하거나 실내 데모를 켜세요' };
+        } else {
+          const p = Math.round(Number(o.curPower));
+          const lo = target.lo, hi = target.hi;
+          let tLo = lo, tHi = hi;
+          if (lo === hi) { const tol = Math.max(4, Math.round(lo * 0.03)); tLo = lo - tol; tHi = hi + tol; }
+          const rangeTxt = lo === hi ? lo : lo + '~' + hi;
+          if (p < tLo) guide = { state: 'up', diff: tLo - p, unit: 'W', title: '▲ 기어 올리기 (+' + (tLo - p) + ' W)', detail: '목표 ' + rangeTxt + ' W · 기어를 한 단 올려보세요' };
+          else if (p > tHi) guide = { state: 'down', diff: p - tHi, unit: 'W', title: '▼ 기어 내리기 (-' + (p - tHi) + ' W)', detail: '목표 ' + rangeTxt + ' W · 기어를 한 단 내리세요' };
+          else guide = { state: 'in', diff: 0, unit: 'W', title: '✔ IN ZONE! 딱 좋아요', detail: '목표 ' + rangeTxt + ' W 안에 있어요' };
+        }
+      }
+      guide.cadenceHint = cadenceHint;
+      return guide;
+    }
+
+    function getNextBanner(timeline, t, profile, bias) {
+      if (!timeline || !timeline.length) return { visible: false, sec: 0, kind: 'none', text: '' };
+      const loc = locateAt(timeline, t);
+      const remain = loc.block.end - (Number(t) || 0);
+      const isLast = loc.index === timeline.length - 1;
+      const sec = Math.max(0, Math.ceil(remain));
+      if (remain > 0 && remain <= 15) {
+        if (isLast) return { visible: true, sec, kind: 'finish', text: '🏁 ' + sec + '초 뒤 워크아웃 완료!' };
+        return { visible: true, sec, kind: 'next', text: '⏱ ' + sec + '초 뒤 · ' + blockPreview(timeline[loc.index + 1], profile, bias) };
+      }
+      if (remain <= 0) return { visible: false, sec: 0, kind: 'none', text: '' };
+      if (isLast) return { visible: false, sec, kind: 'idle', text: '마지막 구간 · ' + blockPreview(loc.block, profile, bias) };
+      return { visible: false, sec, kind: 'idle', text: '다음 구간 · ' + blockPreview(timeline[loc.index + 1], profile, bias) };
+    }
+
+    function nextSkipTarget(timeline, elapsed) {
+      if (!timeline || !timeline.length) return 0;
+      const loc = locateAt(timeline, elapsed);
+      if (loc.index >= timeline.length - 1) return timeline[timeline.length - 1].end;
+      return loc.block.end;
+    }
+    function prevTarget(timeline, elapsed) {
+      if (!timeline || !timeline.length) return 0;
+      const loc = locateAt(timeline, elapsed);
+      if (loc.elapsedInBlock > 3) return loc.block.start;
+      if (loc.index > 0) return timeline[loc.index - 1].start;
+      return 0;
+    }
+
+    function workoutMetricTag(blocks) {
+      const set = {};
+      for (const b of (blocks || [])) set[b.metric || 'ftp'] = true;
+      const keys = Object.keys(set);
+      if (keys.length === 0) return '파워 기준';
+      if (keys.length === 1) return keys[0] === 'hr' ? '심박 기준' : keys[0] === 'free' ? '자유 페이스' : '파워 기준';
+      return '혼합 기준';
+    }
+
+    /* ── 계획 / 세션 통계 ── */
+    function planWorkoutStats(blocks, profile) {
+      const prof = normalizeProfile(profile);
+      let dur = 0, tss = 0;
+      for (const b of (blocks || [])) {
+        const d = Math.round(Number(b.dur) || 0);
+        if (!(d > 0)) continue;
+        dur += d;
+        const metric = b.metric || 'ftp';
+        let ifv;
+        if (metric === 'free') ifv = 0.65;
+        else if (metric === 'hr') {
+          const mid = ((Number(b.lo) || 0) + (Number(b.hi != null ? b.hi : b.lo) || 0)) / 2;
+          ifv = Math.max(0.35, (mid - 25) / 70);
+        } else {
+          const mid = ((Number(b.lo) || 0) + (Number(b.hi != null ? b.hi : b.lo) || 0)) / 2;
+          ifv = mid / 100;
+        }
+        tss += (d / 3600) * ifv * ifv * 100;
+      }
+      const hours = dur / 3600;
+      return {
+        duration: dur,
+        tss: Math.round(tss * 10) / 10,
+        ifFactor: hours > 0 ? Math.sqrt((tss / 100) / hours) : 0,
+        ftp: prof.ftp, mhr: prof.mhr
+      };
+    }
+
+    function computeStats(samples, profile) {
+      const list = Array.isArray(samples) ? samples : [];
+      const prof = normalizeProfile(profile);
+      const ftp = prof.ftp, mhr = prof.mhr;
+      let sumP = 0, pn = 0, maxPower = 0;
+      let sumHr = 0, hrn = 0, maxHr = 0;
+      let sumCad = 0, cadn = 0, maxCad = 0, inZone = 0;
+      for (const s of list) {
+        if (!s) continue;
+        if (s.p != null && isFinite(s.p)) { const p = Number(s.p); sumP += p; pn++; if (p > maxPower) maxPower = p; }
+        if (s.hr != null && isFinite(s.hr) && s.hr > 0) { const h = Number(s.hr); sumHr += h; hrn++; if (h > maxHr) maxHr = h; }
+        if (s.cad != null && isFinite(s.cad) && s.cad > 0) { const c = Number(s.cad); sumCad += c; cadn++; if (c > maxCad) maxCad = c; }
+        if (s.inZone) inZone++;
+      }
+      let np = 0;
+      if (pn > 0) {
+        const pows = list.map((s) => (s && s.p != null && isFinite(s.p)) ? Math.max(0, Number(s.p)) : 0);
+        let sum4 = 0;
+        for (let i = 0; i < pows.length; i++) {
+          let win = 0, cnt = 0;
+          for (let j = Math.max(0, i - 29); j <= i; j++) { win += pows[j]; cnt++; }
+          const a = win / cnt;
+          sum4 += a * a * a * a;
+        }
+        np = Math.pow(sum4 / pows.length, 0.25);
+      }
+      const durationSec = list.length;
+      const avgPower = pn > 0 ? sumP / pn : 0;
+      const avgHr = hrn > 0 ? sumHr / hrn : 0;
+      const avgCad = cadn > 0 ? sumCad / cadn : 0;
+      const ifFactor = np / ftp;
+      const tss = durationSec > 0 ? (durationSec * np * ifFactor) / (ftp * 3600) * 100 : 0;
+      const kcal = Math.round(sumP / 1000); // 1Hz 샘플: ΣW = J → kJ, 1 kJ 기계적 일 ≈ 1 kcal 인체 소모
+      return {
+        durationSec, powerSamples: pn, hrSamples: hrn, cadSamples: cadn,
+        avgPower, maxPower, np, ifFactor, tss, kcal,
+        avgHr, maxHr, avgHrPct: avgHr > 0 ? (avgHr / mhr) * 100 : 0,
+        avgCad, maxCad,
+        inZonePct: durationSec > 0 ? (inZone / durationSec) * 100 : 0
+      };
+    }
+
+    /* ── 가상 속도 / GPX / TCX ── */
+    function estimateSpeedKmh(power, weightKg) {
+      const p = Math.max(0, Number(power) || 0);
+      if (p <= 0) return 0;
+      const mass = (Number(weightKg) || 62) + 8; // 자전거 무게 포함
+      const a = 0.005 * mass * 9.81;
+      const b = 0.5 * 1.225 * 0.32;
+      let v = Math.cbrt(p / b) || 1;
+      for (let i = 0; i < 12; i++) {
+        const f = a * v + b * v * v * v - p;
+        const df = a + 3 * b * v * v;
+        v -= f / df;
+        if (!(v > 0)) { v = 0.01; }
+      }
+      return v * 3.6;
+    }
+
+    const INDOOR_LAT = '37.566500';
+    const INDOOR_LON = '126.978000';
+
+    function buildGpxString(samples, opts) {
+      if (!Array.isArray(samples) || !samples.length) return '';
+      const o = opts || {};
+      const startMs = Number(o.startMs) || Date.now();
+      const name = o.name || 'T100 Trainer Workout';
+      const pts = samples.map((s) => {
+        const time = new Date(startMs + (Number(s.t) || 0) * 1000).toISOString();
+        const exts = [];
+        if (s.p != null && isFinite(s.p)) exts.push('<power>' + Math.round(s.p) + '</power>');
+        const tpx = [];
+        if (s.hr != null && s.hr > 0) tpx.push('<gpxtpx:hr>' + Math.round(s.hr) + '</gpxtpx:hr>');
+        if (s.cad != null && s.cad > 0) tpx.push('<gpxtpx:cad>' + Math.round(s.cad) + '</gpxtpx:cad>');
+        if (tpx.length) exts.push('<gpxtpx:TrackPointExtension>' + tpx.join('') + '</gpxtpx:TrackPointExtension>');
+        const extBlock = exts.length ? '<extensions>' + exts.join('') + '</extensions>' : '';
+        return '<trkpt lat="' + INDOOR_LAT + '" lon="' + INDOOR_LON + '"><time>' + time + '</time>' + extBlock + '</trkpt>';
+      }).join('\n      ');
+      return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<gpx version="1.1" creator="T100 Trainer" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1">\n' +
+        '  <metadata>\n    <name>' + escapeXml(name) + '</name>\n    <time>' + new Date(startMs).toISOString() + '</time>\n  </metadata>\n' +
+        '  <trk>\n    <name>' + escapeXml(name) + '</name>\n    <type>cycling</type>\n    <trkseg>\n      ' + pts + '\n    </trkseg>\n  </trk>\n</gpx>\n';
+    }
+
+    function buildTcxString(samples, opts) {
+      if (!Array.isArray(samples) || !samples.length) return '';
+      const o = opts || {};
+      const startMs = Number(o.startMs) || Date.now();
+      const weight = Number(o.weightKg) || DEFAULT_PROFILE.weight;
+      const name = o.name || 'T100 Trainer Workout';
+      let distM = 0;
+      let sumP = 0;
+      const tps = samples.map((s) => {
+        const timeMs = startMs + (Number(s.t) || 0) * 1000;
+        const time = new Date(timeMs).toISOString();
+        const p = (s.p != null && isFinite(s.p)) ? Math.max(0, Number(s.p)) : 0;
+        sumP += p;
+        const speedMs = estimateSpeedKmh(p, weight) / 3.6;
+        distM += speedMs; // 1초 샘플 간 거리
+        const hr = (s.hr != null && s.hr > 0) ? '<HeartRateBpm xsi:type="HeartRateInBeatsPerMinute_t"><Value>' + Math.round(s.hr) + '</Value></HeartRateBpm>' : '';
+        const cad = (s.cad != null && s.cad > 0) ? '<Cadence>' + Math.round(s.cad) + '</Cadence>' : '';
+        const parts = [
+          '<Time>' + time + '</Time>',
+          '<Position><LatitudeDegrees>37.5665</LatitudeDegrees><LongitudeDegrees>126.978</LongitudeDegrees></Position>',
+          '<AltitudeMeters>0</AltitudeMeters>',
+          '<DistanceMeters>' + distM.toFixed(1) + '</DistanceMeters>',
+          hr, cad,
+          '<Extensions><TPX xmlns="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Speed>' + speedMs.toFixed(2) + '</Speed><Watts>' + Math.round(p) + '</Watts></TPX></Extensions>'
+        ].filter(Boolean);
+        return '<Trackpoint>' + parts.join('') + '</Trackpoint>';
+      }).join('\n          ');
+      const totalTime = samples.length;
+      const kcal = Math.round(sumP / 1000);
+      const isoStart = new Date(startMs).toISOString();
+      return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n' +
+        '  <Author><Name>T100 Trainer</Name></Author>\n' +
+        '  <Activities>\n    <Activity Sport="Biking">\n      <Id>' + isoStart + '</Id>\n      <Lap StartTime="' + isoStart + '">\n' +
+        '        <TotalTimeSeconds>' + totalTime + '</TotalTimeSeconds>\n' +
+        '        <DistanceMeters>' + distM.toFixed(1) + '</DistanceMeters>\n' +
+        '        <Calories>' + kcal + '</Calories>\n' +
+        '        <Intensity>Active</Intensity>\n' +
+        '        <TriggerMethod>Manual</TriggerMethod>\n' +
+        '        <Track>\n          ' + tps + '\n        </Track>\n' +
+        '        <Notes>' + escapeXml(name) + '</Notes>\n' +
+        '      </Lap>\n    </Activity>\n  </Activities>\n</TrainingCenterDatabase>\n';
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       3. 기본 워크아웃 6종
+       ══════════════════════════════════════════════════════════════ */
+    function blk(name, dur, lo, hi, metric) {
+      return { name, dur, lo, hi: hi == null ? lo : hi, metric: metric || 'ftp', type: 'steady' };
+    }
+    function ramp(name, dur, lo, hi, metric) {
+      return { name, dur, lo, hi, metric: metric || 'ftp', type: 'ramp' };
+    }
+    function freeBlk(name, dur) {
+      return { name, dur, lo: null, hi: null, metric: 'free', type: 'free' };
+    }
+    function repeatBlocks(items) {
+      let out = [];
+      for (const it of items) out = out.concat(it);
+      return out;
+    }
+
+    const BUILTIN_DEFS = [
+      {
+        id: 'z2-60', name: 'Z2 평로라 지구력', icon: '🚴',
+        desc: '심박 60~70% MHR 기준 · 유산소 베이스 60분. T100 고정 저항에서 기어와 케이던스로 심박을 맞춰요.',
+        blocks: () => [
+          ramp('웜업', 300, 50, 60, 'hr'),
+          blk('Z2 지구력', 3000, 60, 70, 'hr'),
+          ramp('쿨다운', 300, 65, 52, 'hr')
+        ]
+      },
+      {
+        id: 'z2-120', name: 'Z2 2시간 지구력', icon: '⏱️',
+        desc: '심박 60~70% MHR 기준 · 주말 장거리 베이스 2시간. 일정한 기어와 케이던스로 심박을 유지해요.',
+        blocks: () => [
+          ramp('웜업', 300, 50, 60, 'hr'),
+          blk('Z2 지구력', 6600, 60, 70, 'hr'),
+          ramp('쿨다운', 300, 65, 50, 'hr')
+        ]
+      },
+      {
+        id: 'sst-2x20', name: '토요 SST', icon: '🔥',
+        desc: '2×20분 · 88~94% FTP (158~169W) · 역치 아래 템포 스윗스팟.',
+        blocks: () => [
+          ramp('웜업', 600, 45, 70, 'ftp'),
+          blk('Z2', 300, 65, 65, 'ftp'),
+          blk('SST #1', 1200, 88, 94, 'ftp'),
+          blk('회복', 300, 55, 55, 'ftp'),
+          blk('SST #2', 1200, 88, 94, 'ftp'),
+          ramp('쿨다운', 600, 60, 40, 'ftp')
+        ]
+      },
+      {
+        id: 'vo2-30-30', name: '30/30 VO2max 인터벌', icon: '⚡',
+        desc: '2세트×8회 · 30초 120% FTP (216W) / 30초 회복 50%. 세트 사이 4분 회복.',
+        blocks: () => {
+          const set = () => {
+            const arr = [];
+            for (let r = 1; r <= 8; r++) {
+              arr.push(blk('VO2 30초 ' + r + '/8', 30, 120, 120, 'ftp'));
+              arr.push(blk('회복 30초 ' + r + '/8', 30, 50, 50, 'ftp'));
+            }
+            return arr;
+          };
+          return [].concat(
+            [ramp('웜업', 720, 45, 72, 'ftp')],
+            set(),
+            [blk('세트 휴식', 240, 65, 65, 'ftp')],
+            set(),
+            [ramp('쿨다운', 480, 60, 40, 'ftp')]
+          );
+        }
+      },
+      {
+        id: 'threshold-3x10', name: '역치 크루즈', icon: '🎯',
+        desc: '3×10분 · 95~100% FTP (171~180W) · 역치 지속력.',
+        blocks: () => [
+          ramp('웜업', 600, 45, 70, 'ftp'),
+          blk('Z2', 300, 65, 65, 'ftp'),
+          blk('역치 #1', 600, 95, 100, 'ftp'),
+          blk('회복', 300, 55, 55, 'ftp'),
+          blk('역치 #2', 600, 95, 100, 'ftp'),
+          blk('회복', 300, 55, 55, 'ftp'),
+          blk('역치 #3', 600, 95, 100, 'ftp'),
+          ramp('쿨다운', 480, 60, 40, 'ftp')
+        ]
+      },
+      {
+        id: 'daily-20', name: '짧은 20분 데일리 부스터', icon: '💨',
+        desc: '바쁜 날용 · 웜업 4분 + 템포 8분 (80~85%) + 20초 스프린트 4회 + 쿨다운 4분.',
+        blocks: () => {
+          const sprints = [];
+          for (let r = 1; r <= 4; r++) {
+            sprints.push(blk('스프린트 ' + r + '/4', 20, 150, 150, 'ftp'));
+            sprints.push(blk('회복', 40, 50, 50, 'ftp'));
+          }
+          return [].concat(
+            [ramp('웜업', 240, 45, 70, 'ftp')],
+            [blk('템포', 480, 80, 85, 'ftp')],
+            sprints,
+            [ramp('쿨다운', 240, 55, 40, 'ftp')]
+          );
+        }
+      }
+    ];
+
+    function builtinWorkouts() {
+      return BUILTIN_DEFS.map((d) => ({
+        id: d.id, name: d.name, icon: d.icon, desc: d.desc,
+        source: 'builtin', blocks: d.blocks()
+      }));
+    }
+    function findBuiltinById(id) {
+      return builtinWorkouts().find((w) => w.id === id) || null;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       4. .zwo (Zwift Workout XML) 파서
+       ══════════════════════════════════════════════════════════════ */
+    function normalizeZwoPower(raw, fallbackPct) {
+      if (raw == null || raw === '') return fallbackPct;
+      let v = parseFloat(String(raw).replace(',', '.'));
+      if (!isFinite(v)) return fallbackPct;
+      if (v <= 2.5) v = v * 100; // 0.88 → 88%, 1.2 → 120%
+      v = Math.round(v * 10) / 10;
+      return clamp(v, 0, 300);
+    }
+
+    function parseZwoAttrs(attrStr) {
+      const attrs = {};
+      const re = /([A-Za-z_][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+      let m;
+      while ((m = re.exec(attrStr || ''))) {
+        attrs[m[1].toLowerCase()] = m[2] != null ? m[2] : m[3];
+      }
+      return attrs;
+    }
+
+    function parseZwoXml(xmlText) {
+      const out = { ok: false, name: '', description: '', blocks: [], skipped: 0, error: '' };
+      if (typeof xmlText !== 'string' || !xmlText.trim()) { out.error = '파일이 비어 있어요.'; return out; }
+      let xml = xmlText.replace(/^\uFEFF/, '');
+      xml = xml.replace(/<!--[\s\S]*?-->/g, '')
+               .replace(/<\?[\s\S]*?\?>/g, '')
+               .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+      const nameM = xml.match(/<name[^>]*>([\s\S]*?)<\/name>/i);
+      if (nameM) out.name = decodeXmlEntities(nameM[1].replace(/<[^>]+>/g, '').trim());
+      const descM = xml.match(/<description[^>]*>([\s\S]*?)<\/description>/i);
+      if (descM) out.description = decodeXmlEntities(descM[1].replace(/<[^>]+>/g, '').trim());
+      // 이름·설명·작성자 블록은 구간 스캔에서 제외
+      xml = xml.replace(/<name[^>]*>[\s\S]*?<\/name>/gi, '')
+               .replace(/<description[^>]*>[\s\S]*?<\/description>/gi, '')
+               .replace(/<author[\s\S]*?<\/author>/gi, '')
+               .replace(/<tags[\s\S]*?<\/tags>/gi, '')
+               .replace(/<textevent[\s\S]*?\/?>/gi, '');
+
+      const tagRe = /<(Warmup|Cooldown|SteadyState|IntervalsT|Ramp|FreeRide)\b((?:\s+[A-Za-z_:][\w:.-]*\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*\/?>/gi;
+      const blocks = [];
+      let m;
+      let skipped = 0;
+      const durOf = (v) => { const n = Math.round(parseFloat(v)); return (isFinite(n) && n > 0) ? n : 0; };
+      while ((m = tagRe.exec(xml))) {
+        const tag = m[1].toLowerCase();
+        const attrs = parseZwoAttrs(m[2] || '');
+        if (tag === 'warmup' || tag === 'cooldown') {
+          const dur = durOf(attrs.duration);
+          if (!dur) { skipped++; continue; }
+          const defLo = tag === 'warmup' ? 25 : 50;
+          const defHi = tag === 'warmup' ? 75 : 25;
+          const lo = normalizeZwoPower(attrs.powerlow, defLo);
+          const hi = normalizeZwoPower(attrs.powerhigh, defHi);
+          blocks.push({ name: tag === 'warmup' ? '웜업' : '쿨다운', type: 'ramp', dur, lo, hi, metric: 'ftp' });
+        } else if (tag === 'steadystate') {
+          const dur = durOf(attrs.duration);
+          if (!dur) { skipped++; continue; }
+          const p = normalizeZwoPower(attrs.power, 60);
+          blocks.push({ name: '스테디 ' + fmtPct(p) + '%', type: 'steady', dur, lo: p, hi: p, metric: 'ftp' });
+        } else if (tag === 'ramp') {
+          const dur = durOf(attrs.duration);
+          if (!dur) { skipped++; continue; }
+          const lo = normalizeZwoPower(attrs.powerlow, 50);
+          const hi = normalizeZwoPower(attrs.powerhigh, 75);
+          blocks.push({ name: '램프', type: 'ramp', dur, lo, hi, metric: 'ftp' });
+        } else if (tag === 'freeride') {
+          const dur = durOf(attrs.duration);
+          if (!dur) { skipped++; continue; }
+          blocks.push({ name: '자유 주행', type: 'free', dur, lo: null, hi: null, metric: 'free' });
+        } else if (tag === 'intervalst') {
+          const reps = clamp(Math.round(parseFloat(attrs.repeat) || 1), 1, 200);
+          const onDur = durOf(attrs.onduration);
+          const offRaw = Math.round(parseFloat(attrs.offduration) || 0);
+          const offDur = (isFinite(offRaw) && offRaw > 0) ? offRaw : 0;
+          const onP = normalizeZwoPower(attrs.onpower, 120);
+          const offP = normalizeZwoPower(attrs.offpower, 50);
+          if (!onDur && !offDur) { skipped++; continue; }
+          for (let r = 1; r <= reps; r++) {
+            if (onDur > 0) blocks.push({ name: '인터벌 ' + fmtPct(onP) + '% (' + r + '/' + reps + ')', type: 'steady', dur: onDur, lo: onP, hi: onP, metric: 'ftp' });
+            if (offDur > 0) blocks.push({ name: '회복 ' + fmtPct(offP) + '% (' + r + '/' + reps + ')', type: 'steady', dur: offDur, lo: offP, hi: offP, metric: 'ftp' });
+          }
+        }
+      }
+      if (!blocks.length) {
+        out.error = '지원되는 워크아웃 구간(Warmup·SteadyState·Cooldown·IntervalsT·Ramp·FreeRide)을 찾지 못했어요. Zwift .zwo 파일인지 확인해 주세요.';
+        return out;
+      }
+      if (blocks.length > 500) {
+        out.error = '구간이 너무 많아요 (최대 500개).';
+        return out;
+      }
+      out.ok = true;
+      out.blocks = blocks;
+      out.skipped = skipped;
+      return out;
+    }
+
+    function sanitizeWorkoutObject(raw) {
+      if (!raw || typeof raw !== 'object' || !Array.isArray(raw.blocks)) return null;
+      const id = String(raw.id || '').slice(0, 60);
+      if (!id) return null;
+      const blocks = [];
+      for (const b of raw.blocks) {
+        if (!b || typeof b !== 'object') continue;
+        const dur = Math.round(Number(b.dur));
+        if (!(dur > 0) || dur > 6 * 3600) continue;
+        const metric = b.metric === 'hr' ? 'hr' : (b.metric === 'free' || b.type === 'free') ? 'free' : 'ftp';
+        if (metric === 'free') {
+          blocks.push({ name: String(b.name || '자유 주행').slice(0, 30), dur, lo: null, hi: null, metric: 'free', type: 'free' });
+          continue;
+        }
+        const isRamp = b.type === 'ramp';
+        let lo = clamp(Number(b.lo) || 0, 0, 300);
+        let hi = clamp(Number(b.hi != null ? b.hi : b.lo) || 0, 0, 300);
+        if (!isRamp) { const mn = Math.min(lo, hi), mx = Math.max(lo, hi); lo = mn; hi = mx; }
+        blocks.push({ name: String(b.name || '').slice(0, 30), dur, lo, hi, metric, type: isRamp ? 'ramp' : 'steady' });
+      }
+      if (!blocks.length) return null;
+      return {
+        id,
+        name: String(raw.name || '워크아웃').slice(0, 40),
+        desc: String(raw.desc || '').slice(0, 140),
+        source: raw.source === 'zwo' ? 'zwo' : 'custom',
+        blocks
+      };
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       5. BLE 프로토콜 파서 · FTMS 인코더 (순수 함수)
+       ══════════════════════════════════════════════════════════════ */
+    function toDataView(x) {
+      if (x && typeof x.getUint8 === 'function') return x;
+      const u8 = (x instanceof Uint8Array) ? x : new Uint8Array(x || []);
+      return new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    }
+
+    function parseHeartRate(dv) {
+      const d = toDataView(dv);
+      const flags = d.getUint8(0);
+      return (flags & 0x01) !== 0 ? d.getUint16(1, true) : d.getUint8(1);
+    }
+
+    function parseCyclingPower(dv) {
+      const d = toDataView(dv);
+      const flags = d.getUint16(0, true);
+      const watts = d.getInt16(2, true);
+      let offset = 4;
+      if (flags & 0x0001) offset += 1; // Pedal Power Balance
+      if (flags & 0x0004) offset += 2; // Accumulated Torque
+      if (flags & 0x0010) offset += 6; // Wheel Revolution Data
+      let crankRevs = null, crankTime = null;
+      if ((flags & 0x0020) && d.byteLength >= offset + 4) {
+        crankRevs = d.getUint16(offset, true);
+        crankTime = d.getUint16(offset + 2, true);
+      }
+      return { watts, crankRevs, crankTime };
+    }
+
+    function parseCsc(dv) {
+      const d = toDataView(dv);
+      const flags = d.getUint8(0);
+      let offset = 1;
+      let wheelRevs = null, wheelTime = null, crankRevs = null, crankTime = null;
+      if ((flags & 0x01) && d.byteLength >= offset + 6) {
+        wheelRevs = d.getUint32(offset, true);
+        wheelTime = d.getUint16(offset + 4, true);
+        offset += 6;
+      }
+      if ((flags & 0x02) && d.byteLength >= offset + 4) {
+        crankRevs = d.getUint16(offset, true);
+        crankTime = d.getUint16(offset + 2, true);
+      }
+      return { wheelRevs, wheelTime, crankRevs, crankTime };
+    }
+
+    function calcCadenceFromCrank(prev, revs, time1024) {
+      if (!prev) return null;
+      let dRevs = revs - prev.revs;
+      if (dRevs < 0) dRevs += 65536;
+      let dTime = time1024 - prev.time;
+      if (dTime < 0) dTime += 65536;
+      if (dRevs <= 0 || dTime <= 0) return 0;
+      if (dRevs > 50) return null;
+      const rpm = (dRevs / (dTime / 1024)) * 60;
+      if (!isFinite(rpm) || rpm < 0 || rpm > 250) return null;
+      return rpm;
+    }
+
+    // FTMS Indoor Bike Data (0x2AD2)
+    function parseIndoorBikeData(dv) {
+      const d = toDataView(dv);
+      const flags = d.getUint16(0, true);
+      let o = 2;
+      const out = { speedKmh: null, cadence: null, power: null, hr: null };
+      if (flags & 0x0001) { if (d.byteLength >= o + 2) out.speedKmh = d.getUint16(o, true) * 0.01; o += 2; }
+      if (flags & 0x0002) { o += 2; } // Average speed
+      if (flags & 0x0004) { if (d.byteLength >= o + 2) out.cadence = d.getUint16(o, true) * 0.5; o += 2; }
+      if (flags & 0x0008) { o += 2; } // Average cadence
+      if (flags & 0x0010) { o += 3; } // Total distance (uint24)
+      if (flags & 0x0020) { o += 2; } // Resistance level (sint16)
+      if (flags & 0x0040) { if (d.byteLength >= o + 2) out.power = d.getInt16(o, true); o += 2; }
+      if (flags & 0x0080) { o += 2; } // Average power
+      if (flags & 0x0100) { o += 5; } // Total energy (uint16 + 2×uint16)
+      if (flags & 0x0200) { if (d.byteLength >= o + 1) out.hr = d.getUint8(o); o += 1; }
+      if (flags & 0x0400) { o += 1; } // MET
+      if (flags & 0x0800) { o += 2; } // Elapsed time
+      if (flags & 0x1000) { o += 2; } // Remaining time
+      return out;
+    }
+
+    // FTMS Control Point (0x2AD9) 인코더 / 응답 파서
+    function ftmsEncodeRequestControl() { return new Uint8Array([0x00]); }
+    function ftmsEncodeSetTargetPower(watts) {
+      let w = Math.round(Number(watts) || 0);
+      w = clamp(w, 0, 2000);
+      return new Uint8Array([0x05, w & 0xff, (w >> 8) & 0xff]);
+    }
+    function ftmsParseControlPointResponse(x) {
+      const d = toDataView(x);
+      if (!d || d.byteLength < 1) return { ok: false, response: null, requestOpcode: null, result: null };
+      const opcode = d.getUint8(0);
+      const requestOpcode = d.byteLength > 1 ? d.getUint8(1) : null;
+      const result = d.byteLength > 2 ? d.getUint8(2) : null;
+      if (opcode !== 0x80) return { ok: false, response: opcode, requestOpcode, result };
+      return { ok: result === 0x01, response: opcode, requestOpcode, result };
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       6. 앱 상태 · 유틸 (DOM)
+       ══════════════════════════════════════════════════════════════ */
+    const ROLE_LABEL = { trainer: 'T100 / 로라', power: '파워미터', hr: '심박계', cadence: '케이던스' };
+    const ROLE_SERVICES = {
+      trainer: ['cycling_speed_and_cadence', 'cycling_power', 'fitness_machine', 'heart_rate', 'battery_service'],
+      power: ['cycling_power', 'cycling_speed_and_cadence', 'battery_service'],
+      hr: ['heart_rate', 'battery_service'],
+      cadence: ['cycling_speed_and_cadence', 'battery_service']
+    };
+    const ROLE_BTN_ID = { trainer: 'devTrainer', power: 'devPower', hr: 'devHr', cadence: 'devCadence' };
+
+    function newBleSlot() {
+      return {
+        device: null, name: '', connected: false, connecting: false, token: 0,
+        handlers: null, server: null, ftms: null, ftmsControl: null, hasPower: false,
+        reconnectTimer: null, attempts: 0
+      };
+    }
+
+    const bleState = { trainer: newBleSlot(), power: newBleSlot(), hr: newBleSlot(), cadence: newBleSlot() };
+    const crankTrackers = {};
+
+    const state = {
+      booted: false,
+      profile: Object.assign({}, DEFAULT_PROFILE),
+      theme: 'dark',
+      muted: false,
+      demo: false,
+      ergWanted: false,
+      ergActive: false,
+      ergUnsupported: false,
+      workoutId: null,
+      workout: null,
+      timeline: [],
+      totalSec: 0,
+      elapsed: 0,
+      blockIndex: 0,
+      blockElapsed: 0,
+      running: false,
+      finished: false,
+      bias: 100,
+      samples: [],
+      nextSampleAt: 1,
+      startWallMs: null,
+      powerBuf: [],
+      lastPowerSource: '',
+      lastPowerName: '',
+      curPower: null,
+      hrValue: null,
+      hrTs: 0,
+      hrSource: '',
+      cadValue: 0,
+      cadTs: 0,
+      cadSource: '',
+      guide: null,
+      target: null,
+      liveStats: null,
+      planStats: { duration: 0, tss: 0, ifFactor: 0 },
+      lastBeepKey: '',
+      ftmsPending: [],
+      customWorkouts: [],
+      wakeLock: null,
+      editingCustomId: null,
+      builderBlocks: [],
+      lastTickMs: 0
+    };
+    let timelineGeom = null;
+
+    function byId(id) { return document.getElementById(id); }
+    function lsGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
+    function lsSet(key, val) { try { localStorage.setItem(key, val); } catch (_) {} }
+
+    let toastTimer = null;
+    function toast(msg) {
+      const el = byId('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+    function log(msg) {
+      const el = byId('bleLog');
+      if (!el) return;
+      el.textContent = msg;
+      el.title = msg;
+    }
+    function hexA(hex, alpha) {
+      const h = String(hex || '').replace('#', '');
+      if (h.length !== 6) return hex;
+      const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+      return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+    }
+
+    /* ── 저장 / 불러오기 ── */
+    function loadSavedDevices() {
+      try {
+        const p = JSON.parse(lsGet(LS.ble) || '{}');
+        return p && typeof p === 'object' ? p : {};
+      } catch (_) { return {}; }
+    }
+    function saveSavedDevice(role, dev) {
+      if (!dev || !dev.id) return;
+      const all = loadSavedDevices();
+      all[role] = { id: dev.id, name: dev.name || '' };
+      lsSet(LS.ble, JSON.stringify(all));
+    }
+    function loadCustomWorkouts() {
+      try {
+        const arr = JSON.parse(lsGet(LS.custom) || '[]');
+        if (!Array.isArray(arr)) return [];
+        const out = [];
+        for (const raw of arr) { const w = sanitizeWorkoutObject(raw); if (w) out.push(w); }
+        return out;
+      } catch (_) { return []; }
+    }
+    function saveCustomWorkouts() {
+      lsSet(LS.custom, JSON.stringify(state.customWorkouts));
+    }
+    function loadPersisted() {
+      try {
+        const p = JSON.parse(lsGet(LS.profile) || 'null');
+        if (p && typeof p === 'object') state.profile = normalizeProfile(p);
+      } catch (_) {}
+      state.theme = lsGet(LS.theme) === 'light' ? 'light' : 'dark';
+      state.muted = lsGet(LS.mute) === '1';
+      state.ergWanted = lsGet(LS.erg) === '1';
+      const b = Number(lsGet(LS.bias));
+      state.bias = (isFinite(b) && b >= 50 && b <= 150) ? adjustBias(b, 0) : 100;
+      state.customWorkouts = loadCustomWorkouts();
+      state.workoutId = lsGet(LS.selected) || '';
+    }
+    function findWorkoutById(id) {
+      const b = builtinWorkouts().find((w) => w.id === id);
+      if (b) return b;
+      const c = state.customWorkouts.find((w) => w.id === id);
+      return c || null;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       7. 테마 · 워크아웃 선택 · 세션 제어
+       ══════════════════════════════════════════════════════════════ */
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme === 'light' ? 'light' : 'dark');
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', state.theme === 'light' ? '#eef2f7' : '#06080c');
+    }
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      lsSet(LS.theme, state.theme);
+      applyTheme();
+      renderTimeline();
+      updateModeChip();
+      updateAllUI();
+    }
+
+    function buildZoneLegend() {
+      const defs = [1, 2, 3, 4, 5, 6, 7];
+      const el = byId('zoneLegend');
+      if (!el) return;
+      el.innerHTML = defs.map((z) => '<span><i style="background:var(--z' + z + ')"></i>Z' + z + ' ' + zoneName(z) + '</span>').join('');
+    }
+
+    function computeTargetNow() {
+      if (!state.timeline.length) return null;
+      const loc = locateAt(state.timeline, state.elapsed);
+      state.blockIndex = loc.index;
+      state.blockElapsed = loc.elapsedInBlock;
+      state.target = computeBlockTarget(loc.block, loc.elapsedInBlock, state.profile, state.bias);
+      return state.target;
+    }
+
+    function updateGuide() {
+      const t = state.target || computeTargetNow();
+      state.guide = computeGearGuide({
+        target: t,
+        curPower: state.curPower,
+        curHr: state.hrValue,
+        hasPower: state.curPower != null,
+        hasHr: state.hrValue != null && state.hrValue > 0,
+        cadence: state.cadValue,
+        running: state.running,
+        ergActive: state.ergActive
+      });
+      return state.guide;
+    }
+
+    function selectWorkout(id, opts) {
+      opts = opts || {};
+      let w = findWorkoutById(id);
+      if (!w) { w = builtinWorkouts()[0]; id = w.id; }
+      state.workoutId = id;
+      state.workout = w;
+      state.timeline = buildTimeline(w.blocks);
+      state.totalSec = state.timeline.length ? state.timeline[state.timeline.length - 1].end : 0;
+      state.planStats = planWorkoutStats(w.blocks, state.profile);
+      if (!opts.keepBias) state.bias = 100;
+      lsSet(LS.selected, id);
+      resetSession({ silent: true, keepBias: true });
+      renderWorkoutHeader();
+      renderTimeline();
+      refreshWorkoutListSelection();
+      if (!opts.silent) toast('워크아웃 선택: ' + w.name);
+      if (state.ergActive) sendErgTarget();
+    }
+
+    function resetSession(opts) {
+      opts = opts || {};
+      stopWakeLock();
+      state.running = false;
+      state.finished = false;
+      state.elapsed = 0;
+      state.blockIndex = 0;
+      state.blockElapsed = 0;
+      state.samples = [];
+      state.nextSampleAt = 1;
+      state.startWallMs = null;
+      state.powerBuf = [];
+      state.lastPowerSource = '';
+      state.lastPowerName = '';
+      state.curPower = null;
+      state.hrValue = null;
+      state.hrTs = 0;
+      state.cadValue = 0;
+      state.cadTs = 0;
+      state.lastBeepKey = '';
+      state.lastTickMs = 0;
+      for (const k of Object.keys(crankTrackers)) delete crankTrackers[k];
+      if (!opts.keepBias) {
+        state.bias = 100;
+        lsSet(LS.bias, '100');
+      }
+      state.liveStats = computeStats([], state.profile);
+      computeTargetNow();
+      updateGuide();
+      renderTimeline();
+      updateAllUI();
+      renderWorkoutHeader();
+      if (!opts.silent) toast('세션을 초기화했어요.');
+    }
+
+    function requestWakeLock() {
+      try {
+        if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+        if (state.wakeLock) return;
+        navigator.wakeLock.request('screen').then((wl) => {
+          state.wakeLock = wl;
+          try { wl.addEventListener('release', () => { state.wakeLock = null; }); } catch (_) {}
+        }).catch(() => {});
+      } catch (_) {}
+    }
+    function stopWakeLock() {
+      try { if (state.wakeLock) state.wakeLock.release(); } catch (_) {}
+      state.wakeLock = null;
+    }
+
+    function startWorkout() {
+      if (state.finished) resetSession({ silent: true, keepBias: true });
+      if (state.running) return;
+      if (!state.startWallMs) state.startWallMs = Date.now();
+      state.running = true;
+      state.lastTickMs = performance.now();
+      requestWakeLock();
+      ensureAudio();
+      ensureTickTimer();
+      updateGuide();
+      updateAllUI();
+      if (state.ergActive) sendErgTarget();
+      log('워크아웃 시작! 목표에 맞춰 기어와 케이던스를 조절해 보세요.');
+    }
+    function pauseWorkout() {
+      if (!state.running) return;
+      state.running = false;
+      stopWakeLock();
+      updateGuide();
+      updateAllUI();
+      log('일시정지됐어요. ▶ 계속을 누르면 이어서 진행합니다.');
+    }
+
+    function completeWorkout() {
+      if (state.finished) return;
+      state.running = false;
+      state.finished = true;
+      state.elapsed = state.totalSec;
+      if (state.timeline.length) {
+        state.blockIndex = state.timeline.length - 1;
+        state.blockElapsed = state.timeline[state.timeline.length - 1].dur;
+      }
+      stopWakeLock();
+      state.liveStats = computeStats(state.samples, state.profile);
+      computeTargetNow();
+      updateGuide();
+      playFinishSound();
+      log('워크아웃 완료! 🎉 GPX/TCX로 내려받을 수 있어요.');
+      renderTimeline();
+      updateAllUI();
+      openSummary(true);
+    }
+
+    function afterSeek() {
+      computeTargetNow();
+      updateGuide();
+      renderTimeline();
+      updateAllUI();
+      if (state.ergActive) sendErgTarget();
+    }
+    function skipNext() {
+      if (!state.timeline.length) return;
+      const loc = locateAt(state.timeline, state.elapsed);
+      if (loc.index >= state.timeline.length - 1) {
+        if (state.samples.length) { state.elapsed = state.totalSec; completeWorkout(); }
+        else toast('마지막 구간이에요. ▶ 시작을 누르면 기록이 시작됩니다.');
+        return;
+      }
+      state.elapsed = loc.block.end;
+      state.lastBeepKey = '';
+      afterSeek();
+      if (state.running) state.lastTickMs = performance.now();
+    }
+    function skipPrev() {
+      if (!state.timeline.length) return;
+      state.elapsed = prevTarget(state.timeline, state.elapsed);
+      state.lastBeepKey = '';
+      afterSeek();
+      if (state.running) state.lastTickMs = performance.now();
+    }
+    function changeBias(delta) {
+      const next = adjustBias(state.bias, delta);
+      if (next === state.bias) return;
+      state.bias = next;
+      lsSet(LS.bias, String(state.bias));
+      computeTargetNow();
+      updateGuide();
+      updateAllUI();
+      renderWorkoutHeader();
+      if (state.ergActive) sendErgTarget();
+      toast('강도 ' + state.bias + '% (' + (delta > 0 ? '+' : '') + delta + '%)');
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       8. 실시간 틱 · 데모 시뮬레이션 · 샘플링
+       ══════════════════════════════════════════════════════════════ */
+    let tickTimer = null;
+    function ensureTickTimer() {
+      if (tickTimer) return;
+      tickTimer = setInterval(tick, 100);
+    }
+
+    function pushPowerReading(watts, source, name) {
+      const now = performance.now();
+      state.powerBuf.push({ ts: now, watts: Math.max(0, Number(watts) || 0), source, name: name || '' });
+      if (state.powerBuf.length > 160) state.powerBuf.splice(0, state.powerBuf.length - 160);
+    }
+    function setHrValue(bpm, source) {
+      state.hrValue = bpm;
+      state.hrTs = performance.now();
+      state.hrSource = source || '';
+    }
+    function setCadenceValue(rpm, source) {
+      state.cadValue = Math.max(0, Math.min(250, rpm));
+      state.cadTs = performance.now();
+      state.cadSource = source || '';
+    }
+    function processCadenceCrank(key, revs, time1024) {
+      const prev = crankTrackers[key];
+      crankTrackers[key] = { revs, time: time1024 };
+      const rpm = calcCadenceFromCrank(prev, revs, time1024);
+      if (rpm == null) return null;
+      return rpm;
+    }
+
+    function powerSourcePref() {
+      if (state.demo) return 'demo';
+      if (bleState.power.connected && bleState.power.hasPower) return 'power';
+      if (bleState.trainer.connected && bleState.trainer.hasPower) return 'trainer';
+      if (state.lastPowerSource && state.powerBuf.some((x) => x.source === state.lastPowerSource && performance.now() - x.ts <= 3000)) return state.lastPowerSource;
+      return null;
+    }
+    function computeCurrentPower(now) {
+      const pref = powerSourcePref();
+      if (!pref) return null;
+      const fresh = state.powerBuf.filter((x) => x.source === pref && now - x.ts <= 3000);
+      if (!fresh.length) return 0;
+      const avg = fresh.reduce((a, b) => a + b.watts, 0) / fresh.length;
+      state.lastPowerSource = pref;
+      const last = fresh[fresh.length - 1];
+      if (last && last.name) state.lastPowerName = last.name;
+      else if (pref === 'demo') state.lastPowerName = '실내 데모';
+      return avg;
+    }
+
+    function updateDemoFeed(dt, now) {
+      if (!state.demo || !state.running) return;
+      const block = state.timeline[state.blockIndex];
+      const target = state.target || computeBlockTarget(block, state.blockElapsed, state.profile, state.bias);
+      const ftp = state.profile.ftp, mhr = state.profile.mhr;
+      let baseW;
+      if (target.metric === 'ftp') baseW = (target.lo + target.hi) / 2;
+      else if (target.metric === 'hr') baseW = ftp * 0.62;
+      else baseW = ftp * 0.68;
+      const t = state.elapsed;
+      const rampUp = Math.min(1, 0.84 + 0.02 * t); // 시작 직후엔 목표보다 낮게 → "기어 올리기" 가이드 시연
+      const wobble = 1 + 0.02 * Math.sin(t * 2 * Math.PI / 9);
+      const demoW = Math.max(0, baseW * rampUp * wobble);
+      pushPowerReading(demoW, 'demo', '실내 데모');
+      // 케이던스: 초반 낮게 시작해 6초 뒤 안정 (케이던스 힌트 시연)
+      const cad = t < 6 ? 70 + 3 * t : 88 + 3 * Math.sin(t * 2 * Math.PI / 11);
+      state.cadValue = cad;
+      state.cadTs = now;
+      // 심박: 목표를 향해 서서히 수렴
+      const hrTarget = target.metric === 'hr'
+        ? (target.lo + target.hi) / 2
+        : Math.min(mhr * 0.95, 72 + demoW * 0.33);
+      if (state.hrValue == null) state.hrValue = hrTarget * 0.82;
+      state.hrValue += (hrTarget - state.hrValue) * Math.min(1, dt * 0.22);
+      state.hrTs = now;
+    }
+
+    function advanceTime(dt) {
+      const prevIndex = state.blockIndex;
+      state.elapsed = Math.min(state.totalSec, state.elapsed + dt);
+      const loc = locateAt(state.timeline, state.elapsed);
+      state.blockIndex = loc.index;
+      state.blockElapsed = loc.elapsedInBlock;
+      state.target = computeBlockTarget(loc.block, loc.elapsedInBlock, state.profile, state.bias);
+      if (loc.index !== prevIndex) {
+        state.lastBeepKey = '';
+        if (state.ergActive) sendErgTarget();
+        renderTimeline();
+        log('구간 진입: ' + (loc.block.name || '구간') + ' · 목표 ' + (loc.block.name ? '' : '') + state.target.text);
+      }
+    }
+
+    function captureSampleIfDue() {
+      if (state.finished) return;
+      const maxSamples = Math.floor(state.totalSec);
+      let pushed = false;
+      while (state.nextSampleAt <= state.elapsed + 0.0001 && state.nextSampleAt <= maxSamples) {
+        const g = state.guide;
+        const inZone = !!(g && (g.state === 'in' || g.state === 'erg' || g.state === 'free'));
+        state.samples.push({
+          t: state.nextSampleAt,
+          p: state.curPower != null ? Math.round(state.curPower) : null,
+          hr: state.hrValue != null && state.hrValue > 0 ? Math.round(state.hrValue) : null,
+          cad: state.cadValue != null && state.cadValue > 0 ? Math.round(state.cadValue) : null,
+          inZone
+        });
+        state.nextSampleAt++;
+        pushed = true;
+      }
+      if (pushed) state.liveStats = computeStats(state.samples, state.profile);
+    }
+
+    function checkBeeps() {
+      if (!state.running || state.finished) return;
+      const loc = locateAt(state.timeline, state.elapsed);
+      const remain = loc.block.end - state.elapsed;
+      if (remain > 0 && remain <= 3.05) {
+        const sec = Math.ceil(remain);
+        if (sec >= 1 && sec <= 3) {
+          const key = loc.index + ':' + sec;
+          if (state.lastBeepKey !== key) {
+            state.lastBeepKey = key;
+            beep(sec === 3 ? 660 : sec === 2 ? 770 : 880, 95);
+          }
+        }
+      }
+    }
+
+    function tick() {
+      const now = performance.now();
+      let dt = state.lastTickMs ? (now - state.lastTickMs) / 1000 : 0;
+      state.lastTickMs = now;
+      if (dt > 2) dt = 2;
+      if (!state.running || state.finished) { renderTick(); return; }
+      if (dt <= 0) { renderTick(); return; }
+      advanceTime(dt);
+      updateDemoFeed(dt, now);
+      // power
+      state.curPower = computeCurrentPower(now);
+      if (!state.demo) {
+        if (state.hrValue != null && state.hrTs && now - state.hrTs > 12000) state.hrValue = null;
+        if (state.cadValue > 0 && state.cadTs && now - state.cadTs > 2600) state.cadValue = 0;
+      }
+      updateGuide();
+      captureSampleIfDue();
+      checkBeeps();
+      if (state.elapsed >= state.totalSec && state.totalSec > 0) completeWorkout();
+      renderTick();
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       9. 렌더링
+       ══════════════════════════════════════════════════════════════ */
+    function blockTopY(b, yOf) {
+      if (!b) return yOf(0);
+      if (b.metric === 'free' || b.type === 'free') return yOf(65);
+      if (b.type === 'ramp') return Math.min(yOf(b.lo), yOf(b.hi != null ? b.hi : b.lo));
+      return yOf(Math.max(Number(b.lo) || 0, Number(b.hi != null ? b.hi : b.lo) || 0));
+    }
+
+    function renderTimeline() {
+      const svg = byId('timelineSvg');
+      const wrap = byId('timelineWrap');
+      if (!svg || !wrap) return;
+      const tl = state.timeline;
+      const w = Math.max(280, Math.floor(wrap.clientWidth || 900));
+      const h = w < 560 ? 114 : 160;
+      svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      svg.setAttribute('height', h);
+      svg.style.height = h + 'px';
+      if (!tl.length) { svg.innerHTML = ''; timelineGeom = null; return; }
+      const total = tl[tl.length - 1].end;
+      const baseY = h - 12;
+      const topPad = 6;
+      let maxPct = 100;
+      for (const b of tl) {
+        if (b.metric === 'free') continue;
+        maxPct = Math.max(maxPct, Number(b.lo) || 0, Number(b.hi != null ? b.hi : b.lo) || 0);
+      }
+      const scaleMax = Math.max(120, Math.ceil(maxPct * 1.12 / 10) * 10);
+      const yOf = (pct) => baseY - Math.max(0, Math.min(scaleMax, pct)) / scaleMax * (baseY - topPad);
+      const xOf = (t) => (t / total) * w;
+      const colors = zoneColorsForTheme(state.theme);
+      const gridCol = state.theme === 'light' ? 'rgba(15,23,42,.09)' : 'rgba(148,163,184,.11)';
+      const axisCol = '#64748b';
+
+      let grid = '';
+      [50, 75, 100, 125, 150, 175, 200].forEach((p) => {
+        if (p >= scaleMax) return;
+        const y = yOf(p).toFixed(1);
+        grid += '<line x1="0" y1="' + y + '" x2="' + w + '" y2="' + y + '" stroke="' + gridCol + '" stroke-dasharray="3 5" stroke-width="1"/>';
+        grid += '<text x="4" y="' + (yOf(p) - 2).toFixed(1) + '" font-size="8.5" fill="' + axisCol + '" opacity=".8">' + p + '%</text>';
+      });
+
+      const defs = [];
+      let blocksLayer = '';
+      let labels = '';
+      tl.forEach((b, i) => {
+        const x0 = xOf(b.start) + 0.5;
+        const x1 = xOf(b.end) - 0.5;
+        const bw = Math.max(1.2, x1 - x0);
+        const metric = b.metric || 'ftp';
+        let shape = '';
+        if (metric === 'free' || b.type === 'free') {
+          const y = yOf(65);
+          shape = '<rect x="' + x0.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (baseY - y).toFixed(1) + '" fill="' + colors.z1 + '" opacity="0.5" stroke="' + colors.z1 + '" stroke-dasharray="3 3" stroke-width="1"/>';
+        } else if (b.type === 'ramp') {
+          const loZone = zoneForPct(b.lo, metric);
+          const hiZone = zoneForPct(b.hi != null ? b.hi : b.lo, metric);
+          const yA = yOf(b.lo).toFixed(1), yB = yOf(b.hi != null ? b.hi : b.lo).toFixed(1);
+          const pts = x0.toFixed(1) + ',' + yA + ' ' + (x0 + bw).toFixed(1) + ',' + yB + ' ' + (x0 + bw).toFixed(1) + ',' + baseY + ' ' + x0.toFixed(1) + ',' + baseY;
+          if (loZone !== hiZone) {
+            const gid = 'tlGrad' + i;
+            defs.push('<linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="' + colors['z' + loZone] + '"/><stop offset="100%" stop-color="' + colors['z' + hiZone] + '"/></linearGradient>');
+            shape = '<polygon points="' + pts + '" fill="url(#' + gid + ')"/>';
+          } else {
+            shape = '<polygon points="' + pts + '" fill="' + colors['z' + loZone] + '"/>';
+          }
+        } else {
+          const lo = Math.min(Number(b.lo) || 0, Number(b.hi != null ? b.hi : b.lo) || 0);
+          const hi = Math.max(Number(b.lo) || 0, Number(b.hi != null ? b.hi : b.lo) || 0);
+          const zone = zoneForPct((lo + hi) / 2, metric);
+          const col = colors['z' + zone];
+          const yHi = yOf(hi), yLo = yOf(lo);
+          shape = '<rect x="' + x0.toFixed(1) + '" y="' + yHi.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (baseY - yHi).toFixed(1) + '" fill="' + col + '"/>';
+          if (hi > lo) {
+            shape += '<rect x="' + x0.toFixed(1) + '" y="' + yHi.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, yLo - yHi).toFixed(1) + '" fill="#ffffff" opacity="0.22"/>';
+          }
+        }
+        blocksLayer += shape;
+
+        // 라벨
+        const topY = blockTopY(b, yOf);
+        const blockH = baseY - topY;
+        if (bw >= 46 && blockH >= 26) {
+          let z0 = 0;
+          if (b.metric !== 'free') {
+            const mid = b.type === 'ramp'
+              ? ((Number(b.lo) || 0) + (Number(b.hi != null ? b.hi : b.lo) || 0)) / 2
+              : ((Number(b.lo) || 0) + (Number(b.hi != null ? b.hi : b.lo) || 0)) / 2;
+            z0 = zoneForPct(mid, b.metric || 'ftp');
+          }
+          const textCol = b.metric === 'free'
+            ? (state.theme === 'light' ? '#334155' : '#cbd5e1')
+            : (z0 === 2 || z0 === 6 || z0 === 7 ? '#ffffff' : '#08111c');
+          let l1 = '', l2 = '';
+          if (b.metric === 'free') { l1 = '자유'; l2 = formatDurationShort(b.dur); }
+          else {
+            l1 = b.type === 'ramp' ? fmtPct(b.lo) + '→' + fmtPct(b.hi) + '%' : (b.lo === b.hi ? fmtPct(b.lo) + '%' : fmtPct(Math.min(b.lo, b.hi)) + '–' + fmtPct(Math.max(b.lo, b.hi)) + '%');
+            l2 = formatDurationShort(b.dur);
+          }
+          const tx = (x0 + bw / 2).toFixed(1);
+          labels += '<text x="' + tx + '" y="' + (topY + 13).toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="800" fill="' + textCol + '" opacity="0.92" pointer-events="none">' + escapeXml(l1) + '</text>';
+          if (bw >= 72 && blockH >= 40) {
+            labels += '<text x="' + tx + '" y="' + (topY + 25).toFixed(1) + '" text-anchor="middle" font-size="8.5" font-weight="700" fill="' + textCol + '" opacity="0.72" pointer-events="none">' + escapeXml(l2) + '</text>';
+          }
+        }
+      });
+
+      const cursorX = xOf(Math.min(state.elapsed, total));
+      const cur = tl[Math.min(state.blockIndex, tl.length - 1)];
+      const curX0 = xOf(cur.start), curX1 = xOf(cur.end);
+      const curTopY = blockTopY(cur, yOf);
+      const allHr = tl.every((b) => (b.metric || 'ftp') === 'hr');
+      const allFtp = tl.every((b) => (b.metric || 'ftp') === 'ftp');
+      const axisLabel = allHr ? '% MHR' : allFtp ? '% FTP' : '강도 %';
+      const outlineCol = state.theme === 'light' ? '#0f172a' : '#ffffff';
+      const cursorCol = state.theme === 'light' ? '#0f172a' : '#ffffff';
+      const dotCol = state.theme === 'light' ? '#e8551c' : '#ff8a3d';
+
+      svg.innerHTML =
+        '<defs>' + defs.join('') +
+        '<clipPath id="tlPassClip"><rect id="tlPassRect" x="0" y="0" width="' + cursorX.toFixed(1) + '" height="' + h + '"/></clipPath>' +
+        '</defs>' +
+        '<rect x="0" y="' + baseY + '" width="' + w + '" height="1" fill="' + gridCol + '"/>' +
+        grid +
+        '<text x="' + (w - 4) + '" y="' + (baseY - 4) + '" text-anchor="end" font-size="8.5" fill="#64748b" opacity=".85">' + axisLabel + '</text>' +
+        '<g opacity="' + (state.theme === 'light' ? '0.40' : '0.34') + '">' + blocksLayer + '</g>' +
+        '<g clip-path="url(#tlPassClip)">' + blocksLayer + '</g>' +
+        labels +
+        '<rect id="tlCurOutline" x="' + (curX0 + 0.5).toFixed(1) + '" y="' + (curTopY - 1).toFixed(1) + '" width="' + Math.max(2, curX1 - curX0 - 1).toFixed(1) + '" height="' + (baseY - curTopY + 2).toFixed(1) + '" rx="3" fill="none" stroke="' + outlineCol + '" stroke-width="2" opacity="0.9" pointer-events="none"/>' +
+        '<line id="tlCursor" x1="' + cursorX.toFixed(1) + '" y1="2" x2="' + cursorX.toFixed(1) + '" y2="' + baseY + '" stroke="' + cursorCol + '" stroke-width="2" pointer-events="none"/>' +
+        '<circle id="tlCursorDot" cx="' + cursorX.toFixed(1) + '" cy="3" r="3.5" fill="' + dotCol + '" pointer-events="none"/>' +
+        '<text x="3" y="' + (h - 2) + '" font-size="8.5" fill="#64748b">0:00</text>' +
+        '<text x="' + (w - 3) + '" y="' + (h - 2) + '" text-anchor="end" font-size="8.5" fill="#64748b">' + formatTime(total) + '</text>';
+
+      timelineGeom = { w, h, total, tl };
+      updateTimelineCursor();
+    }
+
+    function updateTimelineCursor() {
+      if (!timelineGeom) return;
+      const rect = byId('tlPassRect');
+      if (!rect) return;
+      const { w, total } = timelineGeom;
+      const t = Math.max(0, Math.min(state.elapsed, total));
+      const x = total > 0 ? (t / total) * w : 0;
+      rect.setAttribute('width', x.toFixed(1));
+      const cursor = byId('tlCursor'), dot = byId('tlCursorDot');
+      if (cursor) { cursor.setAttribute('x1', x.toFixed(1)); cursor.setAttribute('x2', x.toFixed(1)); }
+      if (dot) dot.setAttribute('cx', x.toFixed(1));
+    }
+
+    function renderWorkoutHeader() {
+      if (!state.workout) return;
+      const w = state.workout;
+      const plan = state.planStats;
+      const tag = workoutMetricTag(w.blocks);
+      byId('wbIcon').textContent = w.icon || (w.source === 'zwo' ? '📄' : w.source === 'custom' ? '🛠️' : '🏋️');
+      byId('wbName').textContent = w.name;
+      byId('wbMeta').textContent = formatDurationShort(state.totalSec) + ' · ' + tag + ' · 계획 TSS ' + Math.round(plan.tss);
+      byId('tlTitle').textContent = '워크아웃 타임라인 · ' + w.name;
+      byId('tlMeta').textContent = '총 ' + formatTime(state.totalSec) + ' · 계획 TSS ' + Math.round(plan.tss) + ' · IF ' + plan.ifFactor.toFixed(2);
+      const basis = byId('builtinBasis');
+      if (basis) basis.textContent = 'FTP ' + state.profile.ftp + 'W · 최대심박 ' + state.profile.mhr + 'bpm 기준 자동 계산';
+    }
+
+    function updateHeroUI() {
+      const profile = state.profile;
+      const target = state.target;
+      const guide = state.guide;
+      const block = state.timeline[state.blockIndex] || null;
+
+      // 현재 파워
+      const cur = state.curPower;
+      byId('curPower').textContent = cur != null ? String(Math.round(cur)) : '--';
+      let srcTag = '3초 평균';
+      if (state.demo) srcTag = '3초 평균 · 실내 데모';
+      else if (state.lastPowerSource === 'power') srcTag = '3초 평균 · 파워미터' + (state.lastPowerName ? ' ' + state.lastPowerName : '');
+      else if (state.lastPowerSource === 'trainer') srcTag = '3초 평균 · 트레이너' + (state.lastPowerName ? ' ' + state.lastPowerName : '');
+      byId('powerSrcTag').textContent = srcTag;
+
+      const stats = state.liveStats || computeStats(state.samples, profile);
+      const pill = byId('powerZonePill');
+      if (cur != null && cur > 0) {
+        const zid = zoneForPct((cur / profile.ftp) * 100, 'ftp');
+        const col = zoneColor(zid, state.theme);
+        pill.style.display = '';
+        pill.textContent = 'Z' + zid + ' ' + zoneName(zid);
+        pill.style.background = hexA(col, 0.16);
+        pill.style.color = col;
+        pill.style.borderColor = hexA(col, 0.55);
+      } else {
+        pill.style.display = 'none';
+      }
+      const wkg = stats.powerSamples > 0 ? (stats.avgPower / profile.weight).toFixed(1) : '--';
+      byId('powerMeta').textContent = '평균 ' + (stats.powerSamples > 0 ? Math.round(stats.avgPower) + ' W' : '--') + ' · ' + wkg + ' W/kg';
+
+      // 목표
+      const tLabel = byId('targetLabel'), tValue = byId('targetValue'), tSub = byId('targetSub');
+      if (!target || !block) {
+        tLabel.textContent = '목표';
+        tValue.innerHTML = '--<small>W</small>';
+        tSub.textContent = '';
+      } else if (target.metric === 'free') {
+        tLabel.textContent = '목표 · ' + (block.name || '자유 주행');
+        tValue.innerHTML = '자유<small></small>';
+        tSub.textContent = '페이스 자유 · 케이던스만 편하게 유지하세요';
+      } else if (target.metric === 'hr') {
+        tLabel.textContent = '목표 심박 · ' + (block.name || '구간');
+        tValue.innerHTML = (block.type === 'ramp' ? String(target.cur) : (target.lo === target.hi ? String(target.lo) : target.lo + '~' + target.hi)) + '<small> bpm</small>';
+        const pLo = Math.round(target.pctLo), pHi = Math.round(target.pctHi);
+        const pctTxt = block.type === 'ramp' ? '램프 ' + pLo + '→' + pHi + '% MHR' : (pLo === pHi ? pLo + '% MHR' : pLo + '~' + pHi + '% MHR');
+        tSub.textContent = pctTxt + ' · 최대심박 ' + profile.mhr + ' 기준 · Z' + target.zone + ' ' + zoneName(target.zone) + (state.bias !== 100 ? ' · 강도 ' + state.bias + '%' : '');
+      } else {
+        tLabel.textContent = '목표 파워 · ' + (block.name || '구간');
+        tValue.innerHTML = (block.type === 'ramp' ? String(target.cur) : (target.lo === target.hi ? String(target.lo) : target.lo + '~' + target.hi)) + '<small> W</small>';
+        const pLo = Math.round(target.pctLo), pHi = Math.round(target.pctHi);
+        const pctTxt = block.type === 'ramp' ? '램프 ' + pLo + '→' + pHi + '% FTP' : (pLo === pHi ? pLo + '% FTP' : pLo + '~' + pHi + '% FTP');
+        tSub.textContent = pctTxt + ' · Z' + target.zone + ' ' + zoneName(target.zone) + (state.bias !== 100 ? ' · 강도 ' + state.bias + '%' : '');
+      }
+      const prog = block && block.dur ? clamp(state.blockElapsed / block.dur, 0, 1) : 0;
+      byId('segBarFill').style.width = (prog * 100).toFixed(1) + '%';
+
+      // 기어 가이드
+      const badge = byId('gearBadge');
+      badge.className = 'gear-badge ' + (guide ? guide.state : 'nodata');
+      byId('gearTitle').textContent = guide ? guide.title : '센서 대기';
+      byId('gearDetail').textContent = guide ? guide.detail : '파워미터를 연결하거나 실내 데모를 켜세요';
+      const cadHint = byId('cadenceHint');
+      if (guide && guide.cadenceHint) {
+        cadHint.textContent = guide.cadenceHint.text;
+        cadHint.className = 'cadence-hint' + (guide.cadenceHint.state === 'low' || guide.cadenceHint.state === 'high' ? ' warn' : '');
+      } else {
+        cadHint.textContent = '';
+        cadHint.className = 'cadence-hint';
+      }
+      byId('guideBasis').textContent = state.ergActive ? 'FTMS ERG' : !target ? '' : target.metric === 'hr' ? '심박 기준' : target.metric === 'free' ? '자유 페이스' : '파워 기준';
+    }
+
+    function updateStripUI() {
+      const profile = state.profile;
+      const stats = state.liveStats || computeStats(state.samples, profile);
+      const loc = state.timeline.length ? locateAt(state.timeline, state.elapsed) : null;
+      const total = state.totalSec;
+      if (loc && loc.block) {
+        byId('sumSegRemain').textContent = formatTime(loc.remaining);
+        byId('sumSegSub').textContent = '구간 ' + (loc.index + 1) + '/' + state.timeline.length + ' · ' + Math.round(loc.progress * 100) + '%';
+      }
+      byId('sumTotal').textContent = formatTime(state.elapsed);
+      byId('sumTotalSub').textContent = '전체 ' + formatTime(total) + ' · 남음 ' + formatTime(Math.max(0, total - state.elapsed));
+      const hr = state.hrValue != null && state.hrValue > 0 ? Math.round(state.hrValue) : null;
+      byId('sumHr').textContent = hr != null ? hr + ' bpm' : '-- bpm';
+      byId('sumHrSub').textContent = '평균 ' + (stats.hrSamples > 0 ? Math.round(stats.avgHr) + ' bpm · ' + Math.round(stats.avgHrPct) + '% MHR' : '-- · --% MHR');
+      const cad = state.cadValue != null ? Math.round(state.cadValue) : 0;
+      byId('sumCad').textContent = cad > 0 ? cad + ' rpm' : '-- rpm';
+      byId('sumCadSub').textContent = '평균 ' + (stats.cadSamples > 0 ? Math.round(stats.avgCad) : '--') + ' · 최고 ' + (stats.cadSamples > 0 ? Math.round(stats.maxCad) : '--');
+      byId('sumKcal').textContent = stats.kcal + ' kcal';
+      const wkg = stats.powerSamples > 0 ? (stats.avgPower / profile.weight).toFixed(1) : '--';
+      byId('sumKcalSub').textContent = '평균 ' + (stats.powerSamples > 0 ? Math.round(stats.avgPower) + ' W' : '--') + ' · ' + wkg + ' W/kg';
+      byId('sumTss').textContent = 'TSS ' + Math.round(stats.tss);
+      byId('sumIf').textContent = '· IF ' + stats.ifFactor.toFixed(2);
+      byId('sumTssSub').textContent = '계획 TSS ' + Math.round(state.planStats.tss) + ' · IF ' + state.planStats.ifFactor.toFixed(2);
+    }
+
+    function updateBannerUI() {
+      const el = byId('nextBanner');
+      if (!el) return;
+      if (!state.timeline.length) { el.textContent = ''; return; }
+      if (state.finished) {
+        el.textContent = '🏁 워크아웃 완료! GPX/TCX로 내려받거나 초기화해 다시 시작하세요';
+        el.className = 'next-banner show done';
+        return;
+      }
+      if (state.elapsed === 0 && !state.running) {
+        el.textContent = '▶ 시작 전 · 첫 구간: ' + blockPreview(state.timeline[0], state.profile, state.bias);
+        el.className = 'next-banner idle';
+        return;
+      }
+      const info = getNextBanner(state.timeline, state.elapsed, state.profile, state.bias);
+      el.textContent = info.text;
+      el.className = 'next-banner ' + (info.visible ? 'show' : 'idle');
+    }
+
+    function updateControlStates() {
+      byId('startBtn').disabled = state.running || state.finished;
+      byId('startBtn').textContent = state.elapsed > 0 && !state.running && !state.finished ? '▶ 계속' : '▶ 시작';
+      byId('pauseBtn').disabled = !state.running;
+      byId('prevBtn').disabled = state.finished || !state.timeline.length;
+      byId('nextBtn').disabled = state.finished || !state.timeline.length;
+      byId('finishBtn').disabled = state.samples.length === 0;
+      byId('biasVal').textContent = state.bias + '%';
+      byId('biasDown').disabled = state.bias <= 50;
+      byId('biasUp').disabled = state.bias >= 150;
+      const tc = byId('timelineWrap');
+      if (tc) { tc.setAttribute('data-block-index', String(state.blockIndex)); tc.setAttribute('data-elapsed', state.elapsed.toFixed(1)); }
+    }
+
+    function updateAllUI() {
+      updateHeroUI();
+      updateStripUI();
+      updateBannerUI();
+      updateControlStates();
+      updateTimelineCursor();
+    }
+    function renderTick() {
+      updateHeroUI();
+      updateStripUI();
+      updateBannerUI();
+      updateControlStates();
+      updateTimelineCursor();
+    }
+
+    function modeInfo() {
+      if (state.ergWanted) {
+        const slot = bleState.trainer;
+        if (state.ergActive) return { cls: 'erg', text: '🤖 FTMS ERG 자동저항 ON' };
+        if (slot.connected && state.ergUnsupported) return { cls: '', text: '🛡️ T100 가이드 모드 (자동저항 미지원)' };
+        if (slot.connected) return { cls: 'wait', text: '⏳ FTMS ERG 연결 중…' };
+        return { cls: 'wait', text: '⏳ FTMS ERG 대기 (로라 미연결)' };
+      }
+      return { cls: '', text: '🛡️ T100 가이드 모드' };
+    }
+    function updateModeChip() {
+      const info = modeInfo();
+      const chip = byId('modeChip');
+      if (chip) { chip.textContent = info.text; chip.className = 'mode-chip ' + (info.cls || ''); }
+      const demoBtn = byId('demoBtn');
+      if (demoBtn) {
+        demoBtn.className = 'mini-toggle' + (state.demo ? ' active' : '');
+        demoBtn.textContent = state.demo ? '🧪 실내 데모 ON' : '🧪 실내 데모';
+      }
+      const ergBtn = byId('ergToggle');
+      if (ergBtn) {
+        ergBtn.className = 'mini-toggle' + (state.ergWanted ? ' active erg' : '');
+        ergBtn.textContent = state.ergWanted ? '⚡ ERG 자동저항 ON' : '⚡ ERG 자동저항 OFF';
+      }
+      const muteBtn = byId('muteBtn');
+      if (muteBtn) muteBtn.textContent = state.muted ? '🔇' : '🔊';
+      const themeBtn = byId('themeBtn');
+      if (themeBtn) themeBtn.textContent = state.theme === 'light' ? '🌙' : '☀️';
+    }
+
+    function renderDevices() {
+      const saved = loadSavedDevices();
+      const defState = { trainer: '연결 안 됨', power: 'P515/P715', hr: '연결 안 됨', cadence: '연결 안 됨' };
+      for (const role of ['trainer', 'power', 'hr', 'cadence']) {
+        const btn = byId(ROLE_BTN_ID[role]);
+        if (!btn) continue;
+        const slot = bleState[role];
+        btn.classList.remove('on', 'connecting', 'demo');
+        const st = btn.querySelector('.dev-state');
+        let stateTxt = defState[role];
+        if (slot.connected) {
+          btn.classList.add('on');
+          stateTxt = slot.name || '연결됨';
+          btn.title = ROLE_LABEL[role] + ' 연결됨 · ' + (slot.name || '');
+        } else if (slot.connecting) {
+          btn.classList.add('connecting');
+          stateTxt = '연결 중…';
+        } else if (state.demo) {
+          btn.classList.add('demo');
+          stateTxt = '실내 데모';
+        } else if (saved[role] && saved[role].name) {
+          stateTxt = '대기 · ' + saved[role].name;
+        }
+        if (st) st.textContent = stateTxt;
+      }
+    }
+
+    /* ── 워크아웃 목록 / 빌더 ── */
+    function workoutCardHtml(w, profile, builtin) {
+      const plan = planWorkoutStats(w.blocks, profile);
+      const tag = workoutMetricTag(w.blocks);
+      const sel = w.id === state.workoutId ? ' selected' : '';
+      const icon = w.icon || (w.source === 'zwo' ? '📄' : builtin ? '🏋️' : '🛠️');
+      const actions = builtin ? '' : '<span class="wk-btns">' + (w.source === 'custom' ? '<button class="wk-mini" type="button" data-edit="' + escapeAttr(w.id) + '" title="빌더로 불러오기">✎</button>' : '') + '<button class="wk-mini danger" type="button" data-del="' + escapeAttr(w.id) + '" title="삭제">🗑</button></span>';
+      return '<div class="wk-card' + sel + '" data-wk="' + escapeAttr(w.id) + '" role="button" tabindex="0">' +
+        '<span class="wk-icon">' + icon + '</span>' +
+        '<span class="wk-main"><span class="wk-name">' + escapeXml(w.name) + '</span><span class="wk-desc">' + escapeXml(w.desc || '') + '</span></span>' +
+        '<span class="wk-meta"><span class="wk-dur">' + escapeXml(formatDurationShort(plan.duration)) + '</span><span class="wk-tag">' + escapeXml(tag) + ' · TSS ' + Math.round(plan.tss) + '</span></span>' +
+        actions + '</div>';
+    }
+    function refreshWorkoutList() {
+      const profile = state.profile;
+      const builtinList = byId('builtinList');
+      if (builtinList) builtinList.innerHTML = builtinWorkouts().map((w) => workoutCardHtml(w, profile, true)).join('');
+      const cl = byId('customList'), ct = byId('customListTitle');
+      if (cl && ct) {
+        if (state.customWorkouts.length) {
+          ct.style.display = '';
+          cl.innerHTML = state.customWorkouts.map((w) => workoutCardHtml(w, profile, false)).join('');
+        } else {
+          ct.style.display = 'none';
+          cl.innerHTML = '';
+        }
+      }
+    }
+    function refreshWorkoutListSelection() {
+      document.querySelectorAll('.wk-card').forEach((el) => {
+        el.classList.toggle('selected', el.getAttribute('data-wk') === state.workoutId);
+      });
+    }
+    function defaultBuilderBlock() {
+      return { name: '', metric: 'ftp', lo: 65, hi: 65, dur: 300 };
+    }
+    function builderBlockToWorkoutBlock(b) {
+      const dur = Math.max(0, Math.round(Number(b.dur) || 0));
+      if (b.metric === 'free') {
+        return { name: b.name || '자유 주행', dur, lo: null, hi: null, metric: 'free', type: 'free' };
+      }
+      const metric = b.metric === 'hr' ? 'hr' : 'ftp';
+      let lo = clamp(Number(b.lo) || 0, 0, 300);
+      let hi = clamp(Number(b.hi != null ? b.hi : b.lo) || 0, 0, 300);
+      const mn = Math.min(lo, hi), mx = Math.max(lo, hi);
+      lo = mn; hi = mx;
+      const name = (b.name || '').trim() || (zoneName(zoneForPct((lo + hi) / 2, metric)) + ' ' + (lo === hi ? fmtPct(lo) : fmtPct(lo) + '~' + fmtPct(hi) + '%'));
+      return { name, dur, lo, hi, metric, type: 'steady' };
+    }
+    function builderRowHtml(b, i) {
+      const z = b.metric === 'free' ? 0 : zoneForPct((Math.min(b.lo, b.hi) + Math.max(b.lo, b.hi)) / 2, b.metric);
+      const col = z ? zoneColor(z, state.theme) : 'var(--muted)';
+      const selMetric = b.metric === 'hr' ? 'hr' : b.metric === 'free' ? 'free' : 'ftp';
+      const isFree = selMetric === 'free';
+      return '<div class="bld-item" data-idx="' + i + '" style="--zc:' + col + '">' +
+        '<div class="bld-line1">' +
+          '<input class="bld-in bld-in-name" data-field="name" data-idx="' + i + '" type="text" maxlength="24" placeholder="구간 이름" value="' + escapeAttr(b.name || '') + '" />' +
+          '<span class="bld-zone-tag">' + (z ? 'Z' + z + ' ' + zoneName(z) : '자유') + '</span>' +
+          '<span class="bld-btns">' +
+            '<button class="wk-mini" type="button" data-bld="up" data-idx="' + i + '" title="위로"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+            '<button class="wk-mini" type="button" data-bld="down" data-idx="' + i + '" title="아래로"' + (i === state.builderBlocks.length - 1 ? ' disabled' : '') + '>↓</button>' +
+            '<button class="wk-mini" type="button" data-bld="dup" data-idx="' + i + '" title="복제">⧉</button>' +
+            '<button class="wk-mini danger" type="button" data-bld="del" data-idx="' + i + '" title="삭제">✕</button>' +
+          '</span>' +
+        '</div>' +
+        '<div class="bld-line2">' +
+          '<label class="bld-f">기준<select class="bld-in" data-field="metric" data-idx="' + i + '">' +
+            '<option value="ftp"' + (selMetric === 'ftp' ? ' selected' : '') + '>파워 %FTP</option>' +
+            '<option value="hr"' + (selMetric === 'hr' ? ' selected' : '') + '>심박 %MHR</option>' +
+            '<option value="free"' + (selMetric === 'free' ? ' selected' : '') + '>자유 주행</option>' +
+          '</select></label>' +
+          '<label class="bld-f">존<select class="bld-in" data-field="zone" data-idx="' + i + '">' +
+            '<option value="">–</option>' + [1, 2, 3, 4, 5, 6, 7].map((zz) => '<option value="' + zz + '">Z' + zz + ' ' + zoneName(zz) + '</option>').join('') +
+          '</select></label>' +
+          '<label class="bld-f">최소 %<input class="bld-in" data-field="lo" data-idx="' + i + '" type="number" inputmode="decimal" min="0" max="300" step="1" value="' + (isFree ? '' : b.lo) + '"' + (isFree ? ' disabled' : '') + ' /></label>' +
+          '<label class="bld-f">최대 %<input class="bld-in" data-field="hi" data-idx="' + i + '" type="number" inputmode="decimal" min="0" max="300" step="1" value="' + (isFree ? '' : b.hi) + '"' + (isFree ? ' disabled' : '') + ' /></label>' +
+          '<label class="bld-f">분<input class="bld-in" data-field="min" data-idx="' + i + '" type="number" inputmode="numeric" min="0" max="240" step="1" value="' + Math.floor(b.dur / 60) + '" /></label>' +
+          '<label class="bld-f">초<input class="bld-in" data-field="sec" data-idx="' + i + '" type="number" inputmode="numeric" min="0" max="59" step="1" value="' + (b.dur % 60) + '" /></label>' +
+        '</div>' +
+      '</div>';
+    }
+    function renderBuilder() {
+      const list = byId('bldList');
+      if (!list) return;
+      if (!state.builderBlocks.length) state.builderBlocks.push(defaultBuilderBlock());
+      list.innerHTML = state.builderBlocks.map(builderRowHtml).join('');
+      updateBuilderSummary();
+    }
+    function updateBuilderSummary() {
+      const el = byId('bldSummary');
+      if (!el) return;
+      const blocks = state.builderBlocks.map(builderBlockToWorkoutBlock).filter((b) => b.dur > 0);
+      const plan = planWorkoutStats(blocks, state.profile);
+      el.textContent = '총 ' + formatTime(plan.duration) + ' · 예상 TSS ' + Math.round(plan.tss) + ' · IF ' + plan.ifFactor.toFixed(2) + ' · 구간 ' + state.builderBlocks.length + '개';
+    }
+    function updateBuilderRowVisual(idx) {
+      const row = document.querySelector('.bld-item[data-idx="' + idx + '"]');
+      const b = state.builderBlocks[idx];
+      if (!row || !b) return;
+      const z = b.metric === 'free' ? 0 : zoneForPct((Math.min(b.lo, b.hi) + Math.max(b.lo, b.hi)) / 2, b.metric);
+      row.style.setProperty('--zc', z ? zoneColor(z, state.theme) : 'var(--muted)');
+      const tag = row.querySelector('.bld-zone-tag');
+      if (tag) tag.textContent = z ? 'Z' + z + ' ' + zoneName(z) : '자유';
+    }
+    function openBuilder(workout) {
+      state.editingCustomId = workout && workout.source === 'custom' ? workout.id : null;
+      if (workout && workout.blocks && workout.blocks.length) {
+        state.builderBlocks = workout.blocks.map((b) => ({
+          name: b.name || '',
+          metric: b.metric === 'hr' ? 'hr' : b.metric === 'free' ? 'free' : 'ftp',
+          lo: b.metric === 'free' ? null : (b.type === 'ramp' ? Math.min(b.lo, b.hi) : b.lo),
+          hi: b.metric === 'free' ? null : (b.type === 'ramp' ? Math.max(b.lo, b.hi) : b.hi),
+          dur: Math.max(1, Math.round(b.dur))
+        }));
+        byId('bldName').value = workout.name || '';
+      } else {
+        state.builderBlocks = [defaultBuilderBlock()];
+        byId('bldName').value = '';
+      }
+      byId('wkListView').style.display = 'none';
+      byId('wkBuilderView').style.display = '';
+      byId('workoutModalTitle').textContent = state.editingCustomId ? '🛠️ 워크아웃 편집' : '🛠️ 직접 만들기';
+      renderBuilder();
+    }
+    function showWorkoutListView() {
+      state.editingCustomId = null;
+      byId('wkBuilderView').style.display = 'none';
+      byId('wkListView').style.display = '';
+      byId('workoutModalTitle').textContent = '🏋️ 워크아웃 선택';
+      refreshWorkoutList();
+    }
+    function saveBuilder() {
+      const name = (byId('bldName').value || '').trim().slice(0, 40) || '내 워크아웃';
+      const blocks = state.builderBlocks.map(builderBlockToWorkoutBlock);
+      if (!blocks.length || blocks.some((b) => !(b.dur > 0))) { toast('모든 구간에 1초 이상의 시간을 넣어 주세요.'); return; }
+      if (blocks.length > 120) { toast('구간이 너무 많아요 (최대 120개).'); return; }
+      const total = blocks.reduce((a, b) => a + b.dur, 0);
+      if (total > 6 * 3600) { toast('총 시간이 6시간을 넘어요. 시간을 줄여 주세요.'); return; }
+      const desc = '직접 만든 워크아웃 · ' + blocks.length + '개 구간 · ' + workoutMetricTag(blocks);
+      const existing = state.editingCustomId ? state.customWorkouts.find((w) => w.id === state.editingCustomId) : null;
+      const id = existing ? existing.id : 'custom-' + Date.now();
+      const w = { id, name, desc, source: 'custom', blocks };
+      if (existing) Object.assign(existing, w); else state.customWorkouts.push(w);
+      saveCustomWorkouts();
+      state.editingCustomId = null;
+      refreshWorkoutList();
+      selectWorkout(id, { silent: true });
+      closeModal('workoutModal');
+      toast("저장 완료! '" + name + "' 워크아웃을 시작할 수 있어요.");
+    }
+    function deleteCustomWorkout(id) {
+      const idx = state.customWorkouts.findIndex((w) => w.id === id);
+      if (idx < 0) return;
+      const name = state.customWorkouts[idx].name;
+      state.customWorkouts.splice(idx, 1);
+      saveCustomWorkouts();
+      if (state.workoutId === id) selectWorkout(builtinWorkouts()[0].id, { silent: true });
+      refreshWorkoutList();
+      toast("'" + name + "' 워크아웃을 삭제했어요.");
+    }
+    async function handleZwoFile(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = parseZwoXml(text);
+        if (!parsed.ok) { toast('.zwo 불러오기 실패: ' + parsed.error); return; }
+        const baseName = (file.name || 'zwo-workout').replace(/\.(zwo|xml)$/i, '');
+        const name = (parsed.name || baseName).slice(0, 40);
+        const w = {
+          id: 'zwo-' + Date.now(), name,
+          desc: '불러온 .zwo 파일: ' + (file.name || baseName) + ' · ' + parsed.blocks.length + '개 구간',
+          source: 'zwo', blocks: parsed.blocks
+        };
+        state.customWorkouts.push(w);
+        saveCustomWorkouts();
+        refreshWorkoutList();
+        selectWorkout(w.id, { silent: true });
+        closeModal('workoutModal');
+        toast('.zwo 불러오기 완료! ' + name + ' (' + formatDurationShort(planWorkoutStats(w.blocks, state.profile).duration) + ')');
+      } catch (err) {
+        toast('.zwo 파일을 읽지 못했어요: ' + (err && err.message ? err.message : err));
+      }
+    }
+
+    /* ── 모달 ── */
+    function openModal(id) { const el = byId(id); if (el) el.classList.add('show'); }
+    function closeModal(id) { const el = byId(id); if (el) el.classList.remove('show'); }
+    function openWorkoutModal() {
+      showWorkoutListView();
+      openModal('workoutModal');
+    }
+    function syncSettingsUI() {
+      byId('setFtp').value = state.profile.ftp;
+      byId('setMhr').value = state.profile.mhr;
+      byId('setWeight').value = state.profile.weight;
+      setSwitch(byId('setErgToggle'), state.ergWanted);
+      setSwitch(byId('setMuteToggle'), !state.muted);
+    }
+    function setSwitch(el, on) {
+      if (!el) return;
+      el.classList.toggle('on', !!on);
+      el.setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+    function openSettings() {
+      syncSettingsUI();
+      openModal('settingsModal');
+    }
+    function saveSettings() {
+      const ftpRaw = Number(byId('setFtp').value);
+      const mhrRaw = Number(byId('setMhr').value);
+      const wRaw = Number(byId('setWeight').value);
+      if (!(ftpRaw >= 50 && ftpRaw <= 600)) { toast('FTP는 50~600 W 사이로 입력해 주세요.'); return; }
+      if (!(mhrRaw >= 100 && mhrRaw <= 230)) { toast('최대 심박은 100~230 bpm 사이로 입력해 주세요.'); return; }
+      if (!(wRaw >= 30 && wRaw <= 200)) { toast('체중은 30~200 kg 사이로 입력해 주세요.'); return; }
+      state.profile = normalizeProfile({ ftp: Math.round(ftpRaw), mhr: Math.round(mhrRaw), weight: Math.round(wRaw * 10) / 10 });
+      lsSet(LS.profile, JSON.stringify(state.profile));
+      state.planStats = planWorkoutStats(state.workout.blocks, state.profile);
+      state.liveStats = computeStats(state.samples, state.profile);
+      refreshWorkoutList();
+      computeTargetNow();
+      updateGuide();
+      renderWorkoutHeader();
+      renderTimeline();
+      updateAllUI();
+      syncSettingsUI();
+      closeModal('settingsModal');
+      toast('설정을 저장했어요. (FTP ' + state.profile.ftp + 'W · 최대심박 ' + state.profile.mhr + 'bpm · ' + state.profile.weight + 'kg)');
+    }
+
+    /* ── 완료 요약 · 내보내기 ── */
+    function openSummary() {
+      const stats = computeStats(state.samples, state.profile);
+      state.liveStats = stats;
+      byId('summaryTitle').textContent = state.finished ? '🏁 워크아웃 완료!' : '📊 세션 기록';
+      byId('summaryWorkout').textContent = (state.workout ? state.workout.name : '') + ' · ' + formatTime(stats.durationSec) + (state.finished ? ' / ' + formatTime(state.totalSec) : '');
+      const cells = [
+        ['평균 파워', stats.powerSamples ? Math.round(stats.avgPower) + ' W' : '--', '최고 ' + (stats.powerSamples ? Math.round(stats.maxPower) + ' W' : '--') + ' · ' + (stats.powerSamples ? (stats.avgPower / state.profile.weight).toFixed(1) + ' W/kg' : '--')],
+        ['NP', stats.powerSamples ? Math.round(stats.np) + ' W' : '--', 'IF ' + stats.ifFactor.toFixed(2) + ' · FTP ' + state.profile.ftp + 'W'],
+        ['평균 심박', stats.hrSamples ? Math.round(stats.avgHr) + ' bpm' : '--', stats.hrSamples ? '최고 ' + Math.round(stats.maxHr) + ' bpm · ' + Math.round(stats.avgHrPct) + '% MHR' : '심박 데이터 없음'],
+        ['TSS', stats.powerSamples ? String(Math.round(stats.tss)) : '--', '계획 TSS ' + Math.round(state.planStats.tss)],
+        ['칼로리', stats.kcal + ' kcal', '평균 케이던스 ' + (stats.cadSamples ? Math.round(stats.avgCad) + ' rpm' : '--')],
+        ['달성률', stats.durationSec ? Math.round(stats.inZonePct) + '%' : '--', '목표 IN ZONE 시간 비율']
+      ];
+      byId('summaryStats').innerHTML = cells.map((c) => '<div class="stat-tile"><div class="stat-label">' + c[0] + '</div><div class="stat-value">' + c[1] + '</div><div class="stat-sub">' + escapeXml(c[2]) + '</div></div>').join('');
+      byId('summaryNote').textContent = stats.durationSec ? '총 ' + stats.durationSec + '초(1Hz 샘플) 기록 · 스트라바 업로드용 GPX/TCX를 내려받을 수 있어요.' : '아직 기록이 없어요. ▶ 시작을 누르고 라이딩하면 기록이 쌓입니다.';
+      byId('dlGpxBtn').disabled = !state.samples.length;
+      byId('dlTcxBtn').disabled = !state.samples.length;
+      openModal('summaryModal');
+    }
+    function downloadFile(filename, text, mime) {
+      try {
+        const blob = new Blob([text], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        return true;
+      } catch (err) {
+        toast('파일 저장에 실패했어요: ' + (err && err.message ? err.message : err));
+        return false;
+      }
+    }
+    function exportRecord(kind) {
+      const opts = {
+        startMs: state.startWallMs || Date.now(),
+        name: (state.workout ? state.workout.name : 'Workout') + ' (T100 Trainer)',
+        weightKg: state.profile.weight
+      };
+      const text = kind === 'gpx' ? buildGpxString(state.samples, opts) : buildTcxString(state.samples, opts);
+      if (!text) { toast('내보낼 기록이 없어요.'); return; }
+      const d = new Date(opts.startMs);
+      const stamp = '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes());
+      const ok = downloadFile('t100-workout-' + stamp + '.' + kind, text, kind === 'gpx' ? 'application/gpx+xml' : 'application/vnd.garmin.tcx+xml');
+      if (ok) toast(kind.toUpperCase() + ' 파일을 저장했어요. 스트라바 업로드 창에서 선택해 주세요.');
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       10. 오디오 (Web Audio 비프음)
+       ══════════════════════════════════════════════════════════════ */
+    let audioCtx = null;
+    function ensureAudio() {
+      if (state.muted) return;
+      try {
+        if (!audioCtx) {
+          const Ctor = window.AudioContext || window.webkitAudioContext;
+          if (Ctor) audioCtx = new Ctor();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (_) {}
+    }
+    function beep(freq, durMs) {
+      if (state.muted) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const t0 = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.22, t0 + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.max(0.05, durMs / 1000));
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t0);
+        osc.stop(t0 + Math.max(0.06, durMs / 1000) + 0.02);
+      } catch (_) {}
+    }
+    function playFinishSound() {
+      if (state.muted) return;
+      beep(880, 130);
+      setTimeout(() => beep(1108, 130), 150);
+      setTimeout(() => beep(1318, 260), 300);
+    }
+    function toggleMute() {
+      state.muted = !state.muted;
+      lsSet(LS.mute, state.muted ? '1' : '0');
+      updateModeChip();
+      syncSettingsUI();
+      toast(state.muted ? '비프음을 껐어요.' : '비프음을 켰어요.');
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       11. 블루투스 (Web Bluetooth) · 자동 재연결 · FTMS ERG
+       ══════════════════════════════════════════════════════════════ */
+    function clearReconnect(slot) {
+      if (slot && slot.reconnectTimer) { clearTimeout(slot.reconnectTimer); slot.reconnectTimer = null; }
+    }
+    function removeHandlers(list) {
+      if (!list) return;
+      for (const h of list) { try { h.target.removeEventListener(h.type, h.fn); } catch (_) {} }
+    }
+    async function tryGetService(server, name) {
+      try { return await server.getPrimaryService(name); } catch (_) { return null; }
+    }
+    async function tryGetChar(service, name) {
+      if (!service) return null;
+      try { return await service.getCharacteristic(name); } catch (_) { return null; }
+    }
+
+    async function bindRoleServices(role, dev, server, token, slot) {
+      const handlers = [];
+      let hasPower = false;
+      let ftmsDataBound = false;
+      let ftms = null;
+      const addHandler = (target, type, fn) => { target.addEventListener(type, fn); handlers.push({ target, type, fn }); };
+
+      const attachCps = async (sourceKey) => {
+        const svc = await tryGetService(server, 'cycling_power');
+        if (!svc) return false;
+        const ch = await tryGetChar(svc, 'cycling_power_measurement');
+        if (!ch) return false;
+        const fn = (e) => {
+          try {
+            const r = parseCyclingPower(e.target.value);
+            if (r.watts >= 0 && r.watts < 2500) pushPowerReading(r.watts, sourceKey, slot.name);
+            if (r.crankRevs != null) {
+              const rpm = processCadenceCrank(role + ':cps', r.crankRevs, r.crankTime);
+              if (rpm != null) setCadenceValue(rpm, role);
+            }
+          } catch (_) {}
+        };
+        try { await ch.startNotifications(); addHandler(ch, 'characteristicvaluechanged', fn); hasPower = true; return true; } catch (_) { return false; }
+      };
+      const attachCsc = async () => {
+        const svc = await tryGetService(server, 'cycling_speed_and_cadence');
+        if (!svc) return false;
+        const ch = await tryGetChar(svc, 'csc_measurement');
+        if (!ch) return false;
+        const fn = (e) => {
+          try {
+            const r = parseCsc(e.target.value);
+            if (r.crankRevs != null) {
+              const rpm = processCadenceCrank(role + ':csc', r.crankRevs, r.crankTime);
+              if (rpm != null) setCadenceValue(rpm, role);
+            }
+          } catch (_) {}
+        };
+        try { await ch.startNotifications(); addHandler(ch, 'characteristicvaluechanged', fn); return true; } catch (_) { return false; }
+      };
+      const attachFtms = async () => {
+        const svc = await tryGetService(server, 'fitness_machine');
+        if (!svc) return false;
+        ftms = svc;
+        const ch = await tryGetChar(svc, 'indoor_bike_data');
+        if (ch) {
+          const fn = (e) => {
+            try {
+              const r = parseIndoorBikeData(e.target.value);
+              if (r.power != null && r.power >= 0 && r.power < 2500) pushPowerReading(r.power, 'trainer', slot.name);
+              if (r.cadence != null) setCadenceValue(r.cadence, role);
+              if (r.hr != null && r.hr > 0) setHrValue(r.hr, role);
+            } catch (_) {}
+          };
+          try { await ch.startNotifications(); addHandler(ch, 'characteristicvaluechanged', fn); ftmsDataBound = true; } catch (_) {}
+        }
+        return true;
+      };
+      const attachHrs = async () => {
+        const svc = await tryGetService(server, 'heart_rate');
+        if (!svc) return false;
+        const ch = await tryGetChar(svc, 'heart_rate_measurement');
+        if (!ch) return false;
+        const fn = (e) => {
+          try { const bpm = parseHeartRate(e.target.value); if (bpm > 0 && bpm < 250) setHrValue(bpm, role === 'trainer' ? 'trainer' : 'hr'); } catch (_) {}
+        };
+        try { await ch.startNotifications(); addHandler(ch, 'characteristicvaluechanged', fn); return true; } catch (_) { return false; }
+      };
+
+      let boundAny = false;
+      if (role === 'trainer') {
+        if (await attachCps('trainer')) boundAny = true;
+        if (await attachCsc()) boundAny = true;
+        const hasFtms = await attachFtms();
+        if (hasFtms) { boundAny = true; if (ftmsDataBound) hasPower = true; }
+        if (!boundAny) throw new Error('지원되는 트레이너 서비스(CSC·CPS·FTMS)를 찾지 못했어요.');
+      } else if (role === 'power') {
+        if (await attachCps('power')) boundAny = true;
+        if (await attachCsc()) boundAny = true;
+        if (!boundAny) throw new Error('파워미터 서비스(CPS)를 찾지 못했어요.');
+      } else if (role === 'hr') {
+        if (await attachHrs()) boundAny = true;
+        if (!boundAny) throw new Error('심박계 서비스(HRS)를 찾지 못했어요.');
+      } else if (role === 'cadence') {
+        if (await attachCsc()) boundAny = true;
+        if (!boundAny) throw new Error('케이던스 서비스(CSC)를 찾지 못했어요.');
+      }
+      slot.hasPower = hasPower;
+      return { handlers, ftms };
+    }
+
+    function scheduleReconnect(role, dev) {
+      const slot = bleState[role];
+      if (!dev || slot.reconnectTimer) return;
+      if (slot.attempts >= 12) return;
+      const delays = [2000, 5000, 10000, 20000, 40000];
+      const delay = delays[Math.min(slot.attempts, delays.length - 1)];
+      slot.attempts += 1;
+      slot.reconnectTimer = setTimeout(async () => {
+        slot.reconnectTimer = null;
+        if (bleState[role].connected) return;
+        if (bleState[role].device && bleState[role].device !== dev) return;
+        const ok = await attachDevice(role, dev, { auto: true, quiet: true });
+        if (!ok) scheduleReconnect(role, dev);
+      }, delay);
+    }
+
+    async function attachDevice(role, dev, opts) {
+      opts = opts || {};
+      const slot = bleState[role];
+      if (!dev || !dev.gatt) return false;
+      const token = ++slot.token;
+      clearReconnect(slot);
+      slot.connecting = true;
+      renderDevices();
+      let binding = null;
+      try {
+        const server = await dev.gatt.connect();
+        if (token !== slot.token) return false;
+        const oldDevice = slot.device;
+        const oldHandlers = slot.handlers;
+        binding = await bindRoleServices(role, dev, server, token, slot);
+        if (token !== slot.token) { removeHandlers(binding.handlers); try { dev.gatt.disconnect(); } catch (_) {} return false; }
+        if (oldHandlers) removeHandlers(oldHandlers);
+        if (oldDevice && oldDevice !== dev && oldDevice.gatt && oldDevice.gatt.connected) {
+          const usedElsewhere = Object.keys(bleState).some((r) => r !== role && bleState[r].device === oldDevice);
+          if (!usedElsewhere) { try { oldDevice.gatt.disconnect(); } catch (_) {} }
+        }
+        slot.device = dev;
+        slot.name = dev.name || 'BLE 기기';
+        slot.connected = true;
+        slot.connecting = false;
+        slot.handlers = binding.handlers;
+        slot.server = server;
+        slot.ftms = binding.ftms;
+        slot.ftmsControl = null;
+        slot.attempts = 0;
+        const onDisconnected = () => {
+          if (slot.device !== dev) return;
+          removeHandlers(slot.handlers);
+          slot.handlers = null; slot.device = null; slot.connected = false; slot.connecting = false;
+          slot.server = null; slot.ftms = null; slot.ftmsControl = null; slot.hasPower = false;
+          if (role === 'trainer') state.ergActive = false;
+          log(ROLE_LABEL[role] + ' 연결이 끊어졌어요. 자동으로 다시 연결을 시도합니다…');
+          renderDevices(); updateModeChip(); updateAllUI();
+          scheduleReconnect(role, dev);
+        };
+        dev.addEventListener('gattserverdisconnected', onDisconnected);
+        slot.handlers.push({ target: dev, type: 'gattserverdisconnected', fn: onDisconnected });
+        saveSavedDevice(role, dev);
+        log(ROLE_LABEL[role] + ' 연결됨 · ' + slot.name);
+        renderDevices(); updateModeChip();
+        if (role === 'trainer' && state.ergWanted) tryEnableErg();
+        return true;
+      } catch (err) {
+        if (binding && binding.handlers) removeHandlers(binding.handlers);
+        if (token === slot.token) {
+          slot.connecting = false;
+          if (!opts.auto) {
+            log(ROLE_LABEL[role] + ' 연결 실패 — ' + (err && err.message ? err.message : err));
+            toast(ROLE_LABEL[role] + ' 연결에 실패했어요. 기기가 켜져 있는지 확인해 주세요.');
+          }
+        }
+        renderDevices();
+        return false;
+      }
+    }
+
+    async function connectRole(role) {
+      if (typeof navigator === 'undefined' || !('bluetooth' in navigator)) {
+        toast('이 브라우저는 블루투스를 지원하지 않아요. 안드로이드 크롬으로 열어 주세요.');
+        return;
+      }
+      try {
+        const dev = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: ROLE_SERVICES[role]
+        });
+        if (state.demo) setDemo(false);
+        if (!state.ergWanted) state.ergUnsupported = false;
+        bleState[role].attempts = 0;
+        await attachDevice(role, dev, { auto: false });
+      } catch (err) {
+        if (err && err.name === 'NotFoundError') log('기기를 선택하지 않았어요. 다시 시도해 주세요.');
+        else toast('블루투스 오류: ' + (err && err.message ? err.message : err));
+      }
+    }
+
+    async function autoReconnectAll(quiet) {
+      if (typeof navigator === 'undefined' || !navigator.bluetooth || typeof navigator.bluetooth.getDevices !== 'function') return;
+      let devices = [];
+      try { devices = await navigator.bluetooth.getDevices(); } catch (_) { return; }
+      const saved = loadSavedDevices();
+      for (const role of ['trainer', 'power', 'hr', 'cadence']) {
+        const sv = saved[role];
+        if (!sv || !sv.id) continue;
+        const slot = bleState[role];
+        if (slot.connected || slot.connecting) continue;
+        const dev = devices.find((d) => d.id === sv.id);
+        if (!dev) continue;
+        attachDevice(role, dev, { auto: true, quiet: true }).then((ok) => {
+          if (!ok) { bleState[role].device = null; scheduleReconnect(role, dev); }
+        });
+      }
+    }
+
+    /* ── FTMS ERG (Control Point 0x2AD9) ── */
+    function handleFtmsResponse(r) {
+      if (!r) return;
+      const pending = state.ftmsPending;
+      for (let i = 0; i < pending.length; i++) {
+        if (r.requestOpcode == null || pending[i].op === r.requestOpcode) {
+          const item = pending.splice(i, 1)[0];
+          if (item && item.resolve) item.resolve(r);
+          return;
+        }
+      }
+    }
+    function waitFtmsResponse(op, timeoutMs) {
+      return new Promise((resolve) => {
+        const item = { op, resolve: null };
+        let done = false;
+        const finish = (val) => { if (done) return; done = true; resolve(val); };
+        item.resolve = finish;
+        state.ftmsPending.push(item);
+        setTimeout(() => {
+          const idx = state.ftmsPending.indexOf(item);
+          if (idx >= 0) state.ftmsPending.splice(idx, 1);
+          finish(null);
+        }, timeoutMs || 1500);
+      });
+    }
+    async function sendControlPoint(bytes) {
+      const slot = bleState.trainer;
+      if (!slot.ftmsControl) throw new Error('FTMS Control Point 없음');
+      await slot.ftmsControl.writeValue(bytes);
+    }
+    async function sendErgTarget() {
+      if (!state.ergActive) return;
+      const slot = bleState.trainer;
+      if (!slot.ftmsControl) return;
+      const block = state.timeline[state.blockIndex];
+      if (!block) return;
+      const target = computeBlockTarget(block, state.blockElapsed, state.profile, state.bias);
+      if (target.metric !== 'ftp') return; // 심박·자유 구간은 ERG 목표 파워를 보내지 않음
+      const watts = target.cur != null ? target.cur : Math.round((target.lo + target.hi) / 2);
+      try {
+        await slot.ftmsControl.writeValue(ftmsEncodeSetTargetPower(watts));
+      } catch (_) {}
+    }
+    async function tryEnableErg() {
+      const slot = bleState.trainer;
+      if (!state.ergWanted) return;
+      if (!slot.connected || !slot.device) { updateModeChip(); return; }
+      if (state.ergActive) return;
+      updateModeChip();
+      try {
+        if (!slot.ftms) throw new Error('FTMS 서비스 없음');
+        if (!slot.ftmsControl) {
+          const cp = await slot.ftms.getCharacteristic('fitness_machine_control_point');
+          slot.ftmsControl = cp;
+          const respFn = (e) => {
+            try {
+              const dv = e.target.value;
+              const r = ftmsParseControlPointResponse(dv);
+              handleFtmsResponse(r);
+            } catch (_) {}
+          };
+          cp.addEventListener('characteristicvaluechanged', respFn);
+          if (slot.handlers) slot.handlers.push({ target: cp, type: 'characteristicvaluechanged', fn: respFn });
+          try { await cp.startNotifications(); } catch (_) {}
+        }
+        const respPromise = waitFtmsResponse(0x00, 1800);
+        await sendControlPoint(ftmsEncodeRequestControl());
+        const r1 = await respPromise;
+        if (!r1 || !r1.ok) throw new Error('Request Control 거부');
+        state.ergActive = true;
+        state.ergUnsupported = false;
+        await sendErgTarget();
+        log('FTMS ERG 자동 저항이 활성화됐어요. 구간마다 목표 파워를 자동 전송합니다.');
+      } catch (err) {
+        state.ergActive = false;
+        state.ergUnsupported = true;
+        state.ergWanted = false;
+        lsSet(LS.erg, '0');
+        log('이 기기는 FTMS 자동 저항(ERG)을 지원하지 않아요 — T100 기어 가이드 모드로 계속합니다.');
+        toast('자동 저항 미지원 기기예요. T100 기어 가이드 모드로 계속할게요.');
+      }
+      renderDevices();
+      updateModeChip();
+      syncSettingsUI();
+      updateGuide();
+      updateAllUI();
+    }
+    function toggleErg() {
+      state.ergWanted = !state.ergWanted;
+      lsSet(LS.erg, state.ergWanted ? '1' : '0');
+      if (state.ergWanted) {
+        state.ergUnsupported = false;
+        log('FTMS ERG 자동 저항 준비 ON — 로라 연결 시 목표 파워를 자동 전송합니다.');
+        tryEnableErg();
+      } else {
+        state.ergActive = false;
+        state.ergUnsupported = false;
+        log('FTMS 자동 저항을 껐습니다 — T100 기어 가이드 모드');
+      }
+      renderDevices();
+      updateModeChip();
+      syncSettingsUI();
+      updateGuide();
+      updateAllUI();
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       12. 데모 · 전체화면
+       ══════════════════════════════════════════════════════════════ */
+    function setDemo(on) {
+      state.demo = !!on;
+      state.powerBuf = [];
+      state.lastPowerSource = '';
+      state.lastPowerName = '';
+      state.curPower = null;
+      state.hrValue = null;
+      state.hrTs = 0;
+      state.cadValue = 0;
+      state.cadTs = 0;
+      if (state.demo) log('실내 데모 ON — 센서 없이 파워·심박·케이던스를 시뮬레이션합니다.');
+      else log('실내 데모를 껐습니다.');
+      if (state.demo) {
+        if (!state.timeline.length) state.timeline = buildTimeline((state.workout || builtinWorkouts()[0]).blocks);
+        computeTargetNow();
+      }
+      updateGuide();
+      renderDevices();
+      updateModeChip();
+      updateAllUI();
+    }
+    function toggleFullscreen() {
+      try {
+        if (document.fullscreenElement) {
+          document.exitFullscreen();
+        } else {
+          const el = document.documentElement;
+          const req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) {
+            const p = req.call(el);
+            if (p && p.catch) p.catch(() => toast('전체화면을 켤 수 없어요.'));
+          } else {
+            toast('이 브라우저는 전체화면을 지원하지 않아요.');
+          }
+        }
+      } catch (_) { toast('전체화면을 켤 수 없어요.'); }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       13. 이벤트 바인딩 · 부트
+       ══════════════════════════════════════════════════════════════ */
+    function bindEvents() {
+      byId('workoutBtn').addEventListener('click', openWorkoutModal);
+      byId('themeBtn').addEventListener('click', toggleTheme);
+      byId('muteBtn').addEventListener('click', toggleMute);
+      byId('fsBtn').addEventListener('click', toggleFullscreen);
+      byId('settingsBtn').addEventListener('click', openSettings);
+      byId('modeChip').addEventListener('click', openSettings);
+      byId('demoBtn').addEventListener('click', () => setDemo(!state.demo));
+      byId('ergToggle').addEventListener('click', toggleErg);
+
+      for (const role of ['trainer', 'power', 'hr', 'cadence']) {
+        byId(ROLE_BTN_ID[role]).addEventListener('click', () => connectRole(role));
+      }
+
+      byId('startBtn').addEventListener('click', startWorkout);
+      byId('pauseBtn').addEventListener('click', pauseWorkout);
+      byId('nextBtn').addEventListener('click', skipNext);
+      byId('prevBtn').addEventListener('click', skipPrev);
+      byId('resetBtn').addEventListener('click', () => resetSession());
+      byId('finishBtn').addEventListener('click', () => {
+        if (!state.samples.length) { toast('아직 기록이 없어요. ▶ 시작을 누르고 라이딩해 주세요.'); return; }
+        if (state.running) { state.running = false; stopWakeLock(); }
+        openSummary();
+      });
+      byId('biasDown').addEventListener('click', () => changeBias(-5));
+      byId('biasUp').addEventListener('click', () => changeBias(5));
+
+      // 워크아웃 모달
+      byId('newCustomBtn').addEventListener('click', () => openBuilder(null));
+      byId('zwoFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (file) handleZwoFile(file);
+      });
+      byId('builtinList').addEventListener('click', (e) => {
+        const card = e.target.closest ? e.target.closest('.wk-card') : null;
+        if (!card) return;
+        const id = card.getAttribute('data-wk');
+        selectWorkout(id);
+        closeModal('workoutModal');
+      });
+      byId('customList').addEventListener('click', (e) => {
+        const delBtn = e.target.closest ? e.target.closest('[data-del]') : null;
+        if (delBtn) { e.stopPropagation(); deleteCustomWorkout(delBtn.getAttribute('data-del')); return; }
+        const editBtn = e.target.closest ? e.target.closest('[data-edit]') : null;
+        if (editBtn) {
+          e.stopPropagation();
+          const w = state.customWorkouts.find((x) => x.id === editBtn.getAttribute('data-edit'));
+          if (w) openBuilder(w);
+          return;
+        }
+        const card = e.target.closest ? e.target.closest('.wk-card') : null;
+        if (!card) return;
+        selectWorkout(card.getAttribute('data-wk'));
+        closeModal('workoutModal');
+      });
+      byId('customList').addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const card = e.target.closest ? e.target.closest('.wk-card') : null;
+        if (!card) return;
+        e.preventDefault();
+        selectWorkout(card.getAttribute('data-wk'));
+        closeModal('workoutModal');
+      });
+
+      // 빌더
+      byId('bldAddBtn').addEventListener('click', () => { state.builderBlocks.push(defaultBuilderBlock()); renderBuilder(); });
+      byId('bldCancelBtn').addEventListener('click', showWorkoutListView);
+      byId('bldSaveBtn').addEventListener('click', saveBuilder);
+      byId('bldList').addEventListener('input', onBuilderInput);
+      byId('bldList').addEventListener('change', onBuilderChange);
+      byId('bldList').addEventListener('click', onBuilderClick);
+
+      // 설정
+      byId('setSaveBtn').addEventListener('click', saveSettings);
+      byId('setResetProfileBtn').addEventListener('click', () => { byId('setFtp').value = DEFAULT_PROFILE.ftp; byId('setMhr').value = DEFAULT_PROFILE.mhr; byId('setWeight').value = DEFAULT_PROFILE.weight; });
+      byId('setErgToggle').addEventListener('click', toggleErg);
+      byId('setMuteToggle').addEventListener('click', toggleMute);
+
+      // 요약
+      byId('dlGpxBtn').addEventListener('click', () => exportRecord('gpx'));
+      byId('dlTcxBtn').addEventListener('click', () => exportRecord('tcx'));
+
+      // 모달 닫기
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+      });
+      document.querySelectorAll('.modal-overlay').forEach((ov) => {
+        ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('show'); });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        document.querySelectorAll('.modal-overlay.show').forEach((ov) => ov.classList.remove('show'));
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        const btn = byId('fsBtn');
+        if (btn) btn.textContent = document.fullscreenElement ? '⤢' : '⛶';
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          autoReconnectAll(true);
+          if (state.running) requestWakeLock();
+        }
+      });
+      if (typeof ResizeObserver !== 'undefined') {
+        let rt = null;
+        const ro = new ResizeObserver(() => { if (rt) clearTimeout(rt); rt = setTimeout(renderTimeline, 120); });
+        ro.observe(byId('timelineWrap'));
+      }
+      window.addEventListener('resize', () => { if (resizeTimer) clearTimeout(resizeTimer); resizeTimer = setTimeout(renderTimeline, 120); });
+    }
+    let resizeTimer = null;
+
+    function onBuilderInput(e) {
+      const t = e.target;
+      const field = t && t.getAttribute && t.getAttribute('data-field');
+      if (!field) return;
+      const idx = Number(t.getAttribute('data-idx'));
+      const b = state.builderBlocks[idx];
+      if (!b) return;
+      if (field === 'metric' || field === 'zone') return; // select 는 change 에서 처리
+      if (field === 'name') b.name = String(t.value || '').slice(0, 24);
+      else if (field === 'lo' || field === 'hi') {
+        const v = t.value === '' ? 0 : Number(t.value);
+        b[field] = isFinite(v) ? clamp(v, 0, 300) : 0;
+      } else if (field === 'min') {
+        const v = isFinite(Number(t.value)) ? Number(t.value) : 0;
+        b.dur = clamp(Math.round(v), 0, 240) * 60 + (Math.round(b.dur) % 60);
+      } else if (field === 'sec') {
+        const v = isFinite(Number(t.value)) ? Number(t.value) : 0;
+        const s = clamp(Math.round(v), 0, 59);
+        b.dur = Math.floor(Math.round(b.dur) / 60) * 60 + s;
+      }
+      updateBuilderRowVisual(idx);
+      updateBuilderSummary();
+    }
+    function onBuilderChange(e) {
+      const t = e.target;
+      const field = t && t.getAttribute && t.getAttribute('data-field');
+      if (!field) return;
+      const idx = Number(t.getAttribute('data-idx'));
+      const b = state.builderBlocks[idx];
+      if (!b) return;
+      if (field === 'metric') {
+        const m = t.value === 'hr' ? 'hr' : t.value === 'free' ? 'free' : 'ftp';
+        const wasFree = b.metric === 'free';
+        b.metric = m;
+        if (m === 'free') { b.lo = null; b.hi = null; }
+        else if (wasFree || b.lo == null || b.hi == null) { b.lo = m === 'hr' ? 60 : 60; b.hi = m === 'hr' ? 70 : 70; }
+        else if (m === 'hr') { b.lo = clamp(b.lo, 30, 120); b.hi = clamp(b.hi, 30, 120); }
+        renderBuilder();
+      } else if (field === 'zone') {
+        const z = Number(t.value);
+        if (z >= 1 && z <= 7 && b.metric !== 'free') {
+          const presets = b.metric === 'hr' ? HR_ZONE_PRESETS : FTP_ZONE_PRESETS;
+          const p = presets[z];
+          if (p) { b.lo = p[0]; b.hi = p[1]; }
+        }
+        renderBuilder();
+      }
+    }
+    function onBuilderClick(e) {
+      const btn = e.target.closest ? e.target.closest('[data-bld]') : null;
+      if (!btn) return;
+      const idx = Number(btn.getAttribute('data-idx'));
+      const op = btn.getAttribute('data-bld');
+      const list = state.builderBlocks;
+      if (op === 'up' && idx > 0) { const tmp = list[idx - 1]; list[idx - 1] = list[idx]; list[idx] = tmp; }
+      else if (op === 'down' && idx < list.length - 1) { const tmp = list[idx + 1]; list[idx + 1] = list[idx]; list[idx] = tmp; }
+      else if (op === 'dup') { list.splice(idx + 1, 0, Object.assign({}, list[idx])); }
+      else if (op === 'del') { if (list.length <= 1) { toast('구간이 최소 1개는 필요해요.'); return; } list.splice(idx, 1); }
+      renderBuilder();
+    }
+
+    function boot() {
+      if (state.booted) return;
+      state.booted = true;
+      loadPersisted();
+      applyTheme();
+      buildZoneLegend();
+      syncSettingsUI();
+      refreshWorkoutList();
+      const initialId = state.workoutId || 'z2-60';
+      selectWorkout(initialId, { silent: true, keepBias: true });
+      bindEvents();
+      updateModeChip();
+      renderDevices();
+      updateAllUI();
+      ensureTickTimer();
+      autoReconnectAll(true);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       14. 테스트/디버그용 코어 노출
+       ══════════════════════════════════════════════════════════════ */
+    if (typeof globalThis !== 'undefined') {
+      globalThis.TrainerCore = {
+        DEFAULT_PROFILE, LS,
+        ZONE_COLORS_DARK, ZONE_COLORS_LIGHT, ZONE_NAMES, FTP_ZONE_PRESETS, HR_ZONE_PRESETS,
+        clamp, formatTime, formatDurationShort, fmtPct, escapeXml, escapeAttr, decodeXmlEntities,
+        normalizeProfile, adjustBias, zoneForPct, zoneName, zoneColor, zoneColorsForTheme,
+        buildTimeline, locateAt, computeBlockTarget, blockPreview, computeCadenceHint, computeGearGuide,
+        getNextBanner, nextSkipTarget, prevTarget, workoutMetricTag, planWorkoutStats, computeStats,
+        estimateSpeedKmh, buildGpxString, buildTcxString,
+        builtinWorkouts, findBuiltinById, normalizeZwoPower, parseZwoXml, sanitizeWorkoutObject,
+        parseHeartRate, parseCyclingPower, parseCsc, calcCadenceFromCrank, parseIndoorBikeData,
+        ftmsEncodeRequestControl, ftmsEncodeSetTargetPower, ftmsParseControlPointResponse
+      };
+    }
+
+    if (typeof document !== 'undefined') {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+      else boot();
+    }
+  </script>
+</body>
+</html>
