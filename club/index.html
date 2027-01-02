@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>N36.7 · ASAN CYCLING CLUB — 다치지 않고 타는 게 최우선입니다</title>
+<meta name="description" content="N36.7 · ASAN CYCLING CLUB — 36.7°N 127.00°E, 충남 아산을 기반으로 달리는 사이클 클럽. 실제 GPX 코스, 2027 팀 킷 룩북, 클럽 트레이닝 도구.">
+<meta name="theme-color" content="#0E1115">
+<meta property="og:type" content="website">
+<meta property="og:title" content="N36.7 · ASAN CYCLING CLUB">
+<meta property="og:description" content="다치지 않고 타는 게 최우선입니다. — 36.7°N · 127.00°E · ASAN, KOREA">
+<meta property="og:image" content="assets/kit-home-white.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect width='400' height='400' rx='64' fill='%230E1115'/%3E%3Cpath d='M125.8 339.5A158 158 0 1 1 274.2 339.5' fill='none' stroke='%23F4F1EA' stroke-width='22' stroke-linecap='round'/%3E%3Cpath d='M44 238Q200 22 356 238' fill='none' stroke='%23C9AC77' stroke-width='16' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800&family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500;1,600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --obsidian:#0E1115; --obsidian-2:#13171d; --obsidian-3:#181d25;
+  --cream:#F4F1EA; --cream-2:#fbf9f4;
+  --gold:#C9AC77; --gold-2:#e0c795; --navy:#162238; --navy-2:#1b2a44;
+  --ink:#111418;
+  --font-sans:'Archivo','Pretendard','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  --font-kr:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --font-serif:'Cormorant Garamond','Noto Serif KR',Georgia,serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --wrap:1320px;
+  --pad:clamp(20px,4.5vw,56px);
+  --nav-h:76px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--obsidian);color:var(--cream);font-family:var(--font-kr);font-weight:400;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+h1,h2,h3,h4,p,dl,dd,dt,ol,ul,figure,blockquote{margin:0}
+ol,ul{padding:0;list-style:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+::selection{background:var(--gold);color:var(--obsidian)}
+[hidden]{display:none !important}
+section[id]{scroll-margin-top:calc(var(--nav-h) + 4px)}
+
+.wrap{max-width:var(--wrap);margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+.mono{font-family:var(--font-mono);letter-spacing:.12em;text-transform:uppercase}
+.gold{color:var(--gold)}
+.on-dark{--muted:rgba(244,241,234,.64);--faint:rgba(244,241,234,.4);--line:rgba(244,241,234,.14);--panel:#13171d;background:var(--obsidian);color:var(--cream)}
+.on-light{--muted:rgba(14,17,21,.66);--faint:rgba(14,17,21,.42);--line:rgba(14,17,21,.14);--panel:var(--cream-2);background:var(--cream);color:var(--obsidian)}
+.skip{position:absolute;left:-9999px;top:0}
+.skip:focus{left:16px;top:16px;z-index:200;background:var(--gold);color:var(--obsidian);padding:10px 16px}
+
+/* ============ KICKER / TITLES ============ */
+.kicker{display:inline-flex;align-items:center;gap:14px;font-family:var(--font-mono);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:500}
+.kicker .k-no{color:inherit}
+.kicker .k-line{display:inline-block;width:34px;height:1px;background:currentColor;opacity:.75}
+.kicker.small{font-size:11px;letter-spacing:.2em}
+.sec-title{font-family:var(--font-kr);font-weight:600;font-size:clamp(32px,4.6vw,64px);line-height:1.12;letter-spacing:-.03em;margin-top:22px;text-wrap:balance}
+.sec-title em{font-family:var(--font-serif);font-style:italic;font-weight:500;letter-spacing:0;color:var(--gold);font-size:1.08em}
+.sec-lead{margin-top:20px;max-width:640px;font-size:clamp(15px,1.25vw,17px);line-height:1.8;color:var(--muted);font-weight:300;word-break:keep-all}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr);margin-bottom:clamp(36px,5vw,64px)}
+.sec-head.split{grid-template-columns:minmax(0,1.05fr) minmax(0,.75fr);gap:clamp(24px,4vw,64px);align-items:end}
+.sec-head.split .sec-lead{margin-top:18px}
+
+/* ============ BUTTONS ============ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:var(--font-kr);font-weight:500;font-size:14.5px;letter-spacing:.02em;padding:16px 26px;border-radius:2px;border:1px solid transparent;transition:background .3s,color .3s,border-color .3s,transform .3s;white-space:nowrap}
+.btn .arr{display:inline-block;transition:transform .3s;font-family:var(--font-sans)}
+.btn:hover .arr{transform:translateX(4px)}
+.btn-gold{background:var(--gold);color:var(--obsidian)}
+.btn-gold:hover{background:var(--gold-2)}
+.btn-ghost{border-color:rgba(244,241,234,.3);color:var(--cream)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn-dark{background:var(--obsidian);color:var(--cream)}
+.btn-dark:hover{background:#1d2530}
+.btn-gold:hover .arr{transform:translateY(3px)}
+.btn-dl .arr{transition:transform .3s}
+
+/* ============ NAV ============ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;height:var(--nav-h);transition:background .35s,border-color .35s,backdrop-filter .35s;border-bottom:1px solid transparent}
+.nav.scrolled{background:rgba(14,17,21,.82);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);border-bottom-color:rgba(244,241,234,.09)}
+.nav-inner{max-width:var(--wrap);height:100%;margin:0 auto;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--cream)}
+.brand .emblem{width:38px;height:38px;flex:none}
+.brand-text{font-family:var(--font-sans);font-weight:700;font-size:21px;letter-spacing:-.02em;line-height:1}
+.brand-text .gold{color:var(--gold)}
+.brand-sub{display:block;font-family:var(--font-mono);font-size:8.5px;letter-spacing:.26em;color:rgba(244,241,234,.55);margin-top:4px}
+.nav-links{display:flex;align-items:center;gap:clamp(18px,2.6vw,40px)}
+.nav-links a{position:relative;font-family:var(--font-kr);font-weight:400;font-size:14.5px;color:rgba(244,241,234,.74);padding:8px 2px;letter-spacing:.04em;transition:color .25s}
+.nav-links a::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.nav-links a:hover,.nav-links a.active{color:var(--cream)}
+.nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1)}
+.nav-right{display:flex;align-items:center;gap:20px}
+.nav-coord{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:rgba(244,241,234,.5)}
+.nav-cta{font-family:var(--font-kr);font-size:13.5px;font-weight:500;letter-spacing:.04em;color:var(--obsidian);background:var(--gold);padding:10px 18px;border-radius:2px;transition:background .3s}
+.nav-cta:hover{background:var(--gold-2)}
+.nav-toggle{display:none;width:44px;height:44px;position:relative;z-index:130}
+.nav-toggle span{position:absolute;left:10px;right:10px;height:1.5px;background:var(--cream);transition:transform .3s,top .3s,opacity .3s}
+.nav-toggle span:nth-child(1){top:16px}
+.nav-toggle span:nth-child(2){top:27px}
+.nav-toggle[aria-expanded="true"] span:nth-child(1){top:21.5px;transform:rotate(45deg)}
+.nav-toggle[aria-expanded="true"] span:nth-child(2){top:21.5px;transform:rotate(-45deg)}
+.nav-progress{position:absolute;left:0;bottom:-1px;height:1px;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-2));opacity:.85}
+
+/* mobile menu overlay */
+.mm{position:fixed;inset:0;z-index:95;background:rgba(12,15,19,.97);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:flex;flex-direction:column;justify-content:center;padding:100px var(--pad) 40px;overflow-y:auto}
+.mm nav{display:flex;flex-direction:column;gap:6px}
+.mm a.mm-link{display:flex;align-items:baseline;gap:16px;padding:14px 0;border-bottom:1px solid rgba(244,241,234,.1);font-family:var(--font-kr);font-weight:500;font-size:30px;letter-spacing:-.01em;color:var(--cream)}
+.mm a.mm-link small{font-family:var(--font-mono);font-size:11px;letter-spacing:.2em;color:var(--gold)}
+.mm-foot{margin-top:36px;display:flex;flex-direction:column;gap:18px}
+.mm-foot .mono{font-size:11px;color:rgba(244,241,234,.5)}
+
+/* ============ EMBLEM ============ */
+.emblem{overflow:visible}
+.emblem .em-ring{fill:none;stroke:var(--cream);stroke-width:10;stroke-linecap:round}
+.emblem .em-gold{fill:none;stroke:var(--gold);stroke-width:8;stroke-linecap:round}
+.emblem .em-star{fill:var(--gold)}
+.emblem .em-aux{fill:none;stroke:rgba(244,241,234,.16);stroke-width:1}
+.emblem .em-tick{stroke:rgba(244,241,234,.34);stroke-width:1.6;stroke-linecap:round}
+.emblem .em-label{fill:rgba(244,241,234,.5);font-family:var(--font-mono);font-size:11px;letter-spacing:.18em}
+.emblem.animate .em-ring{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.2s cubic-bezier(.6,0,.2,1) .15s forwards}
+.emblem.animate .em-gold{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.8s cubic-bezier(.6,0,.2,1) .85s forwards}
+.emblem.animate .em-star{opacity:0;animation:fadeIn .8s ease 1.9s forwards}
+.emblem.animate .em-aux,.emblem.animate .em-tick,.emblem.animate .em-label{opacity:0;animation:fadeIn 1.4s ease 2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadeIn{to{opacity:1}}
+
+/* ============ HERO ============ */
+.hero{position:relative;overflow:hidden;background:var(--obsidian);color:var(--cream);padding-top:var(--nav-h);padding-bottom:clamp(36px,4.5vw,64px)}
+.hero-bg{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(900px 620px at 80% 26%,rgba(201,172,119,.11),transparent 62%),
+  radial-gradient(820px 560px at 4% 96%,rgba(22,34,56,.75),transparent 66%),
+  linear-gradient(180deg,#0E1115 0%,#0c0f13 100%)}
+.hero-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(244,241,234,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(244,241,234,.04) 1px,transparent 1px);background-size:104px 104px;-webkit-mask-image:radial-gradient(1100px 720px at 55% 42%,#000 25%,transparent 78%);mask-image:radial-gradient(1100px 720px at 55% 42%,#000 25%,transparent 78%)}
+.hero-inner{position:relative;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:clamp(24px,4vw,60px);align-items:center;min-height:min(calc(100svh - var(--nav-h) - 120px),740px)}
+.hero-eyebrow{display:inline-flex;align-items:center;flex-wrap:wrap;row-gap:4px;gap:12px;max-width:100%;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.24em;color:rgba(244,241,234,.66);text-transform:uppercase}
+.hero-eyebrow .pulse{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 0 rgba(201,172,119,.7);animation:pulse 2.6s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(201,172,119,.6)}70%{box-shadow:0 0 0 10px rgba(201,172,119,0)}100%{box-shadow:0 0 0 0 rgba(201,172,119,0)}}
+.hero-eyebrow .sep{opacity:.4}
+.hero-title{margin-top:clamp(16px,2.2vw,30px);font-family:var(--font-sans);font-weight:600;line-height:.86;letter-spacing:-.045em;font-size:clamp(76px,11.6vw,176px);color:var(--cream)}
+.hero-title .hdot{display:inline-block;width:.098em;height:.098em;border-radius:50%;background:var(--gold);margin:0 .045em .05em;vertical-align:baseline}
+.hero-sub{display:block;margin-top:clamp(14px,1.8vw,24px);font-family:var(--font-sans);font-weight:500;font-size:clamp(11px,1.25vw,17px);letter-spacing:.46em;color:rgba(244,241,234,.78);margin-left:.2em}
+.hero-coords{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:clamp(18px,2.2vw,28px);font-family:var(--font-mono);font-size:clamp(11px,1vw,13px);letter-spacing:.18em;color:var(--gold)}
+.hero-coords i{font-style:normal;opacity:.5}
+.hero-coords .loc{color:rgba(244,241,234,.6)}
+.hero-slogan{margin-top:clamp(20px,2.6vw,34px);font-family:var(--font-kr);font-weight:300;font-size:clamp(22px,2.35vw,34px);line-height:1.5;letter-spacing:-.02em;color:var(--cream);word-break:keep-all}
+.hero-slogan .q{font-family:var(--font-serif);color:var(--gold);font-size:1.25em;line-height:0;vertical-align:-.08em}
+.hero-slogan-en{margin-top:12px;font-family:var(--font-mono);font-size:clamp(11px,1vw,13px);letter-spacing:.34em;color:rgba(244,241,234,.55)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(24px,3vw,40px)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:12px clamp(20px,3vw,44px);margin-top:clamp(26px,3.4vw,46px);padding-top:20px;border-top:1px solid rgba(244,241,234,.12)}
+.hero-meta div{display:flex;flex-direction:column;gap:4px}
+.hero-meta span{font-family:var(--font-mono);font-size:10px;letter-spacing:.24em;color:rgba(244,241,234,.42)}
+.hero-meta b{font-weight:400;font-size:13px;color:rgba(244,241,234,.82);letter-spacing:.01em}
+
+.hero-art{display:flex;flex-direction:column;align-items:flex-end;gap:clamp(10px,1.6vw,22px);min-width:0}
+.emblem-xl-wrap{width:min(310px,58vw);margin-right:clamp(0px,2vw,28px);filter:drop-shadow(0 0 34px rgba(201,172,119,.14))}
+.emblem-xl{width:100%;height:auto}
+.hero-look{width:100%;background:rgba(19,23,29,.82);border:1px solid rgba(244,241,234,.14);border-radius:2px;overflow:hidden;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.look-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:12px 16px;border-bottom:1px solid rgba(244,241,234,.1);font-size:10px;color:rgba(244,241,234,.6)}
+.look-seal{width:26px;height:26px;border-radius:50%;border:1px solid rgba(201,172,119,.45);object-fit:cover;flex:none}
+.look-title{margin-right:auto}
+.look-head .gold{color:var(--gold)}
+.look-img{overflow:hidden;background:#22262b}
+.look-img img{width:100%;height:auto;aspect-ratio:1344/756;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.6,.2,1)}
+.hero-look:hover .look-img img{transform:scale(1.035)}
+.hero-look figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;font-size:12px;color:rgba(244,241,234,.82);font-family:var(--font-kr)}
+.hero-look figcaption .mono{font-size:9.5px;color:rgba(244,241,234,.48)}
+.hero-scroll{position:relative;display:flex;align-items:center;gap:14px;margin-top:clamp(20px,3vw,44px);font-family:var(--font-mono);font-size:10px;letter-spacing:.28em;color:rgba(244,241,234,.42)}
+.hero-scroll .ln{width:1px;height:34px;background:linear-gradient(180deg,var(--gold),transparent);animation:scrolldrop 2.2s ease-in-out infinite}
+@keyframes scrolldrop{0%{transform:scaleY(.2);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(.2);transform-origin:bottom}}
+
+/* ============ TICKER ============ */
+.ticker{position:relative;overflow:hidden;border-top:1px solid rgba(244,241,234,.1);border-bottom:1px solid rgba(244,241,234,.1);background:#0b0e12;padding:15px 0}
+.ticker-track{display:flex;width:max-content;animation:marquee 46s linear infinite;will-change:transform}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.ticker-group{display:flex;align-items:center;gap:44px;padding-right:44px;white-space:nowrap;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.3em;color:rgba(244,241,234,.58)}
+.ticker-group .st{color:var(--gold);font-size:13px;letter-spacing:0}
+.ticker-group .hi{color:var(--cream)}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ============ SECTION SHELL ============ */
+.sec{position:relative;padding-top:clamp(72px,9vw,136px);padding-bottom:clamp(72px,9vw,136px)}
+
+/* ============ SCHEDULE ============ */
+.s-schedule{background:var(--cream);color:var(--obsidian)}
+.sched-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(20px,3vw,40px);align-items:start}
+.sched-note{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:14px 18px;background:rgba(201,172,119,.14);border:1px solid rgba(201,172,119,.38);border-radius:2px;font-size:13.5px;color:#5c4a23;font-weight:400}
+.sched-note .tag{font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;color:var(--obsidian);background:var(--gold);padding:5px 9px;border-radius:1px;white-space:nowrap}
+.timeline{margin-top:6px}
+.timeline li{display:grid;grid-template-columns:132px minmax(0,1fr);gap:8px 22px;padding:26px 0;border-bottom:1px solid var(--line)}
+.timeline li:first-child{padding-top:24px}
+.tl-time{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;color:#8d6f38;line-height:1.7}
+.tl-time b{display:block;font-family:var(--font-sans);font-weight:700;font-size:26px;letter-spacing:-.01em;color:var(--obsidian);line-height:1}
+.tl-body h3{font-family:var(--font-kr);font-weight:600;font-size:19px;letter-spacing:-.02em;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tl-body p{margin-top:8px;font-size:14px;line-height:1.75;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.16em;padding:4px 8px;border:1px solid rgba(14,17,21,.26);border-radius:1px;color:rgba(14,17,21,.72);font-weight:500;text-transform:uppercase;white-space:nowrap}
+.chip.gold{background:var(--gold);border-color:var(--gold);color:var(--obsidian)}
+.chip.on-dark{border-color:rgba(244,241,234,.32);color:rgba(244,241,234,.8)}
+.fine{margin-top:16px;font-size:12px;line-height:1.7;color:var(--faint)}
+
+.safety{position:relative;background:var(--obsidian);color:var(--cream);border-radius:2px;padding:clamp(26px,3vw,44px);overflow:hidden}
+.safety::before{content:'';position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(201,172,119,.2);pointer-events:none}
+.safety::after{content:'';position:absolute;right:-20px;top:-20px;width:160px;height:160px;border-radius:50%;border:1px solid rgba(244,241,234,.08);pointer-events:none}
+.safety h3{margin-top:18px;font-family:var(--font-kr);font-weight:600;font-size:clamp(22px,2vw,28px);letter-spacing:-.02em}
+.rules{margin-top:26px;display:flex;flex-direction:column}
+.rules li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:6px 16px;padding:20px 0;border-top:1px solid rgba(244,241,234,.13)}
+.rules .num{font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;color:var(--gold);padding-top:4px}
+.rules h4{font-family:var(--font-kr);font-weight:500;font-size:16.5px;letter-spacing:-.01em;color:var(--cream)}
+.rules p{margin-top:6px;font-size:13.5px;line-height:1.72;color:rgba(244,241,234,.62);font-weight:300;word-break:keep-all}
+.safety .btn{margin-top:26px}
+.safety-foot{margin-top:16px;font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;color:rgba(244,241,234,.42)}
+
+/* ============ ROUTES ============ */
+.s-routes{background:var(--obsidian);color:var(--cream)}
+.route-panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:clamp(18px,2.8vw,42px);overflow:hidden}
+.route-panel::before{content:'01';position:absolute;right:clamp(12px,2vw,28px);top:clamp(6px,1vw,10px);font-family:var(--font-sans);font-weight:700;font-size:clamp(90px,12vw,190px);line-height:1;letter-spacing:-.05em;color:rgba(244,241,234,.035);pointer-events:none}
+.route-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px 24px;position:relative}
+.route-name{margin-top:16px;font-family:var(--font-kr);font-weight:600;font-size:clamp(26px,3.4vw,46px);letter-spacing:-.03em;line-height:1.15}
+.route-name .gold{font-family:var(--font-sans);font-weight:600;letter-spacing:-.03em}
+.route-date{margin-top:10px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.12em;color:rgba(244,241,234,.55)}
+.route-badges{display:flex;flex-wrap:wrap;gap:8px;padding-top:6px}
+.badge{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:7px 11px;border:1px solid rgba(244,241,234,.24);border-radius:1px;color:rgba(244,241,234,.78);white-space:nowrap}
+.badge.gold{border-color:var(--gold);color:var(--gold);background:rgba(201,172,119,.08)}
+.badge .d{width:5px;height:5px;border-radius:50%;background:currentColor}
+.route-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:clamp(22px,2.6vw,34px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.route-stats>div{padding:18px 0 18px clamp(10px,1.6vw,24px);border-left:1px solid var(--line)}
+.route-stats>div:first-child{border-left:0;padding-left:0}
+.route-stats dt{font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;color:rgba(244,241,234,.45)}
+.route-stats dd{margin-top:8px;font-family:var(--font-sans);font-weight:600;font-size:clamp(22px,2.7vw,36px);letter-spacing:-.02em;line-height:1;color:var(--cream);display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+.route-stats dd small{font-family:var(--font-kr);font-weight:400;font-size:12px;letter-spacing:0;color:rgba(244,241,234,.55)}
+
+.rv{margin-top:clamp(18px,2.2vw,28px)}
+.rv-mapwrap{position:relative;border:1px solid var(--line);border-radius:2px;background:radial-gradient(120% 130% at 50% 40%,#141a22 0%,#0f1318 70%);overflow:hidden}
+.rv-map{width:100%;height:auto;display:block;touch-action:pan-y}
+.rv-map-tag{position:absolute;left:14px;bottom:10px;font-size:9px;letter-spacing:.2em;color:rgba(244,241,234,.36);pointer-events:none}
+.rv-grat line{stroke:rgba(244,241,234,.055);stroke-width:1}
+.rv-grat-t{fill:rgba(244,241,234,.3);font-family:var(--font-mono);font-size:10px;letter-spacing:.14em}
+.rv-path-casing{fill:none;stroke:#0b0e12;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+.rv-path-glow{fill:none;stroke:rgba(201,172,119,.22);stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
+.rv-path{fill:none;stroke:var(--gold);stroke-width:2.3;stroke-linejoin:round;stroke-linecap:round}
+.rv-path-prog{fill:none;stroke:var(--cream);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.rv-km-dot{fill:#0E1115;stroke:var(--gold);stroke-width:1.6}
+.rv-km-t{fill:rgba(244,241,234,.62);font-family:var(--font-mono);font-size:10px;letter-spacing:.04em;paint-order:stroke;stroke:#0E1115;stroke-width:3px;stroke-linejoin:round}
+.rv-start-ring{fill:none;stroke:var(--gold);stroke-width:1.6;opacity:.85}
+.rv-start-dot{fill:var(--cream);stroke:#0E1115;stroke-width:1.4}
+.rv-start-t{fill:var(--cream);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.18em;paint-order:stroke;stroke:#0E1115;stroke-width:3.5px;stroke-linejoin:round}
+.rv-scale line,.rv-scale path{stroke:rgba(244,241,234,.55);stroke-width:1.4;fill:none}
+.rv-scale text{fill:rgba(244,241,234,.6);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em}
+.rv-north{fill:none;stroke:rgba(244,241,234,.6);stroke-width:1.3}
+.rv-north-t{fill:rgba(244,241,234,.7);font-family:var(--font-mono);font-size:11px;letter-spacing:.06em}
+.rv-marker{pointer-events:none}
+.rv-marker-halo{fill:rgba(201,172,119,.22)}
+.rv-marker-core{fill:var(--cream);stroke:#0E1115;stroke-width:1.6}
+
+.rv-prof{margin-top:clamp(16px,2vw,24px);position:relative;padding-left:46px;padding-bottom:26px}
+.rv-prof-y{position:absolute;left:0;top:0;right:0;height:var(--ph,180px);pointer-events:none}
+.rv-prof-y span{position:absolute;left:0;transform:translateY(-50%);font-family:var(--font-mono);font-size:10px;color:rgba(244,241,234,.44);letter-spacing:.04em}
+.rv-prof-y span::after{content:'';display:none}
+.rv-prof-plot{position:relative;height:var(--ph,180px);border-bottom:1px solid rgba(244,241,234,.2);touch-action:pan-y}
+.rv-prof-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rv-pg{stroke:rgba(244,241,234,.06);stroke-width:1;vector-effect:non-scaling-stroke}
+.rv-cross{position:absolute;top:0;bottom:0;width:1px;background:rgba(244,241,234,.5);pointer-events:none;transform:translateX(-.5px)}
+.rv-dot{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--cream);border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(201,172,119,.22);pointer-events:none}
+.rv-tip{position:absolute;transform:translate(-50%,calc(-100% - 16px));background:var(--cream);color:var(--obsidian);font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;padding:6px 9px;border-radius:2px;white-space:nowrap;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.rv-tip::after{content:'';position:absolute;left:50%;bottom:-4px;width:8px;height:8px;background:var(--cream);transform:translateX(-50%) rotate(45deg)}
+.rv-hit{position:absolute;inset:0;cursor:crosshair;outline:none}
+.rv-hit:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.rv-prof-x{position:absolute;left:46px;right:0;top:calc(var(--ph,180px) + 8px);height:16px}
+.rv-prof-x span{position:absolute;top:0;transform:translateX(-50%);font-family:var(--font-mono);font-size:10px;color:rgba(244,241,234,.44);white-space:nowrap}
+.rv-prof-x span:first-child{transform:none}
+.rv-prof-x span:last-child{transform:translateX(-100%)}
+.rv-readout{display:flex;align-items:center;flex-wrap:wrap;gap:10px clamp(18px,3vw,44px);margin-top:6px;padding-top:16px;border-top:1px solid var(--line)}
+.rv-read{display:flex;align-items:baseline;gap:10px}
+.rv-read span{font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;color:rgba(244,241,234,.45)}
+.rv-read b{font-family:var(--font-mono);font-weight:500;font-size:15px;letter-spacing:.02em;color:var(--cream);min-width:70px;display:inline-block}
+.rv-hint{margin-left:auto;font-size:11.5px;color:rgba(244,241,234,.42);letter-spacing:.02em}
+.route-foot{display:flex;align-items:center;flex-wrap:wrap;gap:16px 26px;margin-top:clamp(20px,2.4vw,30px);padding-top:clamp(18px,2.2vw,26px);border-top:1px solid var(--line)}
+.route-note{flex:1 1 320px;font-size:12px;line-height:1.75;color:rgba(244,241,234,.5);word-break:keep-all}
+.route-note b{color:rgba(244,241,234,.78);font-weight:500}
+
+/* template route cards */
+.tpl-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:clamp(46px,6vw,84px);margin-bottom:clamp(18px,2.4vw,28px)}
+.tpl-head h3{font-family:var(--font-kr);font-weight:500;font-size:clamp(19px,1.8vw,24px);letter-spacing:-.02em}
+.tpl-head p{font-family:var(--font-kr);font-size:12.5px;letter-spacing:-.01em;color:rgba(244,241,234,.5)}
+.tpl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+.tpl{position:relative;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:2px;padding:clamp(20px,2.4vw,32px);overflow:hidden;transition:border-color .3s,transform .3s}
+.tpl:hover{border-color:rgba(201,172,119,.4);transform:translateY(-2px)}
+.tpl-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tpl-no{font-family:var(--font-mono);font-size:11px;letter-spacing:.2em;color:var(--gold)}
+.tpl-schem{margin:18px 0 6px;height:66px;opacity:.75}
+.tpl-schem svg{width:100%;height:100%}
+.tpl-schem path{fill:none;stroke:rgba(201,172,119,.55);stroke-width:1.6;stroke-dasharray:5 6;stroke-linecap:round}
+.tpl-schem circle{fill:var(--cream)}
+.tpl h4{margin-top:12px;font-family:var(--font-kr);font-weight:600;font-size:clamp(19px,1.9vw,25px);letter-spacing:-.02em}
+.tpl .tpl-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;color:rgba(244,241,234,.62)}
+.tpl .tpl-meta b{color:var(--cream);font-weight:500}
+.tpl p.tpl-desc{margin-top:12px;font-size:13.5px;line-height:1.75;color:var(--muted);font-weight:300;word-break:keep-all}
+.tpl-foot{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px}
+.tpl-badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:rgba(201,172,119,.92);letter-spacing:-.01em}
+.tpl-badge .d{width:6px;height:6px;border-radius:50%;border:1px solid currentColor}
+.tpl-link{font-family:var(--font-kr);font-size:12.5px;color:rgba(244,241,234,.72);border-bottom:1px solid rgba(244,241,234,.3);padding-bottom:2px;transition:color .25s,border-color .25s;letter-spacing:.01em}
+.tpl-link:hover{color:var(--gold);border-color:var(--gold)}
+
+/* road strip */
+.road-strip{display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(10px,1.4vw,18px);margin-top:clamp(40px,5vw,72px)}
+.road-photo{position:relative;margin:0;height:clamp(230px,27vw,380px);border-radius:2px;overflow:hidden;border:1px solid var(--line);background:#151a21}
+.road-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.4s cubic-bezier(.2,.6,.2,1);filter:saturate(.94) contrast(1.02)}
+.road-photo:hover img{transform:scale(1.03)}
+.road-photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:20px 20px 16px;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;font-size:13px;line-height:1.4;color:var(--cream);background:linear-gradient(180deg,rgba(8,10,13,0) 0%,rgba(8,10,13,.86) 100%)}
+.road-photo figcaption span{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.22em;color:var(--gold)}
+
+/* GPX studio */
+.gpx-studio{margin-top:clamp(46px,6vw,84px);position:relative;background:linear-gradient(180deg,#141a23 0%,#11151c 100%);border:1px solid var(--line);border-radius:2px;padding:clamp(20px,2.8vw,42px);overflow:hidden}
+.gpx-studio::before{content:'';position:absolute;left:0;top:0;width:100%;height:2px;background:linear-gradient(90deg,var(--gold),rgba(201,172,119,0))}
+.gpx-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px 32px}
+.gpx-head h3{margin-top:14px;font-family:var(--font-kr);font-weight:600;font-size:clamp(23px,2.4vw,32px);letter-spacing:-.025em}
+.gpx-head p{margin-top:10px;max-width:560px;font-size:13.5px;line-height:1.75;color:var(--muted);font-weight:300;word-break:keep-all}
+.gpv-sample{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-kr);font-size:12.5px;letter-spacing:.02em;color:var(--gold);border:1px solid rgba(201,172,119,.45);padding:11px 16px;border-radius:2px;transition:background .3s,color .3s;white-space:nowrap}
+.gpv-sample:hover{background:rgba(201,172,119,.12)}
+.gpv-sample:disabled{opacity:.5;cursor:default}
+.gpv-zone{margin-top:24px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:190px;padding:28px 20px;border:1.5px dashed rgba(244,241,234,.24);border-radius:2px;background:rgba(244,241,234,.02);cursor:pointer;text-align:center;transition:border-color .25s,background .25s}
+.gpv-zone:hover,.gpv-zone:focus-visible{border-color:rgba(201,172,119,.65);background:rgba(201,172,119,.05)}
+.gpv-zone.is-drag{border-color:var(--gold);background:rgba(201,172,119,.12)}
+.gpv-zone svg{width:34px;height:34px;stroke:var(--gold);fill:none;stroke-width:1.5}
+.gpv-zone .z-main{font-family:var(--font-kr);font-weight:500;font-size:16px;letter-spacing:-.01em;color:var(--cream)}
+.gpv-zone .z-sub{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;color:rgba(244,241,234,.45)}
+.gpv-err{margin-top:16px;padding:13px 16px;border:1px solid rgba(220,120,100,.5);background:rgba(220,120,100,.1);color:#f0b6a9;font-size:13px;border-radius:2px;line-height:1.6}
+.gpv-result{margin-top:26px;padding-top:26px;border-top:1px solid var(--line)}
+.gpv-head2{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.gpv-head2 h4{margin-top:10px;font-family:var(--font-kr);font-weight:500;font-size:18px;letter-spacing:-.01em;word-break:break-all}
+.gpv-clear{font-family:var(--font-kr);font-size:12px;color:rgba(244,241,234,.6);border:1px solid rgba(244,241,234,.22);padding:8px 12px;border-radius:2px;transition:border-color .25s,color .25s;white-space:nowrap}
+.gpv-clear:hover{border-color:var(--gold);color:var(--gold)}
+.gpv-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gpv-stats>div{padding:14px 0 14px 16px;border-left:1px solid var(--line)}
+.gpv-stats>div:first-child{padding-left:0;border-left:0}
+.gpv-stats dt{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.18em;color:rgba(244,241,234,.44)}
+.gpv-stats dd{margin-top:6px;font-family:var(--font-sans);font-weight:600;font-size:clamp(16px,1.7vw,22px);letter-spacing:-.01em;color:var(--cream);line-height:1.1;white-space:nowrap}
+.gpv-stats dd small{font-family:var(--font-kr);font-weight:400;font-size:11px;color:rgba(244,241,234,.55);margin-left:3px}
+.gpv-charts{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(14px,2vw,24px);margin-top:20px}
+.gpv-chart{position:relative;border:1px solid var(--line);border-radius:2px;background:#0f1318;padding:14px 14px 10px;min-width:0}
+.gpv-chart.row2{grid-column:1 / -1}
+.gpv-label{display:block;font-size:9.5px;letter-spacing:.2em;color:rgba(244,241,234,.42);margin-bottom:8px}
+.gpv-chart svg.map{width:100%;height:auto}
+.gpv-chart svg.prof{width:100%;height:150px}
+.gpv-prof-axis{display:flex;justify-content:space-between;margin-top:8px;font-size:9.5px;color:rgba(244,241,234,.45);letter-spacing:.04em}
+.gpv-note{margin-top:18px;font-size:12px;line-height:1.7;color:rgba(244,241,234,.48);word-break:keep-all}
+
+/* ============ KIT ============ */
+.s-kit{background:var(--cream);color:var(--obsidian)}
+.s-kit::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(900px 520px at 85% 0%,rgba(201,172,119,.14),transparent 65%)}
+.kit-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kit-tab{position:relative;text-align:left;padding:22px 4px 22px 20px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:7px;transition:background .3s;color:rgba(14,17,21,.55)}
+.kit-tab:first-child{border-left:0;padding-left:0}
+.kit-tab::before{content:'';position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.2,.6,.2,1)}
+.kit-tab .kt-no{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.2em;color:rgba(14,17,21,.42)}
+.kit-tab .kt-name{font-family:var(--font-sans);font-weight:700;font-size:clamp(20px,2.2vw,30px);letter-spacing:-.01em;line-height:1;color:rgba(14,17,21,.5);transition:color .3s}
+.kit-tab .kt-sub{font-size:12.5px;letter-spacing:-.01em;line-height:1.5}
+.kit-tab:hover{color:rgba(14,17,21,.8)}
+.kit-tab:hover .kt-name{color:var(--obsidian)}
+.kit-tab[aria-selected="true"]{color:var(--obsidian)}
+.kit-tab[aria-selected="true"] .kt-name{color:var(--obsidian)}
+.kit-tab[aria-selected="true"] .kt-no{color:#8d6f38}
+.kit-tab[aria-selected="true"]::before{transform:scaleX(1)}
+.kit-tab .kt-final{display:inline-flex;align-self:flex-start;font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;padding:3px 7px;background:var(--obsidian);color:var(--gold);border-radius:1px;margin-left:8px;vertical-align:middle;font-weight:500}
+.kit-stage{margin-top:clamp(22px,3vw,38px);position:relative}
+.kit-panel{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.45fr);gap:clamp(20px,3vw,44px);align-items:stretch}
+.kit-panel[hidden]{display:none}
+.kit-panel.is-enter{animation:kitIn .55s cubic-bezier(.2,.6,.2,1)}
+@keyframes kitIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kit-plate{position:relative;background:#1c2026;border-radius:2px;overflow:hidden;border:1px solid rgba(14,17,21,.16);box-shadow:0 30px 60px -30px rgba(14,17,21,.45)}
+.kit-plate img{width:100%;height:auto;aspect-ratio:1344/756;object-fit:cover}
+.kit-flag{position:absolute;left:16px;top:16px;font-size:9.5px;letter-spacing:.2em;padding:6px 10px;background:rgba(14,17,21,.72);color:var(--gold);border:1px solid rgba(201,172,119,.4);border-radius:1px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.kit-meta{display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:6px 0}
+.kit-meta .km-top .km-label{font-family:var(--font-mono);font-size:10px;letter-spacing:.2em;color:#8d6f38}
+.kit-meta h3{margin-top:12px;font-family:var(--font-kr);font-weight:600;font-size:clamp(23px,2.2vw,31px);letter-spacing:-.03em;line-height:1.25;word-break:keep-all}
+.km-final{display:inline-block;vertical-align:middle;margin-left:8px;font-family:var(--font-kr);font-weight:500;font-size:11px;letter-spacing:.02em;padding:5px 9px;background:var(--obsidian);color:var(--gold);border-radius:1px;transform:translateY(-4px);white-space:nowrap}
+.kit-meta .km-en{margin-top:6px;font-family:var(--font-serif);font-style:italic;font-size:19px;color:rgba(14,17,21,.62)}
+.kit-meta p.km-desc{margin-top:16px;font-size:14px;line-height:1.8;color:var(--muted);font-weight:300;word-break:keep-all}
+.swatches{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:22px}
+.swatch{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;color:rgba(14,17,21,.66)}
+.swatch i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(14,17,21,.25);display:block}
+.kit-nav{display:flex;gap:8px}
+.kit-arrow{width:42px;height:42px;border:1px solid rgba(14,17,21,.24);border-radius:50%;display:grid;place-items:center;transition:background .25s,color .25s,border-color .25s;font-family:var(--font-sans);font-size:15px}
+.kit-arrow:hover{background:var(--obsidian);color:var(--cream);border-color:var(--obsidian)}
+
+/* placement */
+.placement{margin-top:clamp(44px,5.5vw,76px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);align-items:center;background:var(--obsidian);color:var(--cream);border-radius:2px;padding:clamp(22px,3vw,46px);overflow:hidden;position:relative}
+.placement::before{content:'';position:absolute;right:-120px;bottom:-160px;width:420px;height:420px;border-radius:50%;border:1px solid rgba(201,172,119,.14);pointer-events:none}
+.placement h3{margin-top:16px;font-family:var(--font-kr);font-weight:600;font-size:clamp(22px,2.2vw,30px);letter-spacing:-.025em;color:var(--cream)}
+.place-list{margin-top:22px;display:flex;flex-direction:column}
+.place-list li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 14px;padding:15px 0;border-top:1px solid rgba(244,241,234,.13)}
+.place-list li:last-child{border-bottom:1px solid rgba(244,241,234,.13)}
+.place-list .pn{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--gold);padding-top:3px}
+.place-list b{font-family:var(--font-kr);font-weight:500;font-size:14.5px;color:var(--cream)}
+.place-list p{margin-top:2px;font-family:var(--font-sans);font-size:13px;letter-spacing:.02em;color:rgba(244,241,234,.62)}
+.placement-art{position:relative;display:flex;justify-content:center}
+.placement-art svg{width:100%;max-width:470px;height:auto}
+.pl-line{fill:none;stroke:rgba(244,241,234,.55);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.pl-line-dim{fill:none;stroke:rgba(244,241,234,.24);stroke-width:1.2;stroke-dasharray:3 4}
+.pl-gold{fill:none;stroke:var(--gold);stroke-width:1.6}
+.pl-gold-f{fill:var(--gold)}
+.pl-txt{fill:var(--cream);font-family:var(--font-sans);font-weight:600;letter-spacing:.01em}
+.pl-sub{fill:rgba(244,241,234,.6);font-family:var(--font-mono);font-size:8.5px;letter-spacing:.16em}
+.pl-pin{fill:var(--gold)}
+.pl-pin-t{fill:var(--obsidian);font-family:var(--font-mono);font-weight:500;font-size:9px;text-anchor:middle}
+
+/* ============ PARTNERS ============ */
+.s-partners{background:#0b0e12;color:var(--cream);padding:clamp(44px,5.5vw,76px) 0;border-top:1px solid rgba(244,241,234,.08)}
+.partners-inner{display:flex;flex-direction:column;align-items:center;gap:clamp(26px,3.4vw,44px)}
+.partner-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:clamp(20px,4.4vw,72px);width:100%}
+.partner{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-sans);font-size:clamp(24px,3.3vw,44px);color:rgba(244,241,234,.52);transition:color .35s,opacity .35s;white-space:nowrap}
+.partner:hover{color:var(--cream)}
+.p-comete{font-weight:800;font-style:italic;letter-spacing:.08em}
+.p-farsports{font-weight:600;letter-spacing:.03em}
+.p-farsports svg{width:1.15em;height:1.15em;flex:none}
+.p-magene{font-weight:700;letter-spacing:-.01em}
+.partner-sub{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.24em;color:rgba(244,241,234,.3);text-transform:uppercase}
+
+/* ============ TOOLS ============ */
+.s-tools{background:var(--navy);color:var(--cream);position:relative;overflow:hidden}
+.s-tools::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(900px 560px at 12% 0%,rgba(201,172,119,.11),transparent 60%),radial-gradient(700px 500px at 95% 100%,rgba(14,17,21,.6),transparent 70%)}
+.tools-grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.8vw,22px);margin-top:clamp(30px,4vw,52px)}
+.tool{position:relative;display:flex;flex-direction:column;gap:18px;min-height:280px;padding:clamp(22px,2.4vw,34px);background:rgba(14,17,21,.42);border:1px solid rgba(244,241,234,.15);border-radius:2px;transition:transform .35s cubic-bezier(.2,.6,.2,1),border-color .35s,background .35s;overflow:hidden}
+.tool:hover{transform:translateY(-4px);border-color:rgba(201,172,119,.6);background:rgba(14,17,21,.62)}
+.tool-top{display:flex;justify-content:space-between;align-items:flex-start}
+.tool-no{font-family:var(--font-mono);font-size:11px;letter-spacing:.2em;color:var(--gold)}
+.tool-arr{width:34px;height:34px;border:1px solid rgba(244,241,234,.22);border-radius:50%;display:grid;place-items:center;transition:background .3s,color .3s,border-color .3s;color:var(--cream);font-family:var(--font-sans);font-size:13px}
+.tool:hover .tool-arr{background:var(--gold);color:var(--obsidian);border-color:var(--gold)}
+.tool-body{margin-top:auto}
+.tool-en{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.2em;color:rgba(244,241,234,.45)}
+.tool h3{margin-top:10px;font-family:var(--font-kr);font-weight:600;font-size:clamp(19px,1.9vw,25px);letter-spacing:-.02em;line-height:1.3}
+.tool p{margin-top:10px;font-size:13px;line-height:1.7;color:rgba(244,241,234,.62);font-weight:300;word-break:keep-all}
+.tool-url{margin-top:18px;padding-top:14px;border-top:1px solid rgba(244,241,234,.13);font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;color:rgba(201,172,119,.9)}
+
+/* ============ FOOTER ============ */
+.footer{background:var(--obsidian);color:var(--cream);padding:clamp(52px,6vw,88px) 0 0;border-top:1px solid rgba(244,241,234,.08)}
+.foot-top{display:grid;grid-template-columns:1.4fr .7fr .8fr 1fr;gap:clamp(24px,4vw,56px);padding-bottom:clamp(36px,4.5vw,60px)}
+.foot-brand{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.foot-id{display:flex;align-items:center;gap:14px}
+.foot-id .emblem{width:52px;height:52px;flex:none}
+.foot-id b{font-family:var(--font-sans);font-weight:700;font-size:24px;letter-spacing:-.02em;line-height:1;display:block}
+.foot-id span{display:block;font-family:var(--font-mono);font-size:8.5px;letter-spacing:.28em;color:rgba(244,241,234,.55);margin-top:5px}
+.foot-slogan{margin-top:22px;font-family:var(--font-kr);font-weight:300;font-size:clamp(17px,1.6vw,21px);letter-spacing:-.02em;color:rgba(244,241,234,.86);line-height:1.6}
+.foot-slogan .gold{font-family:var(--font-serif);font-size:1.25em;line-height:0;vertical-align:-.08em}
+.foot-col h4{font-family:var(--font-mono);font-weight:500;font-size:10px;letter-spacing:.24em;color:rgba(244,241,234,.42);margin-bottom:18px}
+.foot-col a,.foot-col p{display:block;font-size:13.5px;line-height:2.1;color:rgba(244,241,234,.74);transition:color .25s}
+.foot-col a:hover{color:var(--gold)}
+.foot-col p.mono{font-size:11.5px;letter-spacing:.08em;line-height:2}
+.foot-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px 24px;padding:22px 0;border-top:1px solid rgba(244,241,234,.1);font-size:12px;color:rgba(244,241,234,.44)}
+.foot-bottom .mono{font-size:10px;letter-spacing:.16em}
+
+/* ============ MODAL ============ */
+.modal{position:fixed;inset:0;z-index:160;display:grid;place-items:center;padding:20px}
+.modal-backdrop{position:absolute;inset:0;background:rgba(6,8,10,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.modal-card{position:relative;width:min(520px,100%);max-height:calc(100svh - 40px);overflow-y:auto;background:var(--cream);color:var(--obsidian);border-radius:2px;padding:clamp(28px,4vw,44px);box-shadow:0 40px 100px -20px rgba(0,0,0,.6);animation:modalIn .35s cubic-bezier(.2,.6,.2,1)}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.modal-x{position:absolute;right:16px;top:16px;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;color:rgba(14,17,21,.6);transition:background .25s,color .25s}
+.modal-x:hover{background:rgba(14,17,21,.08);color:var(--obsidian)}
+.modal-x svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;fill:none}
+.modal-card .kicker{color:#8d6f38}
+.modal-card h3{margin-top:16px;font-family:var(--font-kr);font-weight:600;font-size:clamp(24px,3vw,32px);letter-spacing:-.03em;line-height:1.25}
+.modal-card p.m-desc{margin-top:16px;font-size:14.5px;line-height:1.8;color:var(--muted);word-break:keep-all}
+.modal-box{margin-top:22px;padding:20px 22px;background:var(--obsidian);color:var(--cream);border-radius:2px;position:relative;overflow:hidden}
+.modal-box::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gold)}
+.modal-box b{display:block;font-family:var(--font-kr);font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--cream)}
+.modal-box span{display:block;margin-top:6px;font-size:12.5px;line-height:1.7;color:rgba(244,241,234,.62)}
+.modal-list{margin-top:20px;display:flex;flex-direction:column}
+.modal-list li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.65;color:var(--muted)}
+.modal-list li b{font-family:var(--font-mono);font-weight:500;font-size:10px;letter-spacing:.14em;color:#8d6f38;padding-top:4px}
+.modal-card .btn{margin-top:26px;width:100%}
+
+/* ============ REVEAL ============ */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.6,.2,1),transform .9s cubic-bezier(.2,.6,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.no-js .reveal{opacity:1;transform:none}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1080px){
+  .nav-coord{display:none}
+  .hero-inner{grid-template-columns:minmax(0,1fr) minmax(0,.78fr)}
+  .route-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .route-stats>div{padding:16px 0 16px 16px}
+  .route-stats>div:nth-child(4){padding-left:0;border-left:0;border-top:1px solid var(--line)}
+  .route-stats>div:nth-child(5){border-top:1px solid var(--line)}
+  .kit-panel{grid-template-columns:minmax(0,1fr)}
+  .gpv-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .gpv-stats>div:nth-child(4){padding-left:0;border-left:0;border-top:1px solid var(--line)}
+  .gpv-stats>div:nth-child(5),.gpv-stats>div:nth-child(6){border-top:1px solid var(--line)}
+  .foot-top{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  :root{--nav-h:64px}
+  .nav-links,.nav-cta{display:none}
+  .nav-toggle{display:block}
+  .hero-inner{grid-template-columns:minmax(0,1fr);min-height:0;gap:36px}
+  .hero-art{align-items:center;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:16px}
+  .emblem-xl-wrap{width:min(150px,36vw);margin-right:0;flex:none}
+  .hero-look{flex:1 1 260px;min-width:0}
+  .sec-head.split{grid-template-columns:minmax(0,1fr);align-items:start}
+  .sched-grid{grid-template-columns:minmax(0,1fr)}
+  .tpl-grid{grid-template-columns:minmax(0,1fr)}
+  .road-strip{grid-template-columns:minmax(0,1fr)}
+  .road-photo{height:230px}
+  .road-photo:first-child{height:200px}
+  .gpv-charts{grid-template-columns:minmax(0,1fr)}
+  .kit-tabs{grid-template-columns:minmax(0,1fr)}
+  .kit-tab{border-left:0;border-top:1px solid var(--line);padding:16px 0;flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:6px 14px}
+  .kit-tab:first-child{border-top:0;padding-top:16px}
+  .kit-tab::before{top:auto;bottom:-1px}
+  .placement{grid-template-columns:minmax(0,1fr)}
+  .placement-art{order:-1}
+  .placement-art svg{max-width:340px}
+  .tools-grid{grid-template-columns:minmax(0,1fr)}
+  .tool{min-height:0}
+  .foot-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .foot-brand{grid-column:1 / -1}
+  .rv-hint{margin-left:0;flex-basis:100%}
+}
+@media (max-width:640px){
+  .hero-title{font-size:clamp(68px,21vw,110px)}
+  .hero-sub{letter-spacing:.3em;font-size:11px}
+  .hero-art{flex-direction:column}
+  .emblem-xl-wrap{width:min(190px,52vw);margin-right:0;order:-1}
+  .hero-look{flex:none;width:100%}
+  .hero-cta .btn{flex:1 1 auto;padding:15px 18px}
+  .hero-scroll{display:none}
+  .timeline li{grid-template-columns:minmax(0,1fr);gap:10px}
+  .tl-time{display:flex;align-items:baseline;gap:12px}
+  .tl-time b{display:inline;font-size:22px}
+  .route-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .route-stats>div{padding:14px 0 14px 14px}
+  .route-stats>div:nth-child(3){padding-left:0;border-left:0;border-top:1px solid var(--line)}
+  .route-stats>div:nth-child(4){padding-left:14px;border-left:1px solid var(--line)}
+  .route-stats>div:nth-child(5){padding-left:0;border-left:0;grid-column:1 / -1}
+  .route-stats dd{font-size:24px}
+  .rv-prof-x span.tk-150{display:none}
+  .hero-eyebrow .sep,.hero-eyebrow .est{display:none}
+  .km-final{margin-left:6px}
+  .rv-prof{padding-left:36px;--ph:140px}
+  .rv-prof-x{left:36px}
+  .rv-prof-y{--ph:140px}
+  .rv-tip{font-size:9.5px;padding:5px 7px}
+  .rv-read b{min-width:60px;font-size:13.5px}
+  .rp readout{gap:8px 16px}
+  .gpv-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gpv-stats>div{padding:12px 0 12px 12px}
+  .gpv-stats>div:nth-child(odd){padding-left:0;border-left:0}
+  .gpv-stats>div:nth-child(3){border-top:1px solid var(--line)}
+  .gpv-stats>div:nth-child(4){border-top:1px solid var(--line);border-left:1px solid var(--line);padding-left:12px}
+  .gpv-stats>div:nth-child(5){border-top:1px solid var(--line)}
+  .kit-meta{padding:0}
+  .kit-tab .kt-name{font-size:20px}
+  .foot-top{grid-template-columns:minmax(0,1fr)}
+  .foot-col{padding-top:22px;border-top:1px solid rgba(244,241,234,.1)}
+  .foot-bottom{flex-direction:column;align-items:flex-start}
+  .modal-card{padding:28px 22px}
+  .move-list li{grid-template-columns:62px minmax(0,1fr)}
+  .partner-row{gap:18px 28px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  .reveal{opacity:1;transform:none}
+  .emblem.animate .em-ring,.emblem.animate .em-gold{stroke-dashoffset:0}
+  .emblem.animate .em-star,.emblem.animate .em-aux,.emblem.animate .em-tick,.emblem.animate .em-label{opacity:1}
+  .ticker-track{animation:none}
+}
+</style>
+</head>
+<body class="no-js">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<!-- ================= NAV ================= -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#home" aria-label="N36.7 — 홈으로">
+      <svg class="emblem" viewBox="0 0 400 400" aria-hidden="true">
+        <path class="em-ring" d="M125.8 339.5A158 158 0 1 1 274.2 339.5" style="stroke-width:15"/>
+        <path class="em-gold" d="M44 238Q132.9 114.9 221.8 132.1" style="stroke-width:12"/>
+        <path class="em-gold" d="M265.5 149.1Q310.8 175.4 356 238" style="stroke-width:12"/>
+        <path class="em-star" d="M243.7 138.5m0-14c1.5 9.8 3.8 12.1 13.6 13.6c-9.8 1.5-12.1 3.8-13.6 13.6c-1.5-9.8-3.8-12.1-13.6-13.6c9.8-1.5 12.1-3.8 13.6-13.6z"/>
+      </svg>
+      <span>
+        <span class="brand-text">N36<span class="gold">.</span>7</span>
+        <span class="brand-sub">ASAN · CYCLING CLUB</span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="주요 섹션">
+      <a href="#home" class="active">홈</a>
+      <a href="#schedule">정모</a>
+      <a href="#routes">코스</a>
+      <a href="#kit">킷</a>
+      <a href="#tools">도구</a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-coord">36.7°N · 127.00°E</span>
+      <button class="nav-cta" type="button" data-open-join>가입 문의</button>
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span></button>
+    </div>
+    <div class="nav-progress" id="navProgress" aria-hidden="true"></div>
+  </div>
+</header>
+
+<div class="mm" id="mobileMenu" hidden>
+  <nav aria-label="모바일 메뉴">
+    <a class="mm-link" href="#home"><small>00</small>홈</a>
+    <a class="mm-link" href="#schedule"><small>02</small>정모 · 공지</a>
+    <a class="mm-link" href="#routes"><small>03</small>코스 · GPX</a>
+    <a class="mm-link" href="#kit"><small>04</small>팀 킷</a>
+    <a class="mm-link" href="#tools"><small>06</small>도구</a>
+  </nav>
+  <div class="mm-foot">
+    <button class="btn btn-gold" type="button" data-open-join>동호회 가입 · 문의 <span class="arr">→</span></button>
+    <span class="mono">36.7°N · 127.00°E · ASAN, KOREA</span>
+  </div>
+</div>
+
+<main id="main">
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="home">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="hero-eyebrow"><span class="pulse"></span><span>N36.7 — ASAN CYCLING CLUB</span><span class="sep">/</span><span class="est">EST. 2027</span></p>
+        <h1 class="hero-title" aria-label="N36.7 — ASAN CYCLING CLUB">N36<span class="hdot" aria-hidden="true"></span>7<span class="hero-sub">ASAN · CYCLING CLUB</span></h1>
+        <p class="hero-coords">36.7°N <i>·</i> 127.00°E <i>·</i> <span class="loc">ASAN, KOREA</span></p>
+        <p class="hero-slogan"><span class="q">“</span>다치지 않고<br>타는 게 최우선입니다.<span class="q">”</span></p>
+        <p class="hero-slogan-en">RIDE SAFE, RIDE FAR</p>
+        <div class="hero-cta">
+          <a class="btn btn-gold" href="#routes">추천 코스 보기 <span class="arr">→</span></a>
+          <a class="btn btn-ghost" href="#kit">팀 킷 보기</a>
+        </div>
+        <div class="hero-meta">
+          <div><span>BASE</span><b>아산시청 36.79°N · 127.00°E</b></div>
+          <div><span>ELEVATION</span><b>≈ 30 m</b></div>
+          <div><span>REGION</span><b>충남 아산</b></div>
+        </div>
+      </div>
+
+      <div class="hero-art">
+        <div class="emblem-xl-wrap">
+          <svg class="emblem emblem-xl animate" viewBox="0 0 400 400" role="img" aria-label="N36.7 엠블럼 — 아크와 골드 위도선, 다이아몬드 별">
+            <circle class="em-aux" cx="200" cy="200" r="190"/>
+            <circle class="em-aux" cx="200" cy="200" r="176" stroke-dasharray="1 7"/>
+            <line class="em-tick" x1="200" y1="4" x2="200" y2="18"/>
+            <line class="em-tick" x1="200" y1="382" x2="200" y2="396"/>
+            <line class="em-tick" x1="4" y1="200" x2="18" y2="200"/>
+            <line class="em-tick" x1="382" y1="200" x2="396" y2="200"/>
+            <text class="em-label" x="200" y="30" text-anchor="middle">36.7°N</text>
+            <text class="em-label" x="200" y="378" text-anchor="middle">127.0°E</text>
+            <path class="em-ring" d="M125.8 339.5A158 158 0 1 1 274.2 339.5"/>
+            <path class="em-gold" d="M44 238Q132.9 114.9 221.8 132.1"/>
+            <path class="em-gold" d="M265.5 149.1Q310.8 175.4 356 238"/>
+            <path class="em-star" d="M243.7 138.5m0-14c1.5 9.8 3.8 12.1 13.6 13.6c-9.8 1.5-12.1 3.8-13.6 13.6c-1.5-9.8-3.8-12.1-13.6-13.6c9.8-1.5 12.1-3.8 13.6-13.6z"/>
+          </svg>
+        </div>
+        <figure class="hero-look">
+          <div class="look-head"><img class="look-seal" src="assets/n367-logo.webp" width="26" height="26" alt="N36.7 클럽 엠블럼 로고"><span class="mono look-title">OFFICIAL HOME KIT</span><span class="mono gold">2027 · WHITE × NAVY × GOLD</span></div>
+          <div class="look-img"><img src="assets/kit-home-white.webp" width="1344" height="756" alt="N36.7 공식 홈 킷 — 화이트 져지, 미드나잇 네이비 빕숏, 샴페인 골드 트림" fetchpriority="high"></div>
+          <figcaption><span>공식 홈 킷 — 최종 확정안</span><span class="mono">LOOKBOOK PREVIEW</span></figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="hero-scroll" aria-hidden="true"><span class="ln"></span>SCROLL TO EXPLORE</div>
+  </div>
+</section>
+
+<!-- ticker -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="tickerTrack">
+    <div class="ticker-group">
+      <span class="hi">N36.7 · ASAN CYCLING CLUB</span><span class="st">✦</span>
+      <span>36.7°N · 127.00°E</span><span class="st">✦</span>
+      <span class="hi">다치지 않고 타는 게 최우선입니다</span><span class="st">✦</span>
+      <span>RIDE SAFE, RIDE FAR</span><span class="st">✦</span>
+      <span>ASAN, CHUNGCHEONGNAM-DO, KOREA</span><span class="st">✦</span>
+      <span>OFFICIAL PARTNERS — COMETE · FARSPORTS · MAGENE</span><span class="st">✦</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 02 SCHEDULE ================= -->
+<section class="sec s-schedule on-light" id="schedule">
+  <div class="wrap">
+    <div class="sec-head split reveal">
+      <div>
+        <div class="kicker"><span class="k-no">02</span><span class="k-line"></span><span>SCHEDULE &amp; NOTICE</span></div>
+        <h2 class="sec-title">정모 일정 <em>&amp;</em> 공지</h2>
+        <p class="sec-lead">N36.7은 주말 아침, 아산에서 모여 달립니다. 아래 일정은 <b>안내 예시</b>이며 확정된 정모 일정과 공지는 이 페이지에서 수시로 업데이트됩니다.</p>
+      </div>
+      <div class="sched-note">
+        <span class="tag">NOTICE</span>
+        <span>일정·공지는 수시 업데이트됩니다. 아래 정모 시간·장소는 운영 준비를 위한 예시입니다.</span>
+      </div>
+    </div>
+
+    <div class="sched-grid">
+      <div class="reveal">
+        <ol class="timeline">
+          <li>
+            <div class="tl-time"><b>SAT</b>07:00</div>
+            <div class="tl-body">
+              <h3>주말 정기 라이딩 <span class="chip">예시</span></h3>
+              <p>아산시청 광장 집결 · 약 60~90 km · Z2 중심 페이스. 초보자도 무리 없이 함께 달리는 주말 정모입니다.</p>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time"><b>SUN</b>07:00</div>
+            <div class="tl-body">
+              <h3>일요일 롱 라이딩 <span class="chip">예시</span></h3>
+              <p>아산시청 광장 집결 · 100 km 내외 롱 코스. 충남 평야·해안 방면 장거리 코스를 정기적으로 개척합니다.</p>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time"><b>WED</b>19:30</div>
+            <div class="tl-body">
+              <h3>수요 저녁 리커버리 라이딩 <span class="chip">예시</span></h3>
+              <p>신정호 호수공원 집결 · 약 35 km · 리커버리 페이스. 야간 라이딩이므로 전조등·후미등과 밝은 색 져지를 권장합니다.</p>
+            </div>
+          </li>
+        </ol>
+        <p class="fine">* 위 시간·장소는 운영 준비를 위한 안내 예시입니다. 실제 정모 일정과 공지는 이 페이지에서 확정 공지로 업데이트됩니다.</p>
+      </div>
+
+      <div class="safety reveal">
+        <div class="kicker">SAFETY FIRST</div>
+        <h3>안전 라이딩 3대 수칙</h3>
+        <ol class="rules">
+          <li>
+            <span class="num">01</span>
+            <div>
+              <h4>헬멧 · 후미등 필수</h4>
+              <p>헬멧을 쓰지 않으면 정모 라이딩에 동승할 수 없습니다. 후미등은 주행 중 상시 점등, 전조등은 어스름·야간에 반드시 켭니다.</p>
+            </div>
+          </li>
+          <li>
+            <span class="num">02</span>
+            <div>
+              <h4>수신호 숙지</h4>
+              <p>전방 장애물·정지·회전·주차 차량은 손 신호와 음성으로 전달하고, 뒤 라이더가 확인할 때까지 수신호를 이어 갑니다.</p>
+            </div>
+          </li>
+          <li>
+            <span class="num">03</span>
+            <div>
+              <h4>무리한 다운힐 · 추월 금지</h4>
+              <p>“다치지 않고 타는 게 최우선입니다.” 내리막에서도 앞사람의 속도와 간격을 존중하고, 무리한 추월은 하지 않습니다.</p>
+            </div>
+          </li>
+        </ol>
+        <button class="btn btn-gold" type="button" data-open-join>동호회 가입 · 문의 <span class="arr">→</span></button>
+        <p class="safety-foot">N36.7 · RIDE SAFE, RIDE FAR</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 ROUTES ================= -->
+<section class="sec s-routes on-dark" id="routes">
+  <div class="wrap">
+    <div class="sec-head split reveal">
+      <div>
+        <div class="kicker"><span class="k-no">03</span><span class="k-line"></span><span>ROUTES &amp; GPX</span></div>
+        <h2 class="sec-title">추천 코스 <em>Routes &amp; GPX</em></h2>
+        <p class="sec-lead">실제 라이딩 기록으로 만든 코스와, 함께 타는 아산 대표 코스 템플릿. 마우스나 손가락으로 지도와 고도 프로파일을 함께 탐색해 보세요.</p>
+      </div>
+    </div>
+
+    <article class="route-panel reveal" aria-labelledby="route1Name">
+      <div class="route-top">
+        <div>
+          <div class="kicker small"><span>ROUTE 01</span><span class="k-line"></span><span>MEASURED GPX</span></div>
+          <h3 class="route-name" id="route1Name">충남 맛집 투어 <span class="gold">185K</span></h3>
+          <p class="route-date">2026.05.05 · 실제 라이딩 기록 · 충남 서남부 일대</p>
+        </div>
+        <div class="route-badges">
+          <span class="badge gold"><span class="d"></span>실측 GPX</span>
+          <span class="badge">난이도 상</span>
+        </div>
+      </div>
+
+      <dl class="route-stats">
+        <div><dt>DISTANCE</dt><dd>185.42<small>km</small></dd></div>
+        <div><dt>ELEV. GAIN</dt><dd>1,523<small>m</small></dd></div>
+        <div><dt>HIGH POINT</dt><dd>219<small>m</small></dd></div>
+        <div><dt>ELAPSED</dt><dd>9h 24m</dd></div>
+        <div><dt>DIFFICULTY</dt><dd>상</dd></div>
+      </dl>
+
+      <div class="rv">
+        <div class="rv-mapwrap">
+          <svg id="rvMap" class="rv-map" viewBox="0 0 1000 465" role="img" aria-label="충남 맛집 투어 185K 실제 경로를 좌표로 투영한 벡터 지도"></svg>
+          <span class="rv-map-tag mono">GPX TRACK · STYLIZED VECTOR MAP</span>
+        </div>
+
+        <div class="rv-prof" id="rvProf">
+          <div class="rv-prof-y" id="rvProfY" aria-hidden="true"></div>
+          <div class="rv-prof-plot" id="rvProfPlot">
+            <svg class="rv-prof-svg" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="rvGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#C9AC77" stop-opacity=".42"/>
+                  <stop offset="1" stop-color="#C9AC77" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <g id="rvGrid"></g>
+              <path id="rvArea" fill="url(#rvGrad)" d=""/>
+              <path id="rvLine" fill="none" stroke="#C9AC77" stroke-width="1.8" vector-effect="non-scaling-stroke" d=""/>
+            </svg>
+            <div class="rv-cross" id="rvCross" hidden></div>
+            <div class="rv-dot" id="rvDot" hidden></div>
+            <div class="rv-tip mono" id="rvTip" hidden></div>
+            <div class="rv-hit" id="rvHit" tabindex="0" role="slider" aria-label="고도 프로파일 탐색 — 좌우 방향키로 구간 이동" aria-valuemin="0" aria-valuemax="185" aria-valuenow="0" aria-valuetext="0 킬로미터"></div>
+          </div>
+          <div class="rv-prof-x" id="rvProfX" aria-hidden="true"></div>
+        </div>
+
+        <div class="rv-readout">
+          <div class="rv-read"><span>DISTANCE</span><b id="rvDist">—</b></div>
+          <div class="rv-read"><span>ELEVATION</span><b id="rvEle">—</b></div>
+          <div class="rv-read"><span>GRADE</span><b id="rvGrade">—</b></div>
+          <p class="rv-hint">지도 · 고도 프로파일 위를 움직여 구간 정보를 확인하세요</p>
+        </div>
+      </div>
+
+      <div class="route-foot">
+        <a class="btn btn-gold btn-dl" href="gpx/chungnam-matjip-185km.gpx" download="chungnam-matjip-185km.gpx">GPX 다운로드 <span class="arr">↓</span></a>
+        <p class="route-note">원본 기록 24,989포인트를 약 80 m 간격 <b>2,203포인트(228 KB)</b>로 경량화했습니다. 경로와 고도는 원본 그대로 유지됩니다. 지도는 GPX 좌표를 직접 투영한 스타일라이즈드 벡터 맵이며, 등고선·도로 타일은 사용하지 않습니다.</p>
+      </div>
+    </article>
+
+    <!-- template routes -->
+    <div class="tpl-head reveal">
+      <h3>함께 타는 아산 대표 코스 <span style="color:var(--gold);font-family:var(--font-mono);font-size:.55em;letter-spacing:.16em;margin-left:10px">TEMPLATES</span></h3>
+      <p>실제 GPX를 보내 주시면 바로 추가됩니다</p>
+    </div>
+    <div class="tpl-grid">
+      <article class="tpl reveal">
+        <div class="tpl-top">
+          <span class="tpl-no">ROUTE 02</span>
+          <span class="chip on-dark">템플릿 · 참고</span>
+        </div>
+        <div class="tpl-schem" aria-hidden="true">
+          <svg viewBox="0 0 300 66" preserveAspectRatio="none">
+            <path d="M10 46 C 40 46, 46 18, 78 18 S 118 52, 150 52 S 190 14, 220 20 S 262 48, 290 30"/>
+            <circle cx="10" cy="46" r="4"/><circle cx="290" cy="30" r="4"/>
+          </svg>
+        </div>
+        <h4>신정호 ~ 현충사 리커버리</h4>
+        <div class="tpl-meta"><span>거리 <b>~35 km</b></span><span>난이도 <b>하</b></span><span>예상 <b>약 1시간 30분</b></span></div>
+        <p class="tpl-desc">신정호 호수와 현충사 일대를 잇는 완만한 리커버리 코스 템플릿. 회복 라이딩이나 첫 정모 코스로 어울리는 평지 중심 루트입니다.</p>
+        <div class="tpl-foot">
+          <span class="tpl-badge"><span class="d"></span>GPX 미등록 — 실제 GPX를 보내 주시면 바로 추가됩니다</span>
+          <button class="tpl-link" type="button" data-open-gpx>GPX 보내기 안내 →</button>
+        </div>
+      </article>
+      <article class="tpl reveal">
+        <div class="tpl-top">
+          <span class="tpl-no">ROUTE 03</span>
+          <span class="chip on-dark">템플릿 · 참고</span>
+        </div>
+        <div class="tpl-schem" aria-hidden="true">
+          <svg viewBox="0 0 300 66" preserveAspectRatio="none">
+            <path d="M10 54 C 34 54, 40 44, 66 44 S 96 16, 126 16 S 162 48, 190 40 S 226 10, 250 10 S 280 26, 290 26"/>
+            <circle cx="10" cy="54" r="4"/><circle cx="290" cy="26" r="4"/>
+          </svg>
+        </div>
+        <h4>광덕산 업힐 트레이닝</h4>
+        <div class="tpl-meta"><span>거리 <b>~68 km</b></span><span>난이도 <b>중상</b></span><span>예상 <b>약 3시간</b></span></div>
+        <p class="tpl-desc">광덕산 방면 업힐을 반복하는 클라이밍 트레이닝 템플릿. 페이스 조절과 등판 리듬을 다지기 좋은 아산 대표 업힐 루트입니다.</p>
+        <div class="tpl-foot">
+          <span class="tpl-badge"><span class="d"></span>GPX 미등록 — 실제 GPX를 보내 주시면 바로 추가됩니다</span>
+          <button class="tpl-link" type="button" data-open-gpx>GPX 보내기 안내 →</button>
+        </div>
+      </article>
+    </div>
+
+    <!-- road photos -->
+    <div class="road-strip reveal">
+      <figure class="road-photo">
+        <img src="assets/ride-asan-school.webp" width="1600" height="901" alt="아산 도로변, 자전거와 함께 멈춰 선 라이딩 현장 사진" loading="lazy">
+        <figcaption><span>ON THE ROAD</span>충남 라이딩 현장 — 2026 시즌</figcaption>
+      </figure>
+      <figure class="road-photo">
+        <img src="assets/ride-asan-road.webp" width="606" height="720" alt="도로 위를 달리는 라이더들의 뒷모습" loading="lazy" style="object-position:center 62%">
+        <figcaption><span>RIDE SAFE</span>다치지 않고 타는 게 최우선입니다</figcaption>
+      </figure>
+    </div>
+
+    <!-- GPX previewer -->
+    <div class="gpx-studio reveal" id="gpxStudio">
+      <div class="gpx-head">
+        <div>
+          <div class="kicker small"><span>MEMBER GPX PREVIEW</span><span class="k-line"></span><span>LOCAL · NO UPLOAD</span></div>
+          <h3>내 GPX 미리 보기</h3>
+          <p>가지고 있는 <b>.gpx</b> 파일을 끌어다 놓으면 경로와 거리·상승고도를 이 브라우저에서 즉시 분석해 미리 보여 드립니다. 파일은 서버로 전송되거나 저장되지 않습니다.</p>
+        </div>
+        <button class="gpv-sample" id="gpvSample" type="button">샘플 GPX로 체험 — 충남 맛집 185K</button>
+      </div>
+      <div class="gpv-zone" id="gpvZone" role="button" tabindex="0" aria-label="GPX 파일 선택 또는 끌어다 놓기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5l5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="z-main">GPX 파일을 여기로 끌어다 놓기</span>
+        <span class="z-sub">OR CLICK TO CHOOSE · .GPX · GPX 1.0 / 1.1</span>
+        <input type="file" id="gpvInput" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden>
+      </div>
+      <div class="gpv-err" id="gpvErr" role="alert" hidden></div>
+      <div class="gpv-result" id="gpvResult" hidden>
+        <div class="gpv-head2">
+          <div>
+            <div class="kicker small"><span>ANALYZED IN BROWSER</span></div>
+            <h4 id="gpvName">—</h4>
+          </div>
+          <button class="gpv-clear" id="gpvClear" type="button">다른 파일 보기 ×</button>
+        </div>
+        <dl class="gpv-stats" id="gpvStats"></dl>
+        <div class="gpv-charts">
+          <div class="gpv-chart">
+            <span class="gpv-label mono">ROUTE · STYLIZED VECTOR</span>
+            <svg id="gpvMap" class="map" viewBox="0 0 1000 465" role="img" aria-label="불러온 GPX 파일의 경로 미리보기"></svg>
+          </div>
+          <div class="gpv-chart" id="gpvProfWrap">
+            <span class="gpv-label mono">ELEVATION PROFILE</span>
+            <svg id="gpvProf" class="prof" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="gpv-prof-axis mono" id="gpvProfAxis"></div>
+          </div>
+        </div>
+        <p class="gpv-note">이 파일은 브라우저 안에서만 분석되었으며 서버에 저장되지 않았습니다. 상승고도는 1 m 히스테리시스 기준 추정값입니다. 코스로 정식 등록하려면 운영진(조해진)에게 GPX를 전달해 주세요.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 KIT ================= -->
+<section class="sec s-kit on-light" id="kit">
+  <div class="wrap">
+    <div class="sec-head split reveal">
+      <div>
+        <div class="kicker"><span class="k-no">04</span><span class="k-line"></span><span>OFFICIAL KIT · 2027</span></div>
+        <h2 class="sec-title">N36.7 팀 킷 <em>Lookbook</em></h2>
+        <p class="sec-lead">2027 시즌 팀 킷 3종. 홈 킷은 화이트×네이비×골드 최종본으로 확정되었습니다. 탭을 눌러 앞·뒷면 디테일을 감상하세요.</p>
+      </div>
+    </div>
+
+    <div class="kit-tabs reveal" role="tablist" aria-label="N36.7 팀 킷 선택">
+      <button class="kit-tab" type="button" role="tab" id="kit-tab-0" aria-controls="kit-panel-0" aria-selected="true" data-kit="0">
+        <span class="kt-no">01 — HOME</span>
+        <span class="kt-name">HOME<span class="kt-final">FINAL</span></span>
+        <span class="kt-sub">화이트×네이비×골드 · 최종 확정</span>
+      </button>
+      <button class="kit-tab" type="button" role="tab" id="kit-tab-1" aria-controls="kit-panel-1" aria-selected="false" tabindex="-1" data-kit="1">
+        <span class="kt-no">02 — STEALTH</span>
+        <span class="kt-name">STEALTH</span>
+        <span class="kt-sub">올블랙×골드</span>
+      </button>
+      <button class="kit-tab" type="button" role="tab" id="kit-tab-2" aria-controls="kit-panel-2" aria-selected="false" tabindex="-1" data-kit="2">
+        <span class="kt-no">03 — HERITAGE</span>
+        <span class="kt-name">HERITAGE</span>
+        <span class="kt-sub">레이싱 그린×크림</span>
+      </button>
+    </div>
+
+    <div class="kit-stage reveal" id="kitStage">
+      <div class="kit-panel" role="tabpanel" id="kit-panel-0" aria-labelledby="kit-tab-0">
+        <figure class="kit-plate">
+          <img src="assets/kit-home-white.webp" width="1344" height="756" alt="N36.7 HOME 킷 — 화이트 져지와 미드나잇 네이비 빕숏, 샴페인 골드 트림의 앞·뒷면" loading="lazy">
+          <span class="kit-flag mono">FINAL · 2027 HOME</span>
+        </figure>
+        <div class="kit-meta">
+          <div class="km-top">
+            <span class="km-label">01 — HOME JERSEY &amp; BIB</span>
+            <h3>화이트×네이비×골드<span class="km-final">최종 확정</span></h3>
+            <p class="km-en">Pure white × midnight navy × champagne gold</p>
+            <p class="km-desc">퓨어 화이트 져지에 미드나잇 네이비 빕숏, 샴페인 골드 트림. 가슴 엠블럼과 등판의 N36.7 아크 로고, COMETE·FARSPORTS·Magene 스폰서 배치까지 정리된 2027 시즌 공식 홈 킷 최종안입니다.</p>
+            <div class="swatches">
+              <span class="swatch"><i style="background:#F4F1EA"></i>#F4F1EA</span>
+              <span class="swatch"><i style="background:#162238"></i>#162238</span>
+              <span class="swatch"><i style="background:#C9AC77"></i>#C9AC77</span>
+            </div>
+          </div>
+          <div class="kit-nav">
+            <button class="kit-arrow" type="button" data-kit-prev aria-label="이전 킷">←</button>
+            <button class="kit-arrow" type="button" data-kit-next aria-label="다음 킷">→</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kit-panel" role="tabpanel" id="kit-panel-1" aria-labelledby="kit-tab-1" hidden>
+        <figure class="kit-plate">
+          <img src="assets/kit-stealth-dark.webp" width="1344" height="756" alt="N36.7 STEALTH 킷 — 올블랙 져지와 빕숏, 골드 포인트의 앞·뒷면" loading="lazy">
+          <span class="kit-flag mono">STEALTH · ALL BLACK × GOLD</span>
+        </figure>
+        <div class="kit-meta">
+          <div class="km-top">
+            <span class="km-label">02 — STEALTH JERSEY &amp; BIB</span>
+            <h3>올블랙×골드</h3>
+            <p class="km-en">Matte black with champagne gold</p>
+            <p class="km-desc">매트 블랙 져지와 빕숏에 골드 포인트를 절제해 넣은 스텔스 버전. 새벽·야간 라이딩에서 군더더기 없이 존재감을 살리는 올블랙 컬러웨이입니다.</p>
+            <div class="swatches">
+              <span class="swatch"><i style="background:#111214"></i>#111214</span>
+              <span class="swatch"><i style="background:#C9AC77"></i>#C9AC77</span>
+              <span class="swatch"><i style="background:#F4F1EA"></i>#F4F1EA</span>
+            </div>
+          </div>
+          <div class="kit-nav">
+            <button class="kit-arrow" type="button" data-kit-prev aria-label="이전 킷">←</button>
+            <button class="kit-arrow" type="button" data-kit-next aria-label="다음 킷">→</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kit-panel" role="tabpanel" id="kit-panel-2" aria-labelledby="kit-tab-2" hidden>
+        <figure class="kit-plate">
+          <img src="assets/kit-heritage-green.webp" width="1344" height="756" alt="N36.7 HERITAGE 킷 — 브리티시 레이싱 그린 져지와 크림 스트라이프, 블랙 빕숏의 앞·뒷면" loading="lazy">
+          <span class="kit-flag mono">HERITAGE · RACING GREEN × CREAM</span>
+        </figure>
+        <div class="kit-meta">
+          <div class="km-top">
+            <span class="km-label">03 — HERITAGE JERSEY &amp; BIB</span>
+            <h3>레이싱 그린×크림</h3>
+            <p class="km-en">British racing green × warm cream</p>
+            <p class="km-desc">브리티시 레이싱 그린 져지에 크림 대각 스트라이프를 얹은 헤리티지 컬러웨이. 클래식 레이싱의 헤리티지를 담은 세 번째 팀 킷입니다.</p>
+            <div class="swatches">
+              <span class="swatch"><i style="background:#1E4D3A"></i>#1E4D3A</span>
+              <span class="swatch"><i style="background:#F4F1EA"></i>#F4F1EA</span>
+              <span class="swatch"><i style="background:#111214"></i>#111214</span>
+            </div>
+          </div>
+          <div class="kit-nav">
+            <button class="kit-arrow" type="button" data-kit-prev aria-label="이전 킷">←</button>
+            <button class="kit-arrow" type="button" data-kit-next aria-label="다음 킷">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="placement reveal">
+      <div class="placement-copy">
+        <div class="kicker">SPONSOR PLACEMENT</div>
+        <h3>스폰서 배치</h3>
+        <ol class="place-list">
+          <li><span class="pn">01</span><div><b>등 상단</b><p>N36.7 — ASAN · CYCLING CLUB 워드마크</p></div></li>
+          <li><span class="pn">02</span><div><b>로고 아래</b><p>COMETE</p></div></li>
+          <li><span class="pn">03</span><div><b>주머니</b><p>FARSPORTS</p></div></li>
+          <li><span class="pn">04</span><div><b>빕숏 사이드</b><p>Magene</p></div></li>
+        </ol>
+      </div>
+      <div class="placement-art" aria-hidden="true">
+        <svg viewBox="0 0 500 360">
+          <!-- jersey back -->
+          <path class="pl-line" d="M136 46 Q170 64 204 46 L248 60 L268 116 L242 128 L228 100 L228 296 Q170 312 112 296 L112 100 L98 128 L72 116 L92 60 Z"/>
+          <path class="pl-line-dim" d="M136 46 Q170 64 204 46"/>
+          <!-- pockets -->
+          <path class="pl-line-dim" d="M114 236 H226 M150 236 V297 M190 236 V297"/>
+          <!-- arc emblem -->
+          <path class="pl-gold" d="M158 112 A22 22 0 1 1 182 112" transform="rotate(180 170 92)"/>
+          <path class="pl-gold" d="M146 98 Q170 76 194 98" style="stroke-width:1.2"/>
+          <circle class="pl-gold-f" cx="181" cy="86" r="2"/>
+          <!-- texts -->
+          <text class="pl-txt" x="170" y="158" text-anchor="middle" font-size="25" letter-spacing="0.5">N36.7</text>
+          <text class="pl-sub" x="170" y="172" text-anchor="middle" font-size="6.5">ASAN · CYCLING CLUB</text>
+          <text class="pl-txt" x="170" y="198" text-anchor="middle" font-size="15" font-style="italic" font-weight="800" letter-spacing="1">COMETE</text>
+          <!-- farsports -->
+          <circle class="pl-line" cx="170" cy="256" r="8" style="stroke-width:1.2"/>
+          <path class="pl-line" d="M164 259 Q170 250 176 257" style="stroke-width:1.1"/>
+          <text class="pl-sub" x="170" y="278" text-anchor="middle" font-size="7" style="letter-spacing:.2em">FARSPORTS</text>
+          <!-- shorts -->
+          <path class="pl-line" d="M300 92 Q368 80 436 92 L444 196 L432 312 L386 312 L380 222 L356 222 L350 312 L304 312 L292 196 Z" transform="translate(0,-6)"/>
+          <text class="pl-sub" x="322" y="288" text-anchor="middle" font-size="13" transform="rotate(-90 322 288)" style="font-family:var(--font-sans);font-weight:600;letter-spacing:.02em;fill:rgba(244,241,234,.8)">Magene</text>
+          <text class="pl-sub" x="418" y="288" text-anchor="middle" font-size="13" transform="rotate(90 418 288)" style="font-family:var(--font-sans);font-weight:600;letter-spacing:.02em;fill:rgba(244,241,234,.8)">Magene</text>
+          <!-- pins -->
+          <g>
+            <circle class="pl-pin" cx="252" cy="72" r="9"/><text class="pl-pin-t" x="252" y="75.5">01</text>
+            <circle class="pl-pin" cx="252" cy="198" r="9"/><text class="pl-pin-t" x="252" y="201.5">02</text>
+            <circle class="pl-pin" cx="252" cy="262" r="9"/><text class="pl-pin-t" x="252" y="265.5">03</text>
+            <circle class="pl-pin" cx="474" cy="230" r="9"/><text class="pl-pin-t" x="474" y="233.5">04</text>
+            <path class="pl-line-dim" d="M252 81 V 108" />
+            <path class="pl-line-dim" d="M238 198 H 226" />
+            <path class="pl-line-dim" d="M238 262 H 226" />
+            <path class="pl-line-dim" d="M444 230 H 465" />
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 PARTNERS ================= -->
+<section class="s-partners" aria-label="공식 파트너">
+  <div class="wrap partners-inner">
+    <span class="kicker"><span class="k-line"></span><span>05 — OFFICIAL PARTNERS</span><span class="k-line"></span></span>
+    <div class="partner-row reveal">
+      <span class="partner p-comete">COMETE</span>
+      <span class="partner p-farsports"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M10 23 Q20 8 30 19 M9 20 Q20 14 31 22" stroke-linecap="round"/></svg>FARSPORTS</span>
+      <span class="partner p-magene">Magene</span>
+    </div>
+    <span class="partner-sub">N36.7 Official Team Partners · 2027 Season</span>
+  </div>
+</section>
+
+<!-- ================= 06 TOOLS ================= -->
+<section class="sec s-tools" id="tools">
+  <div class="wrap">
+    <div class="sec-head split reveal">
+      <div>
+        <div class="kicker"><span class="k-no">06</span><span class="k-line"></span><span>CLUB TOOLS</span></div>
+        <h2 class="sec-title">클럽 트레이닝 도구</h2>
+        <p class="sec-lead">실제로 동작하는 N36.7의 라이브 웹앱입니다. 지금 바로 열어 라이딩과 트레이닝에 사용할 수 있습니다.</p>
+      </div>
+    </div>
+    <div class="tools-grid">
+      <a class="tool reveal" href="https://choiw1980.github.io/" target="_blank" rel="noopener">
+        <div class="tool-top"><span class="tool-no">01</span><span class="tool-arr">↗</span></div>
+        <div class="tool-body">
+          <span class="tool-en">CYCLE COMPUTER PRO</span>
+          <h3>사이클 컴퓨터 PRO</h3>
+          <p>속도·심박·파워·케이던스·케이던스를 실시간으로 보여 주는 라이딩 계기판 웹앱. 스포츠카 계기판 스타일과 워크아웃 모드를 갖췄습니다.</p>
+        </div>
+        <span class="tool-url">choiw1980.github.io/</span>
+      </a>
+      <a class="tool reveal" href="https://choiw1980.github.io/group/" target="_blank" rel="noopener">
+        <div class="tool-top"><span class="tool-no">02</span><span class="tool-arr">↗</span></div>
+        <div class="tool-body">
+          <span class="tool-en">GROUP INTERVAL BOARD</span>
+          <h3>그룹 인터벌 보드</h3>
+          <p>여러 명이 함께 인터벌 구간과 남은 시간을 맞춰 타는 그룹 트레이닝 대시보드. 실내 그룹 인터벌에 맞춰 설계되었습니다.</p>
+        </div>
+        <span class="tool-url">choiw1980.github.io/group/</span>
+      </a>
+      <a class="tool reveal" href="https://choiw1980.github.io/trainer/" target="_blank" rel="noopener">
+        <div class="tool-top"><span class="tool-no">03</span><span class="tool-arr">↗</span></div>
+        <div class="tool-body">
+          <span class="tool-en">T100 TRAINER WORKOUT</span>
+          <h3>마진 T100 워크아웃</h3>
+          <p>Magene T100 고정저항 트레이너 전용 워크아웃 웹앱. 컬러 블록 타임라인과 기어 가이드, 케이던스 코칭을 제공합니다.</p>
+        </div>
+        <span class="tool-url">choiw1980.github.io/trainer/</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer on-dark">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <div class="foot-id">
+          <svg class="emblem" viewBox="0 0 400 400" aria-hidden="true">
+            <path class="em-ring" d="M125.8 339.5A158 158 0 1 1 274.2 339.5"/>
+            <path class="em-gold" d="M44 238Q132.9 114.9 221.8 132.1"/>
+            <path class="em-gold" d="M265.5 149.1Q310.8 175.4 356 238"/>
+            <path class="em-star" d="M243.7 138.5m0-14c1.5 9.8 3.8 12.1 13.6 13.6c-9.8 1.5-12.1 3.8-13.6 13.6c-1.5-9.8-3.8-12.1-13.6-13.6c9.8-1.5 12.1-3.8 13.6-13.6z"/>
+          </svg>
+          <div><b>N36.7</b><span>ASAN CYCLING CLUB</span></div>
+        </div>
+        <p class="foot-slogan"><span class="gold">“</span>다치지 않고 타는 게 최우선입니다.<span class="gold">”</span></p>
+      </div>
+      <div class="foot-col">
+        <h4>EXPLORE</h4>
+        <a href="#schedule">정모 · 공지</a>
+        <a href="#routes">추천 코스 · GPX</a>
+        <a href="#kit">팀 킷 룩북</a>
+        <a href="#tools">클럽 도구</a>
+      </div>
+      <div class="foot-col">
+        <h4>CLUB TOOLS</h4>
+        <a href="https://choiw1980.github.io/" target="_blank" rel="noopener">사이클 컴퓨터 PRO ↗</a>
+        <a href="https://choiw1980.github.io/group/" target="_blank" rel="noopener">그룹 인터벌 보드 ↗</a>
+        <a href="https://choiw1980.github.io/trainer/" target="_blank" rel="noopener">마진 T100 워크아웃 ↗</a>
+      </div>
+      <div class="foot-col">
+        <h4>LOCATION</h4>
+        <p class="mono">36.79°N · 127.00°E</p>
+        <p>ASAN, CHUNGCHEONGNAM-DO<br>REPUBLIC OF KOREA</p>
+        <p class="mono">ELEV. ≈ 30 M · RIDE SAFE, RIDE FAR</p>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2027 N36.7 — ASAN CYCLING CLUB. ALL RIGHTS RESERVED.</span>
+      <span class="mono">N36.7 · ASAN CYCLING CLUB · 36.79°N · 127.00°E</span>
+      <button class="tpl-link" type="button" data-open-join style="color:rgba(244,241,234,.7);border-color:rgba(244,241,234,.3)">가입 문의</button>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= MODAL: JOIN ================= -->
+<div class="modal" id="joinModal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="joinTitle">
+    <button class="modal-x" type="button" data-close-modal aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke-linecap="round"/></svg></button>
+    <div class="kicker">MEMBERSHIP · 문의</div>
+    <h3 id="joinTitle">동호회 가입 · 문의</h3>
+    <p class="m-desc">N36.7은 충남 아산을 기반으로 달리는 사이클 클럽입니다. 가입, 정모 참여, 코스 제보에 대한 문의는 운영진에게 직접 연락해 주세요. 개인 연락처는 이 페이지에 공개하지 않습니다.</p>
+    <div class="modal-box">
+      <b>운영진(조해진)에게 직접 문의해 주세요</b>
+      <span>정모 일정 · 가입 절차 · 첫 라이딩 안내를 운영진이 직접 안내드립니다.</span>
+    </div>
+    <ul class="modal-list">
+      <li><b>필수 장비</b><span>헬멧, 후미등, 여분 튜브와 펌프. 야간 라이딩 시 전조등 추가.</span></li>
+      <li><b>첫 참여</b><span>정모 일정은 이 페이지의 ‘정모 · 공지’ 섹션에서 수시로 업데이트됩니다.</span></li>
+      <li><b>수칙</b><span>안전 라이딩 3대 수칙을 함께 지킵니다 — 다치지 않고 타는 게 최우선입니다.</span></li>
+    </ul>
+    <button class="btn btn-gold" type="button" data-close-modal>확인</button>
+  </div>
+</div>
+
+<!-- ================= MODAL: GPX GUIDE ================= -->
+<div class="modal" id="gpxModal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="gpxTitle">
+    <button class="modal-x" type="button" data-close-modal aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke-linecap="round"/></svg></button>
+    <div class="kicker">COURSE GPX · 제보</div>
+    <h3 id="gpxTitle">코스 GPX 보내기 안내</h3>
+    <p class="m-desc">직접 달려 본 아산·충남 코스의 GPX 파일을 운영진(조해진)에게 보내 주시면, 검토 후 ‘추천 코스’에 실제 경로·고도 프로파일과 함께 정식으로 추가됩니다.</p>
+    <ul class="modal-list">
+      <li><b>STEP 01</b><span>스트라바·가민 등 라이딩 앱에서 코스의 <b>.gpx</b> 파일을 내보냅니다.</span></li>
+      <li><b>STEP 02</b><span>운영진(조해진)에게 GPX 파일을 직접 전달합니다.</span></li>
+      <li><b>STEP 03</b><span>경로·고도를 검증한 뒤 이 페이지에 실제 코스로 게시됩니다.</span></li>
+    </ul>
+    <div class="modal-box">
+      <b>먼저 내 GPX를 미리 보고 싶다면</b>
+      <span>‘코스 · GPX’ 섹션 아래의 <b style="display:inline;color:var(--gold)">내 GPX 미리 보기</b>에 파일을 끌어다 놓으면, 이 브라우저에서 경로와 고도를 바로 확인할 수 있습니다.</span>
+    </div>
+    <button class="btn btn-gold" type="button" data-close-modal>확인</button>
+  </div>
+</div>
+
+<script src="assets/chungnam-route.js"></script>
+<script>
+(function(){
+  'use strict';
+  document.body.classList.remove('no-js');
+  var $ = function(s,c){ return (c||document).querySelector(s); };
+  var $$ = function(s,c){ return Array.prototype.slice.call((c||document).querySelectorAll(s)); };
+
+  /* ---------- NAV ---------- */
+  var nav = $('#nav'), progress = $('#navProgress');
+  function onScroll(){
+    var y = window.scrollY || document.documentElement.scrollTop;
+    nav.classList.toggle('scrolled', y > 24);
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (h > 0 ? Math.min(1, y / h) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  /* ---------- MOBILE MENU ---------- */
+  var toggle = $('#navToggle'), mm = $('#mobileMenu');
+  function setMenu(open){
+    mm.hidden = !open;
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+  toggle.addEventListener('click', function(){ setMenu(mm.hidden); });
+  $$('.mm a, .mm button').forEach(function(a){ a.addEventListener('click', function(){ setMenu(false); }); });
+
+  /* ---------- REVEAL ---------- */
+  var revealEls = $$('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, {threshold:.08, rootMargin:'0px 0px -6% 0px'});
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else { revealEls.forEach(function(el){ el.classList.add('in'); }); }
+
+  /* ---------- ACTIVE NAV LINK ---------- */
+  var secIds = ['home','schedule','routes','kit','tools'];
+  var navAs = $$('.nav-links a');
+  if('IntersectionObserver' in window){
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          var id = en.target.id;
+          navAs.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + id); });
+        }
+      });
+    }, {rootMargin:'-45% 0px -50% 0px'});
+    secIds.forEach(function(id){ var el = document.getElementById(id); if(el) spy.observe(el); });
+  }
+
+  /* ---------- MODALS ---------- */
+  var lastFocus = null;
+  function openModal(m){
+    lastFocus = document.activeElement;
+    m.hidden = false;
+    document.body.style.overflow = 'hidden';
+    var f = m.querySelector('.modal-x'); if(f) f.focus();
+  }
+  function closeModal(m){
+    m.hidden = true;
+    if(!mm.hidden) return;
+    document.body.style.overflow = '';
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $$('[data-open-join]').forEach(function(b){ b.addEventListener('click', function(){ openModal($('#joinModal')); }); });
+  $$('[data-open-gpx]').forEach(function(b){ b.addEventListener('click', function(){ openModal($('#gpxModal')); }); });
+  $$('.modal').forEach(function(m){
+    m.addEventListener('click', function(e){ if(e.target.hasAttribute('data-close-modal')) closeModal(m); });
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      if(!mm.hidden){ setMenu(false); toggle.focus(); return; }
+      $$('.modal').forEach(function(m){ if(!m.hidden) closeModal(m); });
+    }
+    if(e.key === 'Tab'){
+      var open = $$('.modal').filter(function(m){ return !m.hidden; })[0];
+      if(!open) return;
+      var f = $$('button, a[href], [tabindex]:not([tabindex="-1"])', open).filter(function(el){ return el.offsetParent !== null; });
+      if(!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
+  });
+
+  /* ---------- KIT TABS ---------- */
+  var kitTabs = $$('.kit-tab'), kitPanels = $$('.kit-panel'), kitIndex = 0;
+  function showKit(i, focus){
+    kitIndex = (i + kitPanels.length) % kitPanels.length;
+    kitTabs.forEach(function(t, k){
+      var on = k === kitIndex;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      kitPanels[k].hidden = !on;
+      kitPanels[k].classList.remove('is-enter');
+    });
+    void kitPanels[kitIndex].offsetWidth;
+    kitPanels[kitIndex].classList.add('is-enter');
+    if(focus) kitTabs[kitIndex].focus();
+  }
+  kitTabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ showKit(i, false); });
+    t.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowRight' || e.key === 'ArrowDown'){ e.preventDefault(); showKit(i + 1, true); }
+      else if(e.key === 'ArrowLeft' || e.key === 'ArrowUp'){ e.preventDefault(); showKit(i - 1, true); }
+      else if(e.key === 'Home'){ e.preventDefault(); showKit(0, true); }
+      else if(e.key === 'End'){ e.preventDefault(); showKit(kitTabs.length - 1, true); }
+    });
+  });
+  $$('[data-kit-prev]').forEach(function(b){ b.addEventListener('click', function(){ showKit(kitIndex - 1, false); }); });
+  $$('[data-kit-next]').forEach(function(b){ b.addEventListener('click', function(){ showKit(kitIndex + 1, false); }); });
+
+  /* ---------- TICKER: duplicate group for seamless loop ---------- */
+  var tt = $('#tickerTrack');
+  if(tt && tt.children.length === 1){ tt.appendChild(tt.children[0].cloneNode(true)); }
+
+  /* =========================================================
+     GPX HELPERS
+     ========================================================= */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function sv(tag, attrs, parent){
+    var e = document.createElementNS(SVGNS, tag);
+    if(attrs){ for(var k in attrs){ if(Object.prototype.hasOwnProperty.call(attrs, k)) e.setAttribute(k, attrs[k]); } }
+    if(parent) parent.appendChild(e);
+    return e;
+  }
+  function hav(lat1, lon1, lat2, lon2){
+    var R = 6371000, r = Math.PI / 180;
+    var a1 = lat1 * r, a2 = lat2 * r, dLat = (lat2 - lat1) * r, dLon = (lon2 - lon1) * r;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a1) * Math.cos(a2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function fmtNum(n, d){ return Number(n).toFixed(d === undefined ? 1 : d); }
+
+  // generic projection into viewBox 1000 x VH (aspect 2.15)
+  function makeProj(points, aspect, pad){
+    var VW = 1000, VH = Math.round(VW / (aspect || 2.15));
+    var latMin = Infinity, latMax = -Infinity, lonMin = Infinity, lonMax = -Infinity;
+    points.forEach(function(p){
+      if(p.lat < latMin) latMin = p.lat; if(p.lat > latMax) latMax = p.lat;
+      if(p.lon < lonMin) lonMin = p.lon; if(p.lon > lonMax) lonMax = p.lon;
+    });
+    if(latMax - latMin < 1e-6){ latMax += 0.002; latMin -= 0.002; }
+    if(lonMax - lonMin < 1e-6){ lonMax += 0.002; lonMin -= 0.002; }
+    var latMid = (latMin + latMax) / 2;
+    var kx = 111.32 * Math.cos(latMid * Math.PI / 180), ky = 110.574;
+    var W0 = (lonMax - lonMin) * kx, H0 = (latMax - latMin) * ky;
+    var pd = pad === undefined ? 46 : pad;
+    var s = Math.min((VW - 2 * pd) / W0, (VH - 2 * pd) / H0);
+    var ox = (VW - W0 * s) / 2, oy = (VH - H0 * s) / 2;
+    return {
+      VW: VW, VH: VH, s: s, latMin: latMin, latMax: latMax, lonMin: lonMin, lonMax: lonMax, kx: kx, ky: ky, ox: ox, oy: oy,
+      P: function(lat, lon){ return [ox + (lon - lonMin) * kx * s, oy + (latMax - lat) * ky * s]; }
+    };
+  }
+  function drawMap(svg, segs, opts){
+    opts = opts || {};
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    var all = [];
+    segs.forEach(function(sg){ sg.forEach(function(p){ all.push(p); }); });
+    if(!all.length) return null;
+    var pr = makeProj(all, 2.15, 46);
+    svg.setAttribute('viewBox', '0 0 ' + pr.VW + ' ' + pr.VH);
+
+    if(opts.graticule){
+      var gg = sv('g', {'class':'rv-grat'}, svg);
+      [36.5, 36.6, 36.7, 36.8].forEach(function(lat){
+        var y = pr.oy + (pr.latMax - lat) * pr.ky * pr.s;
+        if(y < 14 || y > pr.VH - 14) return;
+        sv('line', {x1:0, y1:fmtNum(y), x2:pr.VW, y2:fmtNum(y)}, gg);
+        var t = sv('text', {x:12, y:fmtNum(y - 6), 'class':'rv-grat-t'}, gg);
+        t.textContent = lat.toFixed(1) + '°N';
+      });
+      [126.4, 126.6, 126.8, 127.0].forEach(function(lon){
+        var x = pr.ox + (lon - pr.lonMin) * pr.kx * pr.s;
+        if(x < 14 || x > pr.VW - 14) return;
+        sv('line', {x1:fmtNum(x), y1:0, x2:fmtNum(x), y2:pr.VH}, gg);
+        var t = sv('text', {x:fmtNum(x + 6), y:pr.VH - 12, 'class':'rv-grat-t'}, gg);
+        t.textContent = lon.toFixed(1) + '°E';
+      });
+    }
+
+    var gPath = sv('g', {}, svg);
+    segs.forEach(function(sg){
+      if(sg.length < 2) return;
+      var d = 'M' + sg.map(function(p){ var q = pr.P(p.lat, p.lon); return fmtNum(q[0]) + ' ' + fmtNum(q[1]); }).join(' L');
+      sv('path', {'class':'rv-path-casing', d:d}, gPath);
+      sv('path', {'class':'rv-path-glow', d:d}, gPath);
+      sv('path', {'class':'rv-path', d:d}, gPath);
+    });
+    return pr;
+  }
+
+  function niceElev(min, max){
+    var lo = Math.floor((min - 5) / 20) * 20, hi = Math.ceil((max + 5) / 20) * 20;
+    if(hi - lo < 40){ hi = lo + 40; }
+    return [lo, hi];
+  }
+  function buildProfilePaths(samples, total, yMin, yMax, PH){
+    var line = 'M' + samples.map(function(s){
+      var x = (s.d / total) * 1000, y = PH - ((s.e - yMin) / (yMax - yMin)) * PH;
+      return fmtNum(x) + ' ' + fmtNum(y);
+    }).join(' L');
+    return {line: line, area: line + ' L1000 ' + PH + ' L0 ' + PH + ' Z'};
+  }
+  function downsample(arr, maxN, keyD){
+    if(arr.length <= maxN) return arr.slice();
+    var out = [], step = (arr.length - 1) / (maxN - 1);
+    for(var i = 0; i < maxN; i++) out.push(arr[Math.round(i * step)]);
+    return out;
+  }
+  function sampleByDist(arr, total, maxN){
+    // arr sorted by dist asc; returns ~maxN points evenly by dist
+    if(arr.length <= maxN) return arr.slice();
+    var out = [], idx = 0, n = arr.length;
+    for(var i = 0; i < maxN; i++){
+      var target = total * i / (maxN - 1);
+      while(idx < n - 2 && arr[idx + 1].d < target) idx++;
+      var a = arr[idx], b = arr[Math.min(idx + 1, n - 1)];
+      var t = (b.d === a.d) ? 0 : Math.max(0, Math.min(1, (target - a.d) / (b.d - a.d)));
+      out.push({d: target, e: a.e + (b.e - a.e) * t});
+    }
+    return out;
+  }
+
+  /* =========================================================
+     FEATURED ROUTE VIEWER
+     ========================================================= */
+  (function featured(){
+    var R = window.N367_ROUTE;
+    var map = document.getElementById('rvMap');
+    if(!R || !map) return;
+    var prof = R.profile; // [distKm, ele, lat, lon]
+    var total = prof[prof.length - 1][0];
+
+    var segs = [{length:0}];
+    var pathArr = R.path.map(function(p){ return {lat:p[0], lon:p[1]}; });
+    var pr = drawMap(map, [pathArr], {graticule:true});
+    if(!pr) return;
+
+    // km markers every 25 km
+    var kmG = sv('g', {}, map);
+    [25, 50, 75, 100, 125, 150, 175].forEach(function(km){
+      var nearest = prof[0];
+      for(var i = 0; i < prof.length; i++){ if(Math.abs(prof[i][0] - km) < Math.abs(nearest[0] - km)) nearest = prof[i]; }
+      var q = pr.P(nearest[2], nearest[3]);
+      sv('circle', {cx:fmtNum(q[0]), cy:fmtNum(q[1]), r:2.6, 'class':'rv-km-dot'}, kmG);
+      var t = sv('text', {x:fmtNum(q[0]), y:fmtNum(q[1] - 8), 'text-anchor':'middle', 'class':'rv-km-t'}, kmG);
+      t.textContent = km + '';
+    });
+
+    // start / finish marker
+    var s0 = pr.P(prof[0][2], prof[0][3]);
+    var sg = sv('g', {}, map);
+    sv('circle', {cx:fmtNum(s0[0]), cy:fmtNum(s0[1]), r:9, 'class':'rv-start-ring'}, sg);
+    sv('circle', {cx:fmtNum(s0[0]), cy:fmtNum(s0[1]), r:4.2, 'class':'rv-start-dot'}, sg);
+    var st = sv('text', {x:fmtNum(s0[0] - 14), y:fmtNum(s0[1] + 20), 'text-anchor':'end', 'class':'rv-start-t'}, sg);
+    st.textContent = 'START · FINISH';
+
+    // scale bar (10 km) + north
+    var sk = sv('g', {'class':'rv-scale'}, map);
+    var sbLen = 10 * pr.s;
+    sv('path', {d:'M18 26 V18 H' + fmtNum(18 + sbLen) + ' V26'}, sk);
+    var sbt = sv('text', {x:fmtNum(18 + sbLen + 8), y:24}, sk);
+    sbt.textContent = '10 km';
+    var na = sv('g', {}, map);
+    sv('path', {d:'M' + (pr.VW - 26) + ' 30 V10 M' + (pr.VW - 32) + ' 18 L' + (pr.VW - 26) + ' 10 L' + (pr.VW - 20) + ' 18', 'class':'rv-north'}, na);
+    var nat = sv('text', {x:pr.VW - 38, y:24, 'text-anchor':'end', 'class':'rv-north-t'}, na);
+    nat.textContent = 'N';
+
+    // progress path + hover marker
+    var ptStrs = pathArr.map(function(p){ var q = pr.P(p.lat, p.lon); return fmtNum(q[0]) + ' ' + fmtNum(q[1]); });
+    var prog = sv('path', {'class':'rv-path-prog', d:''}, map);
+    var marker = sv('g', {'class':'rv-marker', visibility:'hidden'}, map);
+    sv('circle', {r:12, 'class':'rv-marker-halo'}, marker);
+    sv('circle', {r:4.4, 'class':'rv-marker-core'}, marker);
+
+    // profile chart
+    var PH = 200, yMin = 40, yMax = 240;
+    var samples = prof.map(function(p){ return {d:p[0], e:p[1]}; });
+    var paths = buildProfilePaths(samples, total, yMin, yMax, PH);
+    document.getElementById('rvArea').setAttribute('d', paths.area);
+    document.getElementById('rvLine').setAttribute('d', paths.line);
+    var grid = document.getElementById('rvGrid');
+    [40, 90, 140, 190, 240].forEach(function(v){
+      var y = PH - ((v - yMin) / (yMax - yMin)) * PH;
+      sv('line', {x1:0, y1:fmtNum(y), x2:1000, y2:fmtNum(y), 'class':'rv-pg'}, grid);
+    });
+    var yLabels = document.getElementById('rvProfY');
+    [40, 90, 140, 190, 240].forEach(function(v){
+      var y = PH - ((v - yMin) / (yMax - yMin)) * PH;
+      var s = document.createElement('span');
+      s.style.top = (y / PH * 100) + '%';
+      s.textContent = v + 'm';
+      yLabels.appendChild(s);
+    });
+    var xLabels = document.getElementById('rvProfX');
+    [0, 50, 100, 150, total].forEach(function(d){
+      var s = document.createElement('span');
+      s.style.left = (d / total * 100) + '%';
+      if(d % 1 === 0) s.className = 'tk-' + d;
+      s.textContent = d === 0 ? '0' : (d === total ? fmtNum(total, 1) + ' km' : d + '');
+      xLabels.appendChild(s);
+    });
+
+    var hit = document.getElementById('rvHit'), cross = document.getElementById('rvCross'), dot = document.getElementById('rvDot'), tip = document.getElementById('rvTip');
+    var plot = document.getElementById('rvProfPlot');
+    var rvDist = document.getElementById('rvDist'), rvEle = document.getElementById('rvEle'), rvGrade = document.getElementById('rvGrade');
+    var cur = null;
+
+    function idxAt(d){
+      var lo = 0, hi = prof.length - 1;
+      if(d <= prof[0][0]) return 0;
+      if(d >= prof[hi][0]) return hi;
+      while(hi - lo > 1){
+        var mid = (lo + hi) >> 1;
+        if(prof[mid][0] <= d) lo = mid; else hi = mid;
+      }
+      return lo;
+    }
+    function sampleAt(d){
+      d = Math.max(0, Math.min(total, d));
+      var i = idxAt(d), a = prof[i], b = prof[Math.min(i + 1, prof.length - 1)];
+      var t = (b[0] === a[0]) ? 0 : (d - a[0]) / (b[0] - a[0]);
+      return {e: a[1] + (b[1] - a[1]) * t, lat: a[2] + (b[2] - a[2]) * t, lon: a[3] + (b[3] - a[3]) * t};
+    }
+    function gradeAt(d){
+      var r = 0.4, a = sampleAt(Math.max(0, d - r)), b = sampleAt(Math.min(total, d + r));
+      var dd = Math.min(total, d + r) - Math.max(0, d - r);
+      return dd > 0 ? (b.e - a.e) / (dd * 1000) * 100 : 0;
+    }
+    function setSample(d){
+      cur = Math.max(0, Math.min(total, d));
+      var sm = sampleAt(cur);
+      var xPct = cur / total * 100;
+      var yPct = (PH - ((sm.e - yMin) / (yMax - yMin)) * PH) / PH * 100;
+      cross.hidden = false; dot.hidden = false; tip.hidden = false;
+      cross.style.left = xPct + '%';
+      dot.style.left = xPct + '%';
+      dot.style.top = Math.max(0, Math.min(100, yPct)) + '%';
+      tip.style.left = Math.max(7, Math.min(93, xPct)) + '%';
+      tip.style.top = Math.max(0, Math.min(100, yPct)) + '%';
+      tip.textContent = 'D+ ' + fmtNum(cur, 1) + ' km · ' + Math.round(sm.e) + ' m';
+
+      rvDist.textContent = fmtNum(cur, 1) + ' km';
+      rvEle.textContent = Math.round(sm.e) + ' m';
+      var g = gradeAt(cur);
+      rvGrade.textContent = (g > 0.05 ? '+' : '') + fmtNum(g, 1) + '%';
+      hit.setAttribute('aria-valuenow', Math.round(cur));
+      hit.setAttribute('aria-valuetext', fmtNum(cur, 1) + ' 킬로미터, 해발 ' + Math.round(sm.e) + ' 미터');
+
+      var k = Math.round((ptStrs.length - 1) * cur / total);
+      prog.setAttribute('d', k > 0 ? 'M' + ptStrs.slice(0, k + 1).join(' L') : '');
+      var q = pr.P(sm.lat, sm.lon);
+      marker.setAttribute('visibility', 'visible');
+      marker.setAttribute('transform', 'translate(' + fmtNum(q[0]) + ' ' + fmtNum(q[1]) + ')');
+    }
+    function clearSample(){
+      cur = null;
+      cross.hidden = true; dot.hidden = true; tip.hidden = true;
+      prog.setAttribute('d', '');
+      marker.setAttribute('visibility', 'hidden');
+      rvDist.textContent = '—'; rvEle.textContent = '—'; rvGrade.textContent = '—';
+      hit.setAttribute('aria-valuenow', '0');
+    }
+    function distFromEvent(e){
+      var r = plot.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width;
+      return Math.max(0, Math.min(1, x)) * total;
+    }
+    var lastType = 'mouse';
+    hit.addEventListener('pointermove', function(e){ lastType = e.pointerType || 'mouse'; setSample(distFromEvent(e)); });
+    hit.addEventListener('pointerdown', function(e){ lastType = e.pointerType || 'mouse'; setSample(distFromEvent(e)); });
+    hit.addEventListener('pointerleave', function(){ if(lastType !== 'touch' && document.activeElement !== hit) clearSample(); });
+    hit.addEventListener('pointercancel', function(){ /* keep */ });
+    hit.addEventListener('blur', function(){ if(lastType !== 'touch') clearSample(); });
+    hit.addEventListener('keydown', function(e){
+      var step = e.shiftKey ? 5 : 1;
+      if(e.key === 'ArrowRight' || e.key === 'ArrowUp'){ e.preventDefault(); setSample((cur === null ? 0 : cur) + step); }
+      else if(e.key === 'ArrowLeft' || e.key === 'ArrowDown'){ e.preventDefault(); setSample((cur === null ? total : cur) - step); }
+      else if(e.key === 'Home'){ e.preventDefault(); setSample(0); }
+      else if(e.key === 'End'){ e.preventDefault(); setSample(total); }
+      else if(e.key === 'Escape'){ clearSample(); }
+    });
+    clearSample();
+  })();
+
+  /* =========================================================
+     LOCAL GPX PREVIEWER
+     ========================================================= */
+  (function previewer(){
+    var zone = document.getElementById('gpvZone'), input = document.getElementById('gpvInput');
+    var errBox = document.getElementById('gpvErr'), result = document.getElementById('gpvResult');
+    var nameEl = document.getElementById('gpvName'), statsEl = document.getElementById('gpvStats');
+    var mapEl = document.getElementById('gpvMap'), profEl = document.getElementById('gpvProf'), axisEl = document.getElementById('gpvProfAxis');
+    var profWrap = document.getElementById('gpvProfWrap');
+    var clearBtn = document.getElementById('gpvClear'), sampleBtn = document.getElementById('gpvSample');
+    if(!zone) return;
+
+    zone.addEventListener('click', function(){ input.click(); });
+    zone.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); input.click(); } });
+    input.addEventListener('change', function(){ if(input.files && input.files[0]) readFile(input.files[0]); input.value = ''; });
+    ['dragenter','dragover'].forEach(function(ev){
+      zone.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); zone.classList.add('is-drag'); });
+    });
+    ['dragleave','dragend'].forEach(function(ev){
+      zone.addEventListener(ev, function(e){ e.preventDefault(); e.stopPropagation(); zone.classList.remove('is-drag'); });
+    });
+    zone.addEventListener('drop', function(e){
+      e.preventDefault(); e.stopPropagation(); zone.classList.remove('is-drag');
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if(f) readFile(f);
+    });
+    // prevent browser from opening dropped files outside zone
+    window.addEventListener('dragover', function(e){ if(e.dataTransfer) e.preventDefault(); });
+    window.addEventListener('drop', function(e){ e.preventDefault(); });
+
+    clearBtn.addEventListener('click', function(){
+      result.hidden = true; errBox.hidden = true;
+      while(statsEl.firstChild) statsEl.removeChild(statsEl.firstChild);
+      zone.focus();
+    });
+
+    sampleBtn.addEventListener('click', function(){
+      sampleBtn.disabled = true; errBox.hidden = true;
+      fetch('gpx/chungnam-matjip-185km.gpx').then(function(r){
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      }).then(function(t){
+        handleText(t, '충남 맛집 투어 185K — 샘플 GPX', new Blob([t]).size);
+      }).catch(function(){
+        showErr('샘플 GPX를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      }).then(function(){ sampleBtn.disabled = false; });
+    });
+
+    function showErr(msg){ errBox.textContent = msg; errBox.hidden = false; result.hidden = true; }
+    function readFile(file){
+      errBox.hidden = true;
+      var nm = file.name || '';
+      if(!/\.gpx$/i.test(nm) && file.type && !/gpx|xml/i.test(file.type)){
+        showErr('GPX 파일(.gpx)만 열 수 있습니다. 선택한 파일: ' + nm); return;
+      }
+      if(file.size > 40 * 1024 * 1024){ showErr('파일이 40 MB를 넘어 미리 보기를 지원하지 않습니다.'); return; }
+      var fr = new FileReader();
+      fr.onload = function(){ handleText(String(fr.result), nm, file.size); };
+      fr.onerror = function(){ showErr('파일을 읽지 못했습니다.'); };
+      fr.readAsText(file);
+    }
+
+    function parseGpx(text){
+      var doc = new DOMParser().parseFromString(text, 'application/xml');
+      if(doc.getElementsByTagName('parsererror').length) throw new Error('XML 형식이 올바른 GPX 문서가 아닙니다.');
+      var root = doc.documentElement;
+      if(!root || !/gpx/i.test(root.localName || root.nodeName || '')) throw new Error('GPX 루트(<gpx>)를 찾을 수 없습니다.');
+
+      function readPt(node){
+        var lat = parseFloat(node.getAttribute('lat')), lon = parseFloat(node.getAttribute('lon'));
+        if(!isFinite(lat) || !isFinite(lon)) return null;
+        var ele = null, time = null;
+        for(var i = 0; i < node.children.length; i++){
+          var ch = node.children[i], ln = ch.localName || ch.nodeName;
+          if(ln === 'ele'){ var ev = parseFloat(ch.textContent); if(isFinite(ev)) ele = ev; }
+          else if(ln === 'time'){ var tv = Date.parse(ch.textContent); if(isFinite(tv)) time = tv; }
+        }
+        return {lat:lat, lon:lon, ele:ele, time:time};
+      }
+      function ptsOf(parent, tag){
+        var out = [], list = parent.getElementsByTagNameNS('*', tag);
+        if(!list || !list.length) list = parent.getElementsByTagName(tag);
+        for(var i = 0; i < list.length; i++){ var p = readPt(list[i]); if(p) out.push(p); }
+        return out;
+      }
+
+      var segs = [];
+      var trksegs = root.getElementsByTagNameNS('*', 'trkseg');
+      if(!trksegs.length) trksegs = root.getElementsByTagName('trkseg');
+      for(var i = 0; i < trksegs.length; i++){
+        var pts = ptsOf(trksegs[i], 'trkpt');
+        if(pts.length) segs.push(pts);
+      }
+      if(!segs.length){
+        var rtes = root.getElementsByTagName('rte');
+        for(var j = 0; j < rtes.length; j++){ var rp = ptsOf(rtes[j], 'rtept'); if(rp.length) segs.push(rp); }
+      }
+      if(!segs.length){ var wp = ptsOf(root, 'wpt'); if(wp.length) segs.push(wp); }
+      if(!segs.length) throw new Error('GPX 안에서 트랙 포인트(trkpt)를 찾지 못했습니다.');
+      return segs;
+    }
+
+    function movingGain(eles){
+      var n = eles.length;
+      if(n < 2) return 0;
+      var win = Math.max(1, Math.round(n / 8000));
+      if(win % 2 === 0) win++;
+      var half = win >> 1, sm = new Array(n), sum = 0, gain = 0;
+      // prefix sums for speed
+      var pre = new Array(n + 1); pre[0] = 0;
+      for(var i = 0; i < n; i++) pre[i + 1] = pre[i] + eles[i];
+      for(var k = 0; k < n; k++){
+        var a = Math.max(0, k - half), b = Math.min(n, k + half + 1);
+        sm[k] = (pre[b] - pre[a]) / (b - a);
+      }
+      var ref = sm[0];
+      for(var m = 1; m < n; m++){
+        var v = sm[m];
+        if(v - ref > 1){ gain += v - ref; ref = v; }
+        else if(ref - v > 1){ ref = v; }
+      }
+      return gain;
+    }
+
+    function handleText(text, filename, bytes){
+      var segs;
+      try { segs = parseGpx(text); }
+      catch(err){ showErr((err && err.message ? err.message : 'GPX를 해석하지 못했습니다.') + ' 다른 파일을 선택해 주세요.'); return; }
+
+      // cumulative distance across segments (no jump between segments)
+      var dist = 0, flat = [], segsFlat = [], firstTime = null, lastTime = null, hasEle = false, eleCount = 0, pointCount = 0;
+      segs.forEach(function(seg){
+        var cur = [];
+        for(var i = 0; i < seg.length; i++){
+          var p = seg[i];
+          if(i > 0) dist += hav(seg[i - 1].lat, seg[i - 1].lon, p.lat, p.lon);
+          var e = (p.ele === null ? null : p.ele);
+          if(e !== null){ hasEle = true; eleCount++; }
+          var rec = {d: dist, lat: p.lat, lon: p.lon, ele: e};
+          flat.push(rec); cur.push(rec); pointCount++;
+          if(p.time !== null){ if(firstTime === null) firstTime = p.time; lastTime = p.time; }
+        }
+        if(cur.length) segsFlat.push(cur);
+      });
+      if(pointCount < 2){ showErr('트랙 포인트가 2개 미만이라 경로를 그릴 수 없습니다.'); return; }
+      var totalM = dist;
+      if(totalM < 10){ showErr('트랙 거리가 너무 짧아 미리 보기를 표시할 수 없습니다.'); return; }
+
+      // elevation fill if partial
+      if(hasEle){
+        var last = null;
+        for(var i = 0; i < flat.length; i++){
+          if(flat[i].ele === null) flat[i].ele = (last === null ? (flat.find(function(x){ return x.ele !== null; }) || {ele:0}).ele : last);
+          last = flat[i].ele;
+        }
+      }
+
+      // draw map — downsampled segments
+      var drawSegs = segsFlat.map(function(sg){ return downsample(sg, 1200, 'd'); });
+      var tap = svg_touch(mapEl); // clear
+      drawMap(mapEl, drawSegs, {graticule:false, scale:true});
+
+      // stats
+      var stats = [];
+      stats.push({k:'DISTANCE', v: fmtNum(totalM / 1000, 1), u:'km'});
+      if(hasEle){
+        var eles = flat.map(function(p){ return p.ele; });
+        var gain = movingGain(eles);
+        var emin = Math.min.apply(null, eles), emax = Math.max.apply(null, eles);
+        stats.push({k:'ELEV. GAIN', v: Math.round(gain).toLocaleString('en-US'), u:'m'});
+        stats.push({k:'ELEV. RANGE', v: Math.round(emin) + '–' + Math.round(emax), u:'m'});
+      } else {
+        stats.push({k:'ELEV. GAIN', v:'—', u:''});
+        stats.push({k:'ELEV. RANGE', v:'—', u:''});
+      }
+      stats.push({k:'POINTS', v: pointCount.toLocaleString('en-US'), u:''});
+      if(firstTime !== null && lastTime !== null && lastTime > firstTime){
+        var sec = Math.round((lastTime - firstTime) / 1000);
+        var hh = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60);
+        stats.push({k:'ELAPSED', v: (hh > 0 ? hh + 'h ' : '') + mm + 'm', u:''});
+      } else {
+        stats.push({k:'ELAPSED', v:'—', u:''});
+      }
+      stats.push({k:'FILE', v: (bytes / 1024 >= 1024 ? fmtNum(bytes / 1048576, 1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB'), u:''});
+
+      while(statsEl.firstChild) statsEl.removeChild(statsEl.firstChild);
+      stats.forEach(function(s){
+        var d = document.createElement('div');
+        var dt = document.createElement('dt'); dt.textContent = s.k;
+        var dd = document.createElement('dd'); dd.textContent = s.v;
+        if(s.u){ var sm = document.createElement('small'); sm.textContent = s.u; dd.appendChild(sm); }
+        d.appendChild(dt); d.appendChild(dd); statsEl.appendChild(d);
+      });
+
+      // profile
+      if(hasEle){
+        profWrap.hidden = false;
+        var PH = 200;
+        var samples = sampleByDist(flat.map(function(p){ return {d:p.d / 1000, e:p.ele}; }), totalM / 1000, 420);
+        var ys = samples.map(function(s){ return s.e; });
+        var rng = niceElev(Math.min.apply(null, ys), Math.max.apply(null, ys));
+        var paths = buildProfilePaths(samples, totalM / 1000, rng[0], rng[1], PH);
+        while(profEl.firstChild) profEl.removeChild(profEl.firstChild);
+        var defs = sv('defs', {}, profEl);
+        var lg = sv('linearGradient', {id:'gpvGrad', x1:0, y1:0, x2:0, y2:1}, defs);
+        sv('stop', {offset:0, 'stop-color':'#C9AC77', 'stop-opacity':'.42'}, lg);
+        sv('stop', {offset:1, 'stop-color':'#C9AC77', 'stop-opacity':'0'}, lg);
+        for(var g = 0; g < 4; g++){
+          var gy = PH * g / 3;
+          sv('line', {x1:0, y1:fmtNum(gy), x2:1000, y2:fmtNum(gy), stroke:'rgba(244,241,234,.07)', 'stroke-width':1, 'vector-effect':'non-scaling-stroke'}, profEl);
+        }
+        sv('path', {d:paths.area, fill:'url(#gpvGrad)'}, profEl);
+        sv('path', {d:paths.line, fill:'none', stroke:'#C9AC77', 'stroke-width':1.8, 'vector-effect':'non-scaling-stroke'}, profEl);
+        axisEl.innerHTML = '';
+        [0, totalM / 2000, totalM / 1000].forEach(function(v, i){
+          var s = document.createElement('span');
+          if(i === 0) s.textContent = '0 km';
+          else if(i === 1) s.textContent = fmtNum(v, 1) + ' km';
+          else s.textContent = fmtNum(v, 1) + ' km · ' + rng[0] + '–' + rng[1] + ' m';
+          axisEl.appendChild(s);
+        });
+      } else {
+        profWrap.hidden = true;
+      }
+
+      nameEl.textContent = filename;
+      errBox.hidden = true;
+      result.hidden = false;
+      result.scrollIntoView({behavior:'smooth', block:'nearest'});
+    }
+    function svg_touch(svg){ while(svg.firstChild) svg.removeChild(svg.firstChild); return svg; }
+  })();
+
+})();
+</script>
+</body>
+</html>
